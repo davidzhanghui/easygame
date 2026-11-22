@@ -310,4 +310,14 @@
     <lastmod>2026-11-11</lastmod>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/"/>
+    <lastmod>2026-11-21</lastmod>
+    <priority>0.8</priority>
+  </url>
 </urlset>

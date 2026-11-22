@@ -1,6 +1,6 @@
 # 🎮 Awesome Mini Game · クラシックミニゲーム集
 
-30 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
+31 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
 
 [English](README.md) | [中文版](README.zh-CN.md) | [한국어](README.ko.md)
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000
 
 ホームページで `/` キーを押すとゲームを検索できます。
 
-## ゲーム一覧（30本）
+## ゲーム一覧（31本）
 
 | ゲーム | フォルダ | 特徴 |
 |---|---|---|
@@ -44,6 +44,7 @@ python3 -m http.server 8000
 | 🐱 Talking Cat | `games/talking-cat/` | ペット育成 · 3D、育成、音声 |
 | 🌻 Plants vs. Zombies | `games/pvz/` | タワーディフェンス · タワーディフェンス、デッキ、エンドレス |
 | 🍬 Moe Garden | `games/pvz-moe/` | もえタワーディフェンス · タワーディフェンス、もえ、演出 |
+| 🧽 スポンジ・ボブ vs ゾンビ | `games/spongebob-vs-zombies/` | 海底タワーディフェンス · 12人の仲間、9種の海底ゾンビ、全12ステージ＋エンドレス |
 | 💎 Crystal Guardians | `games/tower-defense/` | 戦略タワーディフェンス · TD、強化、ボス |
 | 🟡 Pac-Man | `games/pacman/` | 迷路アーケード · 迷路、ゴーストAI、アーケード |
 | 🍉 Watermelon Merge | `games/suika/` | 物理合体 · 合体、物理、癒し |

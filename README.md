@@ -1,6 +1,6 @@
 # 🎮 Awesome Mini Game
 
-30 mini-games rebuilt with pure HTML + CSS + JS — zero dependencies, playable out of the box.
+31 mini-games rebuilt with pure HTML + CSS + JS — zero dependencies, playable out of the box.
 
 [中文版](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000
 
 Press `/` on the home page to search games.
 
-## Games (30)
+## Games (31)
 
 | Game | Folder | Highlights |
 |---|---|---|
@@ -44,6 +44,7 @@ Press `/` on the home page to search games.
 | 🐱 Talking Cat | `games/talking-cat/` | Pet Sim · 3D, Pet, Voice |
 | 🌻 Plants vs. Zombies | `games/pvz/` | Tower Defense · Tower Defense, Deck, Endless |
 | 🍬 Moe Garden | `games/pvz-moe/` | Kawaii Tower Defense · Tower Defense, Kawaii, VFX |
+| 🧽 SpongeBob vs. Zombies | `games/spongebob-vs-zombies/` | Underwater TD · 12 Bikini Bottom defenders, 9 sea zombies, 12 stages + Endless Tide |
 | 💎 Crystal Guardians | `games/tower-defense/` | Strategy TD · TD, Upgrade, Boss |
 | 🟡 Pac-Man | `games/pacman/` | Maze Arcade · Maze, Ghost AI, Arcade |
 | 🍉 Watermelon Merge | `games/suika/` | Physics Merge · Merge, Physics, Relaxing |
