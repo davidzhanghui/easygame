@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轻游 EasyGame — 31 款零依赖经典小游戏合集</title>
+  <meta name="description" content="轻游（EasyGame）收录 31 款纯原生 HTML + CSS + JS 经典小游戏与 ARPG，开箱即玩零构建，并提供跨平台 Tauri v2 桌面端。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="轻游 EasyGame — 31 款零依赖经典小游戏合集" />
+  <meta property="og:description" content="纯原生 JS · 31 款经典小游戏 · 2D 街机弹幕与 Three.js 3D 农场 · 跨平台桌面版 · MIT 开源" />
+  <meta property="og:image" content="https://davidzhanghui.github.io/easygame/assets/covers/cover-16x9.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
+  <link rel="apple-touch-icon" href="assets/app-icon.png" />
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: #182235;
+      --surface-2: #1E293B;
+      --ink: #F8FAFC;
+      --ink-2: #CBD5E1;
+      --muted: #94A3B8;
+      --cyan: #22D3EE;
+      --amber: #F59E0B;
+      --green: #10B981;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(34, 211, 238, 0.36);
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "SF Pro Display", sans-serif;
+      --en: "Space Grotesk", "Inter", "SF Pro Display", -apple-system, sans-serif;
+      --mono: "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(55% 40% at 82% 8%, rgba(34, 211, 238, 0.14), transparent 70%),
+        radial-gradient(50% 42% at 15% 4%, rgba(245, 158, 11, 0.12), transparent 70%),
+        linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img, video { display: block; max-width: 100%; }
+    .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(170%) blur(16px);
+      -webkit-backdrop-filter: saturate(170%) blur(16px);
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    .brand small { display: block; font-size: 11px; letter-spacing: 0.12em; color: var(--cyan); font-weight: 600; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--ink-2); }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 18px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .btn-primary { background: var(--cyan); color: #08101E; border-color: var(--cyan); }
+    .btn-amber { background: var(--amber); color: #1B1002; border-color: var(--amber); }
+    .btn-lg { padding: 13px 24px; font-size: 15px; border-radius: 14px; }
+    @media (max-width: 820px) { .nav-links { display: none; } }
+
+    /* Hero */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.1); border: 1px solid var(--border-strong);
+      color: var(--cyan); font-size: 13px; font-weight: 600; margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-family: var(--en), var(--sans);
+      font-size: clamp(38px, 5.5vw, 68px); line-height: 1.14; font-weight: 800;
+      margin: 0 auto 18px; max-width: 900px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(90deg, #22D3EE 0%, #F59E0B 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero .sub {
+      font-size: clamp(16px, 1.8vw, 19px); color: var(--ink-2);
+      max-width: 720px; margin: 0 auto 30px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 34px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 180px));
+      gap: 14px; justify-content: center; margin: 0 auto;
+    }
+    .stat {
+      background: rgba(24, 34, 53, 0.85); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 18px;
+    }
+    .stat b { display: block; font-size: 28px; color: var(--cyan); line-height: 1.1; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    @media (max-width: 720px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .sec-head { margin-bottom: 34px; }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 8px;
+    }
+    .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); font-weight: 700; line-height: 1.22; }
+    .sec-head p { color: var(--ink-2); margin-top: 10px; max-width: 680px; font-size: 16px; }
+
+    /* Interactive Sandbox */
+    .sandbox-grid {
+      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 24px; align-items: start;
+    }
+    @media (max-width: 960px) { .sandbox-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 24px; box-shadow: var(--shadow);
+    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--cyan); color: #08101E; border-color: var(--cyan); }
+    .search-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px; margin-bottom: 16px;
+      border: 1px solid var(--border); background: #0B1220; color: var(--ink);
+      font-size: 14px; outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .mini-catalog {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px; max-height: 410px; overflow-y: auto; padding-right: 4px;
+    }
+    .mini-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .mini-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .mini-card .mc-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--amber); }
+    .mini-card b { font-size: 15px; color: var(--ink); }
+    .mini-card small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* Embedded 2048 Mini-Game */
+    .g2048-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .g2048-score {
+      padding: 6px 14px; border-radius: 10px; background: #0B1220; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 14px; color: var(--amber);
+    }
+    .g2048-board {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: #0B1220; padding: 10px; border-radius: 16px; border: 1px solid var(--border);
+      user-select: none;
+    }
+    .g2048-cell {
+      aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--en); font-weight: 800; font-size: 22px; background: #182235; color: var(--ink);
+    }
+    .g2048-controls {
+      margin-top: 14px; display: grid; grid-template-columns: repeat(3, 46px); gap: 6px; justify-content: center;
+    }
+    .dpad-btn {
+      height: 40px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer;
+    }
+    .dpad-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Video Section */
+    .video-box {
+      border-radius: 22px; overflow: hidden; border: 1.5px solid var(--border-strong);
+      background: #050912; box-shadow: var(--shadow);
+    }
+    .video-box video { width: 100%; aspect-ratio: 16/9; display: block; }
+    .video-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 20px; background: var(--surface); border-top: 1px solid var(--border);
+      font-size: 13.5px; color: var(--muted);
+    }
+
+    /* Bento Features */
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 880px) { .bento { grid-template-columns: 1fr; } }
+    .bcard {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px;
+    }
+    .bcard .tag { font-family: var(--mono); font-size: 12px; color: var(--cyan); margin-bottom: 10px; display: block; }
+    .bcard h3 { font-size: 19px; margin-bottom: 8px; }
+    .bcard p { font-size: 14.5px; color: var(--ink-2); }
+
+    /* Screenshots Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 920px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .gallery { grid-template-columns: 1fr; } }
+    .shot-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; cursor: pointer; transition: transform 0.16s, border-color 0.16s;
+    }
+    .shot-item:hover { transform: translateY(-3px); border-color: var(--cyan); }
+    .shot-item img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+    .shot-item figcaption { padding: 12px 14px; font-size: 13.5px; color: var(--ink-2); }
+
+    /* Quick Start + Family */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    pre {
+      background: #090F1D; border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; color: #E2E8F0;
+      margin-top: 12px;
+    }
+    .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .family-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .family-grid { grid-template-columns: 1fr; } }
+    .fam-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .fam-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .fam-card.current { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+    .fam-top { display: flex; justify-content: space-between; align-items: center; }
+    .fam-top b { font-size: 17px; }
+    .fam-badge { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--cyan); }
+    .fam-card p { font-size: 13.5px; color: var(--ink-2); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0 52px; color: var(--muted); font-size: 13.5px;
+    }
+    .foot-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/app-icon.svg" alt="EasyGame" />
+        <div>
+          <span data-i18n="brandName">轻游 · EasyGame</span>
+          <small>31 VANILLA JS GAMES · v0.1.17</small>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="#sandbox" data-i18n="navSandbox">游戏沙盒</a>
+        <a href="#film" data-i18n="navFilm">宣传片</a>
+        <a href="#features" data-i18n="navFeatures">特性</a>
+        <a href="#screenshots" data-i18n="navShots">实机截图</a>
+        <a href="#family" data-i18n="navFamily">轻系列</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn" id="langBtn" type="button">EN</button>
+        <a class="btn btn-primary" href="https://awesome-mini-game.vercel.app/" target="_blank" rel="noopener" data-i18n="navPlay">立即畅玩</a>
+        <a class="btn" href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow" data-i18n="heroBadge">开源 MIT · 纯原生 HTML + CSS + JS · 网页与 Tauri 桌面双端</div>
+        <h1 data-i18n-html="heroTitle">把整间<span class="grad">街机厅</span><br>装进一个网页</h1>
+        <p class="sub" data-i18n="heroSub">轻游（EasyGame）收录 31 款纯原生 JS 复刻的经典街机、棋牌、益智与 3D 冒险游戏——零构建依赖、零广告追踪，打开即玩，同时提供 macOS / Windows / Linux 桌面安装包。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="https://awesome-mini-game.vercel.app/" target="_blank" rel="noopener" data-i18n="ctaArcade">▶ 打开 31 款在线大厅</a>
+          <a class="btn btn-amber btn-lg" href="#film" data-i18n="ctaFilm">观看 45 秒宣传片</a>
+          <a class="btn btn-lg" href="https://github.com/davidzhanghui/easygame/releases" target="_blank" rel="noopener" data-i18n="ctaDesktop">下载桌面版 v0.1.17</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>31</b><span data-i18n="stat1">款零依赖游戏</span></div>
+          <div class="stat"><b>0</b><span data-i18n="stat2">构建步骤 / 第三方打包</span></div>
+          <div class="stat"><b>4</b><span data-i18n="stat3">中/英/日/韩界面</span></div>
+          <div class="stat"><b>3</b><span data-i18n="stat4">桌面全平台支持</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Sandbox -->
+    <section id="sandbox">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">INTERACTIVE ARCADE SANDBOX</div>
+          <h2 data-i18n="sbTitle">实时筛选 31 款游戏，顺手试玩一局 2048</h2>
+          <p data-i18n="sbSub">左侧即时按六大品类与关键词检索全部 31 款作品（点击卡片直达对应游戏）；右侧内置零依赖 2048 迷你沙盒，支持键盘方向键或下方按钮操作。</p>
+        </div>
+        <div class="sandbox-grid">
+          <div class="panel">
+            <div class="filter-bar" id="catFilters"></div>
+            <input type="search" id="gameSearch" class="search-input" placeholder="搜索游戏：雷电 / 马里奥 / 象棋 / 浮岛农场…" />
+            <div class="mini-catalog" id="miniCatalog"></div>
+          </div>
+
+          <div class="panel">
+            <div class="g2048-head">
+              <div>
+                <strong style="font-size:18px;">2048 Mini Sandbox</strong>
+                <div style="font-size:12.5px; color:var(--muted);" data-i18n="g2048Hint">按方向键 / WASD 或点下方按钮</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="g2048-score" id="gScore">SCORE: 0</span>
+                <button class="btn" id="gReset" type="button" style="padding:6px 12px; font-size:12.5px;" data-i18n="gReset">重开</button>
+              </div>
+            </div>
+            <div class="g2048-board" id="gBoard" tabindex="0"></div>
+            <div class="g2048-controls">
+              <div></div><button class="dpad-btn" data-dir="up" type="button">↑</button><div></div>
+              <button class="dpad-btn" data-dir="left" type="button">←</button>
+              <button class="dpad-btn" data-dir="down" type="button">↓</button>
+              <button class="dpad-btn" data-dir="right" type="button">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 45s Promo Film -->
+    <section id="film">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">45s PRODUCT PROMO FILM</div>
+          <h2 data-i18n="filmTitle">45 秒认识轻游 EasyGame</h2>
+          <p data-i18n="filmSub">采用 128 BPM 代码合成复古芯片配乐与 12 个动作音效，实景展示 31 款游戏矩阵、2D 弹幕到 3D 浮岛农场以及跨平台桌面壳。</p>
+        </div>
+        <div class="video-box">
+          <video controls preload="metadata" poster="assets/promo-poster.png">
+            <source src="assets/easygame-promo.mp4" type="video/mp4" />
+          </video>
+          <div class="video-bar">
+            <span>1920×1080 · 30fps · H.264 + AAC · 128 BPM Original Synth BGM</span>
+            <a class="btn" href="assets/easygame-promo.mp4" download data-i18n="filmDownload">下载 1080p MP4 成片</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">CORE ARCHITECTURE</div>
+          <h2 data-i18n="featTitle">为什么好玩，也好学？</h2>
+          <p data-i18n="featSub">每一款游戏都可以独立打开，同时共享统一的音频、多语言与移动端触控基础套件。</p>
+        </div>
+        <div class="bento">
+          <div class="bcard">
+            <span class="tag">01 · ZERO BUILD</span>
+            <h3 data-i18n="f1t">零依赖，双击即玩</h3>
+            <p data-i18n="f1d">网页本体无需 Webpack/Vite，起个静态服务器或打开 index.html 即可畅玩；存档全部保存在 localStorage。</p>
+          </div>
+          <div class="bcard">
+            <span class="tag">02 · 2D TO THREE.JS 3D</span>
+            <h3 data-i18n="f2t">2D 街机与 3D 体素兼备</h3>
+            <p data-i18n="f2d">既有雷电双人同屏、坦克大战、海绵宝宝大战僵尸，也有 Three.js 打造的浮岛农场与疾风卡丁车。</p>
+          </div>
+          <div class="bcard">
+            <span class="tag">03 · WEBAUDIO SYNTH</span>
+            <h3 data-i18n="f3t">程序化芯片音序</h3>
+            <p data-i18n="f3d">共享 assets/bgm.js 用 WebAudio API 实时合成背景旋律与碰撞音效，无需加载外部音频包。</p>
+          </div>
+          <div class="bcard">
+            <span class="tag">04 · WORKER AI</span>
+            <h3 data-i18n="f4t">独立线程棋牌 AI</h3>
+            <p data-i18n="f4d">中国象棋、五子棋与斗地主内置三档难度与配合 AI 逻辑，后台线程思考不卡 UI 渲染。</p>
+          </div>
+          <div class="bcard">
+            <span class="tag">05 · 4 LANGUAGES</span>
+            <h3 data-i18n="f5t">中/英/日/韩与双主题</h3>
+            <p data-i18n="f5d">大厅与游戏均由 assets/i18n.js 和 assets/theme.js 统一接管，暖白与暗夜随时切换。</p>
+          </div>
+          <div class="bcard">
+            <span class="tag">06 · TAURI V2 DESKTOP</span>
+            <h3 data-i18n="f6t">全平台离线桌面版</h3>
+            <p data-i18n="f6d">feat/tauri-desktop 分支自动构建 macOS 双架构 DMG、Windows 安装包与 Linux AppImage/deb，自带应用内更新。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section id="screenshots">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">REAL GAMEPLAY CAPTURES</div>
+          <h2 data-i18n="shotTitle">实机画面预览</h2>
+        </div>
+        <div class="gallery">
+          <figure class="shot-item"><img src="screenshots/hall-dark.png" alt="Dark Hall" /><figcaption data-i18n="cap1">街机大厅 · 暗夜主题与分类筛选</figcaption></figure>
+          <figure class="shot-item"><img src="screenshots/hall-light.png" alt="Light Hall" /><figcaption data-i18n="cap2">街机大厅 · 暖纸白天主题</figcaption></figure>
+          <figure class="shot-item"><img src="screenshots/game-raiden.png" alt="Raiden" /><figcaption data-i18n="cap3">雷电 RAIDEN · 六大战区与双人联机</figcaption></figure>
+          <figure class="shot-item"><img src="screenshots/game-spongebob.png" alt="SpongeBob" /><figcaption data-i18n="cap4">海绵宝宝大战僵尸 · 比奇堡保卫战</figcaption></figure>
+          <figure class="shot-item"><img src="screenshots/game-sky-farm.png" alt="Sky Farm" /><figcaption data-i18n="cap5">浮岛农场 Sky Farm · 3D 等距种田</figcaption></figure>
+          <figure class="shot-item"><img src="screenshots/game-chinese-chess.png" alt="Chinese Chess" /><figcaption data-i18n="cap6">中国象棋 · 三档 Web Worker AI</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quickstart">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">QUICK START</div>
+          <h2 data-i18n="qsTitle">30 秒本地开玩或安装桌面版</h2>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <h3 data-i18n="qsWebT">1. 本地网页启动（无需 Node / 构建）</h3>
+            <pre><code>git clone https://github.com/davidzhanghui/easygame.git
+cd easygame
+python3 -m http.server 8000
+# Open http://localhost:8000/</code></pre>
+          </div>
+          <div class="panel">
+            <h3 data-i18n="qsDeskT">2. macOS / Windows / Linux 桌面端</h3>
+            <pre><code># 从 GitHub Releases 下载 EasyGame v0.1.17 安装包
+# 若 macOS 首次提示「已损坏」，在终端执行一次：
+xattr -dr com.apple.quarantine "/Applications/EasyGame.app"</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Easy Series Family -->
+    <section id="family">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">EASY SERIES · 轻系列家族</div>
+          <h2 data-i18n="famTitle">统一、克制、本地优先的轻系列开源矩阵</h2>
+        </div>
+        <div class="family-grid">
+          <a class="fam-card" href="https://davidzhanghui.github.io/easylib/" target="_blank" rel="noopener">
+            <div class="fam-top"><b>EasyLib · 轻阅</b><span class="fam-badge">iOS · SwiftUI</span></div>
+            <p data-i18n="famLib">零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台。</p>
+          </a>
+          <a class="fam-card current" href="#top">
+            <div class="fam-top"><b>EasyGame · 轻游</b><span class="fam-badge" style="color:var(--amber);">Current · v0.1.17</span></div>
+            <p data-i18n="famGame">31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版。</p>
+          </a>
+          <a class="fam-card" href="https://davidzhanghui.github.io/easyrss/" target="_blank" rel="noopener">
+            <div class="fam-top"><b>EasyRSS · 轻订</b><span class="fam-badge">Web · IndexedDB</span></div>
+            <p data-i18n="famRss">纯前端本地优先 RSS 阅读器，10 套编辑风护眼主题。</p>
+          </a>
+          <a class="fam-card" href="https://davidzhanghui.github.io/easymail/" target="_blank" rel="noopener">
+            <div class="fam-top"><b>EasyMail · 轻邮</b><span class="fam-badge">macOS · Rust</span></div>
+            <p data-i18n="famMail">本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档。</p>
+          </a>
+          <a class="fam-card" href="https://davidzhanghui.github.io/easybar/" target="_blank" rel="noopener">
+            <div class="fam-top"><b>EasyBar · 轻吧</b><span class="fam-badge">macOS · Swift</span></div>
+            <p data-i18n="famBar">划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台。</p>
+          </a>
+          <a class="fam-card" href="https://davidzhanghui.github.io/easylark/" target="_blank" rel="noopener">
+            <div class="fam-top"><b>EasyLark · 轻雀</b><span class="fam-badge">macOS · Rust</span></div>
+            <p data-i18n="famLark">纯本地块级文档编辑器，集成画板、草图、电子表格与多维表。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <span>EasyGame · 轻游 · v0.1.17 · MIT License</span>
+      <div style="display:flex; gap:18px;">
+        <a href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/davidzhanghui/easygame/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://awesome-mini-game.vercel.app/" target="_blank" rel="noopener">Live Arcade</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CATS = [
+      { id: 'all', zh: '全部 (31)', en: 'All (31)' },
+      { id: 'shooter', zh: '射击街机', en: 'Shooters' },
+      { id: 'casual', zh: '敏捷休闲', en: 'Casual' },
+      { id: 'puzzle', zh: '益智解谜', en: 'Puzzle' },
+      { id: 'board', zh: '棋牌桌游', en: 'Board' },
+      { id: 'pixel', zh: '像素冒险', en: 'Pixel' },
+      { id: 'rpg', zh: '动作 RPG', en: 'Action RPG' }
+    ];
+    const GAMES = [
+      { id: 'raiden', cat: 'shooter', icon: '🚀', zh: '雷电 RAIDEN', en: 'Raiden', dz: '六大战区双人同屏弹幕', de: '6 war zones & 2P co-op' },
+      { id: 'super-mario-bros', cat: 'pixel', icon: '🍄', zh: '超级马里奥', en: 'Super Mario Bros', dz: '8 个经典关卡与魔王城', de: '8 levels & castle bosses' },
+      { id: 'tank-battle', cat: 'shooter', icon: '🪖', zh: '坦克大战', en: 'Tank Battle', dz: '12 张战场与地图工坊', de: '12 stages & map editor' },
+      { id: 'galaga', cat: 'shooter', icon: '🐝', zh: '小蜜蜂 Galaga', en: 'Galaga', dz: '编队俯冲与双机合体', de: 'Formation dives & dual fighter' },
+      { id: 'chinese-chess', cat: 'board', icon: '♞', zh: '中国象棋', en: 'Chinese Chess', dz: '3 档 Web Worker AI', de: '3-level Web Worker AI' },
+      { id: 'dou-dizhu', cat: 'board', icon: '🃏', zh: '斗地主', en: 'Dou Dizhu', dz: '完整牌型与队友 AI', de: 'Full rules & team AI' },
+      { id: 'gomoku', cat: 'board', icon: '⚫', zh: '五子棋', en: 'Gomoku', dz: '连珠禁手与双人对战', de: 'Renju rules & PvP' },
+      { id: 'tetris', cat: 'puzzle', icon: '🧱', zh: '俄罗斯方块', en: 'Tetris', dz: 'SRS 旋转与 T-Spin', de: 'SRS, hold & T-Spin' },
+      { id: 'game-2048', cat: 'puzzle', icon: '🔢', zh: '2048', en: '2048', dz: '4 种棋盘与自动存档', de: '4 sizes & undo' },
+      { id: 'minesweeper', cat: 'puzzle', icon: '💣', zh: '扫雷', en: 'Minesweeper', dz: '首击安全与快速展开', de: 'Safe click & chording' },
+      { id: 'breakout', cat: 'casual', icon: '🎯', zh: '打砖块', en: 'Breakout', dz: '10 关与 8 种道具', de: '10 stages & 8 power-ups' },
+      { id: 'bubble-dragon', cat: 'puzzle', icon: '🫧', zh: '泡泡龙', en: 'Bubble Dragon', dz: '反弹瞄准与无尽模式', de: 'Bounce aim & endless' },
+      { id: 'match3', cat: 'puzzle', icon: '💎', zh: '宝石消除', en: 'Match 3', dz: '15 关与彩虹宝石连消', de: '15 levels & rainbow gems' },
+      { id: 'flappy-bird', cat: 'casual', icon: '🐤', zh: 'Flappy Bird', en: 'Flappy Bird', dz: '昼夜主题与三档难度', de: 'Day/night & 3 levels' },
+      { id: 'mecha-strike', cat: 'shooter', icon: '🤖', zh: '机甲大作战', en: 'Mecha Strike', dz: 'Three.js 3D 机甲射击', de: 'Three.js 3D mech shooter' },
+      { id: 'sky-farm', cat: 'casual', icon: '🌾', zh: '浮岛农场', en: 'Sky Farm', dz: 'Three.js 3D 等距种田', de: '3D voxel floating island' },
+      { id: 'kart-racer', cat: 'casual', icon: '🏎️', zh: '疾风卡丁车', en: 'Turbo Drift Kart', dz: '3D 漂移竞速双人分屏', de: '3D kart drift & 2P split' },
+      { id: 'mengmeng-rpg', cat: 'rpg', icon: '🍄', zh: '萌萌大陆冒险记', en: 'Mengmeng Adventure', dz: '三职业 10 地图宠物 RPG', de: 'Chibi ARPG & pets' },
+      { id: 'abyss', cat: 'rpg', icon: '🕯️', zh: '深渊回响', en: 'Echoes of the Abyss', dz: '暗黑地牢刷宝 ARPG', de: 'Dungeon ARPG & loot' },
+      { id: 'snake', cat: 'casual', icon: '🐍', zh: '贪吃蛇', en: 'Snake', dz: '经典 / 穿墙 / 迷宫三模式', de: '3 arcade modes' },
+      { id: 'memory', cat: 'puzzle', icon: '🃏', zh: '记忆翻牌', en: 'Memory Match', dz: '双人亲子记忆配对', de: '2P & family match' },
+      { id: 'talking-cat', cat: 'casual', icon: '🐱', zh: '汤姆猫', en: 'Talking Cat', dz: '3D 萌宠互动与语音', de: '3D interactive pet' },
+      { id: 'pvz', cat: 'casual', icon: '🌻', zh: '植物大战僵尸', en: 'Plants vs. Zombies', dz: '经典组卡与无尽模式', de: 'Tower defense & deck' },
+      { id: 'pvz-moe', cat: 'casual', icon: '🍬', zh: '萌可花园', en: 'Moe Garden', dz: '萌系画风策略塔防', de: 'Kawaii tower defense' },
+      { id: 'spongebob-vs-zombies', cat: 'casual', icon: '🧽', zh: '海绵宝宝大战僵尸', en: 'SpongeBob vs. Zombies', dz: '12 伙伴与 9 种海底僵尸', de: '12 Bikini Bottom allies' },
+      { id: 'tower-defense', cat: 'casual', icon: '💎', zh: '水晶守卫', en: 'Crystal Guardians', dz: '炮塔升级与 Boss 浪潮', de: 'Upgrades & boss waves' },
+      { id: 'pacman', cat: 'pixel', icon: '🟡', zh: '吃豆人', en: 'Pac-Man', dz: '迷宫与四色幽灵 AI', de: 'Maze & 4 ghost AIs' },
+      { id: 'suika', cat: 'casual', icon: '🍉', zh: '合成大西瓜', en: 'Watermelon Merge', dz: '物理碰撞合成水果', de: 'Physics fruit merge' },
+      { id: 'idiom-guess', cat: 'puzzle', icon: '🀄', zh: '猜成语', en: 'Idiom Wordle', dz: '每日四字成语拼音推理', de: 'Daily idiom deduction' },
+      { id: 'fruit-ninja', cat: 'casual', icon: '🥷', zh: '水果忍者', en: 'Fruit Ninja', dz: '划屏切水果与连击', de: 'Swipe & slice combos' },
+      { id: 'sokoban', cat: 'puzzle', icon: '📦', zh: '推箱子', en: 'Sokoban', dz: '30 道求解器验证关卡', de: '30 solver-verified levels' }
+    ];
+
+    const I18N = {
+      zh: {
+        brandName: '轻游 · EasyGame', navSandbox: '游戏沙盒', navFilm: '宣传片', navFeatures: '特性', navShots: '实机截图', navFamily: '轻系列', navPlay: '立即畅玩',
+        heroBadge: '开源 MIT · 纯原生 HTML + CSS + JS · 网页与 Tauri 桌面双端',
+        heroTitle: '把整间<span class="grad">街机厅</span><br>装进一个网页',
+        heroSub: '轻游（EasyGame）收录 31 款纯原生 JS 复刻的经典街机、棋牌、益智与 3D 冒险游戏——零构建依赖、零广告追踪，打开即玩，同时提供 macOS / Windows / Linux 桌面安装包。',
+        ctaArcade: '▶ 打开 31 款在线大厅', ctaFilm: '观看 45 秒宣传片', ctaDesktop: '下载桌面版 v0.1.17',
+        stat1: '款零依赖游戏', stat2: '构建步骤 / 第三方打包', stat3: '中/英/日/韩界面', stat4: '桌面全平台支持',
+        sbTitle: '实时筛选 31 款游戏，顺手试玩一局 2048',
+        sbSub: '左侧即时按六大品类与关键词检索全部 31 款作品（点击卡片直达对应游戏）；右侧内置零依赖 2048 迷你沙盒，支持键盘方向键或下方按钮操作。',
+        g2048Hint: '按方向键 / WASD 或点下方按钮', gReset: '重开',
+        filmTitle: '45 秒认识轻游 EasyGame',
+        filmSub: '采用 128 BPM 代码合成复古芯片配乐与 12 个动作音效，实景展示 31 款游戏矩阵、2D 弹幕到 3D 浮岛农场以及跨平台桌面壳。',
+        filmDownload: '下载 1080p MP4 成片',
+        featTitle: '为什么好玩，也好学？', featSub: '每一款游戏都可以独立打开，同时共享统一的音频、多语言与移动端触控基础套件。',
+        f1t: '零依赖，双击即玩', f1d: '网页本体无需 Webpack/Vite，起个静态服务器或打开 index.html 即可畅玩；存档全部保存在 localStorage。',
+        f2t: '2D 街机与 3D 体素兼备', f2d: '既有雷电双人同屏、坦克大战、海绵宝宝大战僵尸，也有 Three.js 打造的浮岛农场与疾风卡丁车。',
+        f3t: '程序化芯片音序', f3d: '共享 assets/bgm.js 用 WebAudio API 实时合成背景旋律与碰撞音效，无需加载外部音频包。',
+        f4t: '独立线程棋牌 AI', f4d: '中国象棋、五子棋与斗地主内置三档难度与配合 AI 逻辑，后台线程思考不卡 UI 渲染。',
+        f5t: '中/英/日/韩与双主题', f5d: '大厅与游戏均由 assets/i18n.js 和 assets/theme.js 统一接管，暖白与暗夜随时切换。',
+        f6t: '全平台离线桌面版', f6d: 'feat/tauri-desktop 分支自动构建 macOS 双架构 DMG、Windows 安装包与 Linux AppImage/deb，自带应用内更新。',
+        shotTitle: '实机画面预览',
+        cap1: '街机大厅 · 暗夜主题与分类筛选', cap2: '街机大厅 · 暖纸白天主题', cap3: '雷电 RAIDEN · 六大战区与双人联机',
+        cap4: '海绵宝宝大战僵尸 · 比奇堡保卫战', cap5: '浮岛农场 Sky Farm · 3D 等距种田', cap6: '中国象棋 · 三档 Web Worker AI',
+        qsTitle: '30 秒本地开玩或安装桌面版',
+        qsWebT: '1. 本地网页启动（无需 Node / 构建）', qsDeskT: '2. macOS / Windows / Linux 桌面端',
+        famTitle: '统一、克制、本地优先的轻系列开源矩阵',
+        famLib: '零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台。',
+        famGame: '31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版。',
+        famRss: '纯前端本地优先 RSS 阅读器，10 套编辑风护眼主题。',
+        famMail: '本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档。',
+        famBar: '划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台。',
+        famLark: '纯本地块级文档编辑器，集成画板、草图、电子表格与多维表。'
+      },
+      en: {
+        brandName: 'EasyGame · 轻游', navSandbox: 'Sandbox', navFilm: 'Promo Film', navFeatures: 'Features', navShots: 'Screenshots', navFamily: 'Easy Series', navPlay: 'Play Online',
+        heroBadge: 'MIT Open Source · Pure HTML + CSS + JS · Web & Tauri Desktop',
+        heroTitle: 'A Whole <span class="grad">Arcade Hall</span><br>in One Web Page',
+        heroSub: 'EasyGame packs 31 classic arcade, board, puzzle, and Three.js 3D mini-games in pure dependency-free JS — zero ads, zero build steps, plus cross-platform macOS, Windows, and Linux desktop installers.',
+        ctaArcade: '▶ Open 31-Game Arcade', ctaFilm: 'Watch 45s Promo Film', ctaDesktop: 'Download Desktop v0.1.17',
+        stat1: 'Vanilla JS Games', stat2: 'Build / Bundler Steps', stat3: 'ZH/EN/JA/KO UI', stat4: 'Desktop OS Targets',
+        sbTitle: 'Filter All 31 Games & Try 2048 Live',
+        sbSub: 'Browse every genre and launch any title on the left, or play our zero-dependency embedded 2048 sandbox on the right using arrow keys or touch buttons.',
+        g2048Hint: 'Use Arrow keys / WASD or buttons below', gReset: 'Reset',
+        filmTitle: 'Meet EasyGame in 45 Seconds',
+        filmSub: 'Scored with 128 BPM chiptune synthesis and 12 timed SFX cues — showcasing the 31-game catalog, 2D arcade co-op, Three.js 3D farming, and Tauri v2 desktop builds.',
+        filmDownload: 'Download 1080p MP4',
+        featTitle: 'Built to Play, Easy to Hack', featSub: 'Every game sits in its own folder while sharing a clean audio, i18n, and mobile input foundation.',
+        f1t: 'Zero Dependencies', f1d: 'No bundler required for web play — open index.html or serve statically. Progress stays in localStorage.',
+        f2t: '2D Arcade & 3D Worlds', f2d: 'From Raiden 2P co-op and SpongeBob vs. Zombies to Three.js voxel Sky Farm and Turbo Drift Kart.',
+        f3t: 'Procedural WebAudio', f3d: 'Shared assets/bgm.js synthesizes chiptune music and action SFX at runtime with zero external audio files.',
+        f4t: 'Web Worker Board AI', f4d: 'Chinese Chess, Gomoku, and Dou Dizhu run multi-level search in background workers so frames stay smooth.',
+        f5t: '4 Locales & Dual Theme', f5d: 'Instant switching across Chinese, English, Japanese, and Korean plus Warm Light and Dark Arcade palettes.',
+        f6t: 'Tauri v2 Desktop App', f6d: 'Automated CI builds macOS universal/arch DMGs, Windows NSIS/MSI, and Linux AppImage/deb with auto-updates.',
+        shotTitle: 'Real Gameplay Captures',
+        cap1: 'Arcade Hall · Dark Theme & Genre Filters', cap2: 'Arcade Hall · Warm Light Theme', cap3: 'Raiden · 6 War Zones & 2P Co-op',
+        cap4: 'SpongeBob vs. Zombies · Underwater TD', cap5: 'Sky Farm · Three.js Isometric Farming', cap6: 'Chinese Chess · 3-Level Worker AI',
+        qsTitle: 'Play Locally or Install Desktop in 30s',
+        qsWebT: '1. Launch Pure Web Locally', qsDeskT: '2. macOS / Windows / Linux Desktop',
+        famTitle: 'The Local-First Easy Series Family',
+        famLib: 'Zero-Swift-dependency native iOS reader & AI study workspace.',
+        famGame: '31 dependency-free classic mini-games for Web & Tauri desktop.',
+        famRss: 'Frontend-only local-first RSS reader with 10 editorial themes.',
+        famMail: 'Local-first multi-account macOS email client with FTS5 & CLI/MCP.',
+        famBar: 'macOS selection toolbar, privacy-masked AI translate & 12-module Deck.',
+        famLark: 'Local block document editor with boards, sketches, sheets & bases.'
+      }
+    };
+
+    let lang = 'zh';
+    let curCat = 'all';
+
+    function renderFilters() {
+      const box = document.getElementById('catFilters');
+      box.innerHTML = CATS.map(c =>
+        `<button class="pill ${curCat === c.id ? 'active' : ''}" data-cat="${c.id}" type="button">${c[lang]}</button>`
+      ).join('');
+      box.querySelectorAll('button').forEach(btn => btn.onclick = () => { curCat = btn.dataset.cat; renderFilters(); renderGames(); });
+    }
+
+    function renderGames() {
+      const q = (document.getElementById('gameSearch').value || '').trim().toLowerCase();
+      const list = GAMES.filter(g => {
+        if (curCat !== 'all' && g.cat !== curCat) return false;
+        if (!q) return true;
+        return g.zh.toLowerCase().includes(q) || g.en.toLowerCase().includes(q) || g.dz.toLowerCase().includes(q) || g.de.toLowerCase().includes(q) || g.id.includes(q);
+      });
+      const el = document.getElementById('miniCatalog');
+      el.innerHTML = list.map(g => {
+        const catObj = CATS.find(c => c.id === g.cat);
+        return `<a class="mini-card" href="https://awesome-mini-game.vercel.app/games/${g.id}/" target="_blank" rel="noopener">
+          <div class="mc-top"><span>${catObj ? catObj[lang] : g.cat}</span><span style="font-size:17px">${g.icon}</span></div>
+          <b>${lang === 'zh' ? g.zh : g.en}</b>
+          <small>${lang === 'zh' ? g.dz : g.de}</small>
+        </a>`;
+      }).join('');
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+      document.getElementById('gameSearch').placeholder = lang === 'zh' ? '搜索游戏：雷电 / 马里奥 / 象棋 / 浮岛农场…' : 'Search: raiden / mario / chess / sky farm…';
+      document.querySelectorAll('[data-i18n]').forEach(n => { const k = n.dataset.i18n; if (I18N[lang][k]) n.textContent = I18N[lang][k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach(n => { const k = n.dataset.i18nHtml; if (I18N[lang][k]) n.innerHTML = I18N[lang][k]; });
+      renderFilters();
+      renderGames();
+    }
+
+    document.getElementById('langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+    document.getElementById('gameSearch').addEventListener('input', renderGames);
+
+    // Embedded 2048 Mini-Game
+    let grid = [], score = 0;
+    const TILE_COLORS = {
+      0: ['#182235', '#475569'], 2: ['#1E293B', '#E2E8F0'], 4: ['#24344D', '#F8FAFC'],
+      8: ['#0E7490', '#ECFEFF'], 16: ['#0891B2', '#FFFFFF'], 32: ['#D97706', '#FFFFFF'],
+      64: ['#EA580C', '#FFFFFF'], 128: ['#059669', '#FFFFFF'], 256: ['#10B981', '#052E16'],
+      512: ['#7C3AED', '#FFFFFF'], 1024: ['#EC4899', '#FFFFFF'], 2048: ['#F59E0B', '#18181B']
+    };
+    function spawn() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (grid[r][c] === 0) empty.push([r, c]);
+      if (!empty.length) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function init2048() {
+      grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      score = 0; spawn(); spawn(); draw2048();
+    }
+    function draw2048() {
+      document.getElementById('gScore').textContent = 'SCORE: ' + score;
+      const b = document.getElementById('gBoard');
+      b.innerHTML = grid.flat().map(v => {
+        const [bg, fg] = TILE_COLORS[v] || ['#F59E0B', '#0F172A'];
+        return `<div class="g2048-cell" style="background:${bg};color:${fg}">${v || ''}</div>`;
+      }).join('');
+    }
+    function slide(row) {
+      const a = row.filter(Boolean);
+      for (let i = 0; i < a.length - 1; i++) {
+        if (a[i] === a[i + 1]) { a[i] *= 2; score += a[i]; a.splice(i + 1, 1); }
+      }
+      while (a.length < 4) a.push(0);
+      return a;
+    }
+    function move2048(dir) {
+      const prev = JSON.stringify(grid);
+      if (dir === 'left') grid = grid.map(r => slide(r));
+      else if (dir === 'right') grid = grid.map(r => slide([...r].reverse()).reverse());
+      else if (dir === 'up') {
+        for (let c = 0; c < 4; c++) {
+          const col = slide([grid[0][c], grid[1][c], grid[2][c], grid[3][c]]);
+          for (let r = 0; r < 4; r++) grid[r][c] = col[r];
+        }
+      } else if (dir === 'down') {
+        for (let c = 0; c < 4; c++) {
+          const col = slide([grid[3][c], grid[2][c], grid[1][c], grid[0][c]]).reverse();
+          for (let r = 0; r < 4; r++) grid[r][c] = col[r];
+        }
+      }
+      if (JSON.stringify(grid) !== prev) { spawn(); draw2048(); }
+    }
+    document.getElementById('gReset').onclick = init2048;
+    document.querySelectorAll('.dpad-btn').forEach(b => b.onclick = () => move2048(b.dataset.dir));
+    document.getElementById('gBoard').addEventListener('keydown', e => {
+      const map = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+      if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
+    });
+
+    applyLang();
+    init2048();
+  </script>
+</body>
+</html>

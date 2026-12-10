@@ -1,22 +1,22 @@
-# 🎮 Awesome Mini Game · 클래식 미니게임 모음
+# 🎮 EasyGame · 轻游 · 클래식 미니게임 모음
 
-순수 HTML + CSS + JS로 재구현한 클래식 미니게임 30종 — 의존성 제로, 열자마자 바로 플레이.
+순수 HTML + CSS + JS로 재구현한 클래식 미니게임 31종 — 의존성 제로, 열자마자 바로 플레이.
 
-[English](README.md) | [中文版](README.zh-CN.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [Landing Page](https://davidzhanghui.github.io/easygame/)
 
 ## 플레이 방법
 
 빌드 불필요. `index.html`을 더블클릭하거나 로컬 서버로 실행:
 
 ```bash
-cd awesome-mini-game
+cd easygame
 python3 -m http.server 8000
 # 브라우저에서 http://localhost:8000/ 열기
 ```
 
 홈페이지에서 `/` 키를 누르면 게임을 검색할 수 있습니다.
 
-## 게임 목록 (30종)
+## 게임 목록 (31종)
 
 | 게임 | 폴더 | 특징 |
 |---|---|---|
@@ -44,6 +44,7 @@ python3 -m http.server 8000
 | 🐱 Talking Cat | `games/talking-cat/` | 펫 키우기 · 3D, 육성, 음성 |
 | 🌻 Plants vs. Zombies | `games/pvz/` | 타워 디펜스 · 디펜스, 덱, 무한 |
 | 🍬 Moe Garden | `games/pvz-moe/` | 모에 타워 디펜스 · 디펜스, 모에, 이펙트 |
+| 🧽 스폰지밥 vs 좀비 | `games/spongebob-vs-zombies/` | 해저 타워 디펜스 · 12명 친구들, 9종 해저 좀비, 12스테이지 + 무한 조류 |
 | 💎 Crystal Guardians | `games/tower-defense/` | 전략 타워 디펜스 · TD, 강화, 보스 |
 | 🟡 Pac-Man | `games/pacman/` | 미로 아케이드 · 미로, 유령 AI, 아케이드 |
 | 🍉 Watermelon Merge | `games/suika/` | 물리 합성 · 합성, 물리, 힐링 |
@@ -62,7 +63,7 @@ python3 -m http.server 8000
 ## 디렉토리 구조
 
 ```
-awesome-mini-game/
+easygame/
 ├── index.html          # 홈(검색 + 필터 + 게임 카드)
 ├── favicon.svg
 ├── assets/             # 공용 UI / 다국어 / 오디오 / 터치 스크립트

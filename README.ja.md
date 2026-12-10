@@ -1,22 +1,22 @@
-# 🎮 Awesome Mini Game · クラシックミニゲーム集
+# 🎮 EasyGame · 轻游 · クラシックミニゲーム集
 
-30 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
+31 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
 
-[English](README.md) | [中文版](README.zh-CN.md) | [한국어](README.ko.md)
+[English](README.md) | [简体中文](README_ZH.md) | [한국어](README.ko.md) | [Landing Page](https://davidzhanghui.github.io/easygame/)
 
 ## 遊び方
 
 ビルド不要。`index.html` をダブルクリックするか、ローカルサーバーで起動：
 
 ```bash
-cd awesome-mini-game
+cd easygame
 python3 -m http.server 8000
 # ブラウザで http://localhost:8000/ を開く
 ```
 
 ホームページで `/` キーを押すとゲームを検索できます。
 
-## ゲーム一覧（30本）
+## ゲーム一覧（31本）
 
 | ゲーム | フォルダ | 特徴 |
 |---|---|---|
@@ -44,6 +44,7 @@ python3 -m http.server 8000
 | 🐱 Talking Cat | `games/talking-cat/` | ペット育成 · 3D、育成、音声 |
 | 🌻 Plants vs. Zombies | `games/pvz/` | タワーディフェンス · タワーディフェンス、デッキ、エンドレス |
 | 🍬 Moe Garden | `games/pvz-moe/` | もえタワーディフェンス · タワーディフェンス、もえ、演出 |
+| 🧽 スポンジ・ボブ vs ゾンビ | `games/spongebob-vs-zombies/` | 海底タワーディフェンス · 12人の仲間、9種の海底ゾンビ、全12ステージ＋エンドレス |
 | 💎 Crystal Guardians | `games/tower-defense/` | 戦略タワーディフェンス · TD、強化、ボス |
 | 🟡 Pac-Man | `games/pacman/` | 迷路アーケード · 迷路、ゴーストAI、アーケード |
 | 🍉 Watermelon Merge | `games/suika/` | 物理合体 · 合体、物理、癒し |
@@ -62,7 +63,7 @@ python3 -m http.server 8000
 ## ディレクトリ構成
 
 ```
-awesome-mini-game/
+easygame/
 ├── index.html          # ホーム（検索 + フィルタ + ゲームカード）
 ├── favicon.svg
 ├── assets/             # 共通 UI / 多言語 / 音声 / タッチ用スクリプト

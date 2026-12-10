@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>海绵宝宝大战僵尸 · 比奇堡保卫战</title>
+<meta name="description" content="网页版海绵宝宝大战僵尸：12 位比奇堡伙伴自由组卡，9 种海底僵尸轮番来袭，12 个海洋冒险关卡与无尽潮汐模式。Canvas 程序化美术、Web Audio 实时音效，打开即玩，支持键盘与触屏。" />
+<link rel="canonical" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/">
+<link rel="alternate" hreflang="zh-CN" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/">
+<link rel="alternate" hreflang="en" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/?lang=ja">
+<link rel="alternate" hreflang="ko" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Awesome Mini Game">
+<meta property="og:title" content="海绵宝宝大战僵尸 · 比奇堡保卫战">
+<meta property="og:description" content="12 位比奇堡伙伴、9 种海底僵尸、12 个海洋关卡与无尽潮汐。吹起泡泡，守卫比奇堡！">
+<meta property="og:url" content="https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/">
+<meta property="og:image" content="https://awesome-mini-game.vercel.app/assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="海绵宝宝大战僵尸 · 比奇堡保卫战">
+<meta name="twitter:description" content="12 位比奇堡伙伴、9 种海底僵尸、12 个海洋关卡与无尽潮汐。吹起泡泡，守卫比奇堡！">
+<meta name="twitter:image" content="https://awesome-mini-game.vercel.app/assets/og-cover.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"海绵宝宝大战僵尸 · 比奇堡保卫战","description":"12 位比奇堡伙伴自由组卡，9 种海底僵尸轮番来袭，12 个海洋关卡与无尽潮汐模式。","url":"https://awesome-mini-game.vercel.app/games/spongebob-vs-zombies/","genre":"塔防策略","gamePlatform":"Web Browser","playMode":"SinglePlayer","inLanguage":["zh-CN","en","ja","ko"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}
+</script>
+<link rel="icon" href="/favicon.svg" />
+<link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
+<link rel="stylesheet" href="styles.css?v=0f5e3d1d" />
+<link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
+<script src="../../assets/theme.js?v=d0556948"></script>
+</head>
+<body>
+<div class="bg-orbs"><span></span><span></span><span></span></div>
+<main class="page">
+  <header class="brand">
+    <div class="logo">🧽</div>
+    <div class="brand-text">
+      <h1><span data-i18n="name">海绵宝宝大战僵尸</span> <em data-i18n="subtitle">比奇堡保卫战</em></h1>
+      <p data-i18n="intro">12 位比奇堡伙伴自由组卡，9 种海底僵尸轮番来袭：守住 12 片海底防线，再挑战无尽潮汐。</p>
+    </div>
+    <div class="brand-btns">
+      <button id="btn-hint" class="icon-btn hint-toggle on" type="button">💡 提示:开</button>
+      <button id="btn-mute" class="icon-btn" type="button" title="声音开 / 关 (M)">🔊</button>
+    </div>
+  </header>
+
+  <section class="cabinet">
+    <div class="game-frame" id="frame">
+      <canvas id="c" class="stage"></canvas>
+
+      <!-- 主菜单 -->
+      <div id="ov-ready" class="screen menu-screen">
+        <div class="menu-panel">
+          <div class="title-badge">BIKINI BOTTOM DEFENSE</div>
+          <h2 class="game-title" data-i18n="name">海绵宝宝大战僵尸</h2>
+          <p class="tagline" data-i18n="tagline">吹起泡泡，守卫比奇堡</p>
+
+          <div class="tabs" role="tablist">
+            <button type="button" id="tab-adv" class="tab on" role="tab" data-i18n="adventure">冒险</button>
+            <button type="button" id="tab-endless" class="tab" role="tab" data-i18n="endless">无尽</button>
+          </div>
+
+          <div id="pane-adv" class="pane">
+            <div id="adv-list" class="adv-list"></div>
+          </div>
+
+          <div id="pane-endless" class="pane hidden">
+            <button type="button" id="endless" class="endless-card">
+              <span class="endless-icon">🌊</span>
+              <span class="endless-main">
+                <b data-i18n="endlessTitle">无尽潮汐</b>
+                <small data-i18n="endlessDesc">海底僵尸永无止境地涌来，看看你能守住第几波。</small>
+              </span>
+              <span id="endless-best" class="endless-best"></span>
+            </button>
+          </div>
+
+          <div class="menu-foot">
+            <div class="diff">
+              <span class="seg-label" data-i18n="difficulty">难度</span>
+              <div class="seg" id="diff-seg">
+                <button type="button" data-d="casual" data-i18n="diffCasual">休闲</button>
+                <button type="button" data-d="normal" class="on" data-i18n="diffNormal">标准</button>
+                <button type="button" data-d="hard" data-i18n="diffHard">硬核</button>
+              </div>
+            </div>
+            <div class="menu-actions">
+              <button type="button" id="deck-open" class="btn ghost" data-i18n="deckBtn">🧽 选择阵容</button>
+            </div>
+          </div>
+          <p id="diff-desc" class="diff-desc"></p>
+          <p class="hint menu-hint kbd-hint" data-i18n="menuHint">点击蟹堡能量收集 · 数字键 1–9 选卡 · 右键取消 · P 暂停</p>
+          <p class="hint menu-hint touch-hint" data-i18n="menuHintTouch">点击蟹堡能量收集 · 点卡槽再点海底部署</p>
+        </div>
+      </div>
+
+      <!-- 阵容卡组 -->
+      <div id="ov-deck" class="screen deck-screen hidden">
+        <div class="deck-panel">
+          <div class="deck-head">
+            <h2 id="deck-title" data-i18n="deckTitle">选择比奇堡阵容</h2>
+            <span id="deck-count" class="deck-count"></span>
+          </div>
+          <p id="deck-hint" class="deck-hint" data-i18n="deckHint">最多 9 位伙伴，选择顺序即卡槽顺序。</p>
+          <div id="deck-grid" class="deck-grid"></div>
+          <p id="deck-note" class="deck-note"></p>
+          <div class="row">
+            <button type="button" id="deck-back" class="btn ghost" data-i18n="deckBack">返回</button>
+            <button type="button" id="deck-rec" class="btn ghost" data-i18n="deckRecommended">推荐阵容</button>
+            <button type="button" id="deck-start" class="btn primary" data-i18n="deckConfirm">确认并出战</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 暂停 -->
+      <div id="ov-pause" class="screen dim hidden">
+        <div class="panel pop">
+          <h3 id="pause-title" data-i18n="paused">⏸ 已暂停</h3>
+          <p id="pause-sub" class="over-sub" data-i18n="pausedSub">比奇堡的海水会等你。</p>
+          <div class="opts">
+            <label class="opt"><input type="checkbox" id="opt-auto"> <span data-i18n="optAuto">自动收集蟹堡能量</span></label>
+            <label class="opt"><input type="checkbox" id="opt-hp"> <span data-i18n="optHp">显示血条</span></label>
+            <label class="opt"><input type="checkbox" id="opt-hint"> <span data-i18n="optHint">显示悬浮提示</span></label>
+            <label class="opt vol"><span data-i18n="optSound">音量</span>
+              <input type="range" id="opt-vol" min="0" max="100" step="5">
+              <b id="opt-vol-val">80</b>
+            </label>
+          </div>
+          <div class="row">
+            <button type="button" id="pause-resume" class="btn primary" data-i18n="resume">继续战斗</button>
+            <button type="button" id="pause-restart" class="btn ghost" data-i18n="restart">重新开始</button>
+            <button type="button" id="pause-menu" class="btn ghost" data-i18n="menuBtn">返回菜单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结算 -->
+      <div id="ov-end" class="screen dim hidden">
+        <div class="panel pop end-panel">
+          <div id="end-stars" class="end-stars"></div>
+          <div id="end-record" class="new-record hidden" data-i18n="newRecord">新纪录！</div>
+          <h3 id="end-title" class="end-title" data-i18n="winTitle">🎉 比奇堡守住了！</h3>
+          <p id="end-sub" class="over-sub" data-i18n="winSub">这一关的海底僵尸已经全部击退，蟹堡王照常营业！</p>
+          <ul id="end-stats" class="stat-list"></ul>
+          <div class="row">
+            <button type="button" id="end-next" class="btn primary hidden" data-i18n="nextLevel">下一关</button>
+            <button type="button" id="end-replay" class="btn ghost" data-i18n="replay">再玩一次</button>
+            <button type="button" id="end-menu" class="btn ghost" data-i18n="backMenu">返回菜单</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h4 data-i18n="sideOpTitle">🎮 操作说明</h4>
+        <ul class="ops">
+          <li data-i18n="op1">点击发光蟹堡能量收集，选卡后点击海底部署</li>
+          <li data-i18n="op2" class="kbd-only">数字键 1–9 选卡，S 铲除，右键 / Esc 取消</li>
+          <li data-i18n="op3" class="kbd-only">P 暂停，M 静音，A 开关自动收集能量</li>
+          <li data-i18n="op3t" class="touch-only">画布顶部可暂停、2× 加速、自动收集</li>
+          <li data-i18n="op5">每行一辆比奇堡船船车，是最后一道防线</li>
+        </ul>
+      </div>
+      <div class="card deck-card" id="side-deck" role="button" tabindex="0" title="选择阵容">
+        <h4><span data-i18n="sideDeckTitle">🧽 本次阵容</span><em class="edit">✎</em></h4>
+        <div id="deck-mini" class="deck-mini"></div>
+      </div>
+      <div class="card">
+        <h4 data-i18n="sideZTitle">🧟 海底僵尸图鉴</h4>
+        <div id="z-mini" class="z-mini"></div>
+      </div>
+      <div class="card tip-card">
+        <h4 data-i18n="sideTipTitle">💡 比奇堡战术手册</h4>
+        <p data-i18n="sideTipBody">开局先放 3~4 位蟹老板攒能量；派大星顶在海绵宝宝前面；章鱼哥音波能穿透铁门僵尸；蟹堡烤炉可点燃泡泡弹使伤害翻倍；放电水母和石雷留给巨型机甲与大波次！</p>
+      </div>
+    </aside>
+  </section>
+
+  <details class="card seo-about">
+    <summary data-i18n="aboutTitle">📖 关于这款游戏</summary>
+    <p data-i18n="aboutBody">《海绵宝宝大战僵尸 · 比奇堡保卫战》是一款纯网页海洋主题塔防游戏：12 位比奇堡经典伙伴自由组卡，9 种海底僵尸轮番进攻，包含 12 个特色海底关卡与无尽潮汐模式。全部画面由 Canvas 2D 程序化绘制，音效与热带风背景音乐由 Web Audio 实时合成，打开即玩，支持键盘与触屏。</p>
+  </details>
+  <footer data-i18n="footer">🕹️ 打开即玩 · 完全免费 · 键盘 / 触屏 · 四语言</footer>
+</main>
+
+<script src="../../assets/i18n.js?v=55ab40c8"></script>
+<script src="../../assets/bgm.js?v=1fb3f4bf"></script>
+<script src="../../assets/kit.js?v=d7677fd9"></script>
+<script src="../../assets/touch.js?v=1a851412"></script>
+<script src="strings.js?v=ac7f0a96"></script>
+<script src="data.js?v=453c2331"></script>
+<script src="art.js?v=e2690a48"></script>
+<script src="audio.js?v=81a89789"></script>
+<script src="game.js?v=9cb673d2"></script>
+<script>
+(function () {
+  var a = document.getElementById('tab-adv'), b = document.getElementById('tab-endless');
+  var pa = document.getElementById('pane-adv'), pb = document.getElementById('pane-endless');
+  function pick(which) {
+    var adv = which === 'adv';
+    a.classList.toggle('on', adv); b.classList.toggle('on', !adv);
+    pa.classList.toggle('hidden', !adv); pb.classList.toggle('hidden', adv);
+    if (window.SBZ_AUDIO) SBZ_AUDIO.sfx('click');
+  }
+  a.onclick = function () { pick('adv'); };
+  b.onclick = function () { pick('endless'); };
+})();
+</script>
+</body>
+</html>

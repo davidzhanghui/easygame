@@ -1,7 +1,6 @@
 .DS_Store
 .commandcode/
 .venv/
-docs/
 # ---- Tauri desktop ----
 node_modules/
 dist/

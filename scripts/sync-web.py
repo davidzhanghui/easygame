@@ -11,8 +11,10 @@ DIST = os.path.join(ROOT, "dist")
 
 EXCLUDE_TOP = {
     ".git", ".github", ".gitignore", ".DS_Store", ".commandcode", ".venv",
-    "src-tauri", "dist", "node_modules", "scripts",
+    "src-tauri", "dist", "node_modules", "scripts", "docs",
     "package.json", "package-lock.json",
+    "wrangler.jsonc", "vercel.json",
+    "README.md", "README_ZH.md", "README.ja.md", "README.ko.md",
 }
 EXCLUDE_SUFFIX = (".key",)
 

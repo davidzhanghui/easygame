@@ -1,4 +1,4 @@
-/* 植物大战僵尸 · 草坪守卫 — 音效与音乐
+/* 植物大战僵尸 · 草坪守卫 — 音效与音乐（并发限流与节点回收优化版）
  * 全部音效由 Web Audio 实时合成；BGM 复用站点 AMG_BGM 引擎（pvz-calm / pvz-night / pvz-tense）。
  * 总线：sfxBus + BGM → master → destination，master 受 AMG_AUDIO 的 muted/vol 控制。
  */
@@ -8,7 +8,8 @@
   var AC = null, master = null, sfxBus = null, noiseBuf = null;
   var muted = false, volume = 0.8;
   var last = {};
-  var ambientScene = '', ambientTimer = 0;
+  var ambientScene = '', ambientTimer = 0, ambientPaused = false;
+  var activeVoices = 0, MAX_VOICES = 16;
   var A = window.AMG_AUDIO || { vol: 0.8, muted: false, save: function () {} };
 
   function readPrefs() {
@@ -50,11 +51,13 @@
     return true;
   }
 
-  /* ---------- 基础合成器 ---------- */
+  /* ---------- 基础合成器（带并发限流与 onended 节点释放） ---------- */
   function tone(f, dur, o) {
     o = o || {};
+    if (!AC || muted || activeVoices >= MAX_VOICES) return;
     var t = (o.delay || 0) + now();
     var osc = AC.createOscillator(), g = AC.createGain();
+    var filters = [];
     osc.type = o.type || 'sine';
     osc.frequency.setValueAtTime(f, t);
     if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
@@ -65,35 +68,55 @@
     var node = osc;
     if (o.lp) {
       var fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp;
-      node.connect(fl); node = fl;
+      node.connect(fl); node = fl; filters.push(fl);
     }
     if (o.hp) {
       var fh = AC.createBiquadFilter(); fh.type = 'highpass'; fh.frequency.value = o.hp;
-      node.connect(fh); node = fh;
+      node.connect(fh); node = fh; filters.push(fh);
     }
     node.connect(g); g.connect(o.bus || sfxBus);
+    activeVoices++;
+    osc.onended = function () {
+      if (activeVoices > 0) activeVoices--;
+      try {
+        osc.disconnect();
+        for (var i = 0; i < filters.length; i++) filters[i].disconnect();
+        g.disconnect();
+      } catch (e) {}
+    };
     osc.start(t); osc.stop(t + dur + 0.05);
   }
 
   function noise(dur, o) {
     o = o || {};
+    if (!AC || muted || !noiseBuf || activeVoices >= MAX_VOICES) return;
     var t = (o.delay || 0) + now();
     var s = AC.createBufferSource(); s.buffer = noiseBuf;
     var node = s;
-    if (o.hp) { var h = AC.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = o.hp; node.connect(h); node = h; }
+    var filters = [];
+    if (o.hp) { var h = AC.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = o.hp; node.connect(h); node = h; filters.push(h); }
     if (o.lp) {
       var l = AC.createBiquadFilter(); l.type = 'lowpass';
       l.frequency.setValueAtTime(o.lp, t);
       if (o.lpTo) l.frequency.exponentialRampToValueAtTime(Math.max(30, o.lpTo), t + dur);
-      node.connect(l); node = l;
+      node.connect(l); node = l; filters.push(l);
     }
-    if (o.bp) { var b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = o.bp; b.Q.value = o.q || 1; node.connect(b); node = b; }
+    if (o.bp) { var b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = o.bp; b.Q.value = o.q || 1; node.connect(b); node = b; filters.push(b); }
     var g = AC.createGain();
     var v = o.vol == null ? 0.12 : o.vol;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + (o.attack || 0.004));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     node.connect(g); g.connect(sfxBus);
+    activeVoices++;
+    s.onended = function () {
+      if (activeVoices > 0) activeVoices--;
+      try {
+        s.disconnect();
+        for (var i = 0; i < filters.length; i++) filters[i].disconnect();
+        g.disconnect();
+      } catch (e) {}
+    };
     s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.05);
   }
 
@@ -106,7 +129,7 @@
     noise(.05, { hp: 2400, vol: .05 });
   };
   S.sun = function () {
-    if (!ok('sun', 40)) return;
+    if (!ok('sun', 45)) return;
     tone(940, .13, { type: 'sine', vol: .17, to: 1320 });
     tone(1400, .22, { type: 'triangle', vol: .13, delay: .06 });
     tone(2110, .18, { type: 'sine', vol: .06, delay: .11 });
@@ -120,29 +143,29 @@
     tone(560, .09, { type: 'sine', vol: .07, to: 860 });
   };
   S.shoot = function () {
-    if (!ok('shoot', 42)) return;
+    if (!ok('shoot', 55)) return;
     tone(560 + Math.random() * 60, .085, { type: 'triangle', vol: .1, to: 300 });
     noise(.05, { hp: 2600, vol: .035 });
   };
   S.ice = function () {
-    if (!ok('ice', 55)) return;
+    if (!ok('ice', 65)) return;
     tone(980, .12, { type: 'sine', vol: .1, to: 640 });
     tone(1620, .1, { type: 'triangle', vol: .05, delay: .02 });
     noise(.1, { hp: 4200, vol: .04 });
   };
   S.hit = function () {
-    if (!ok('hit', 38)) return;
+    if (!ok('hit', 52)) return;
     tone(180 + Math.random() * 40, .07, { type: 'square', vol: .06, to: 100 });
     noise(.04, { bp: 1400, vol: .05 });
   };
   S.metal = function () {
-    if (!ok('metal', 70)) return;
+    if (!ok('metal', 75)) return;
     tone(1320, .18, { type: 'square', vol: .045, to: 1180 });
     tone(1980, .13, { type: 'triangle', vol: .045, to: 1720 });
     tone(870, .2, { type: 'sawtooth', vol: .022, to: 760 });
   };
   S.boom = function () {
-    if (!ok('boom', 60)) return;
+    if (!ok('boom', 70)) return;
     noise(.85, { lp: 2200, lpTo: 60, vol: .55 });
     tone(120, .6, { type: 'sine', vol: .4, to: 32 });
     tone(70, .5, { type: 'triangle', vol: .2, to: 28, delay: .03 });
@@ -223,7 +246,7 @@
     noise(.16, { bp: 600, vol: .08, delay: .06 });
   };
   S.torch = function () {
-    if (!ok('torch', 90)) return;
+    if (!ok('torch', 95)) return;
     noise(.22, { bp: 900, vol: .08 });
     tone(300, .2, { type: 'sawtooth', vol: .05, to: 520, lp: 1600 });
   };
@@ -256,7 +279,7 @@
     }
   }
   function tickAmbient() {
-    if (!AC || muted) return;
+    if (!AC || muted || ambientPaused || document.hidden || AC.state !== 'running') return;
     var sc = ambientScene;
     if (sc === 'day' || sc === 'noon') {
       if (Math.random() < .35) bird();
@@ -274,8 +297,20 @@
     if (ambientScene === scene && ambientTimer) return;
     ambientScene = scene;
     if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = 0; }
-    if (!AC) return;
+    if (!AC || ambientPaused) return;
     ambientTimer = setInterval(tickAmbient, 2200);
+  }
+
+  function pauseAmbient() {
+    ambientPaused = true;
+    if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = 0; }
+  }
+
+  function resumeAmbient() {
+    ambientPaused = false;
+    if (AC && ambientScene && !muted && !ambientTimer) {
+      ambientTimer = setInterval(tickAmbient, 2200);
+    }
   }
 
   /* ---------- 音乐 ---------- */
@@ -292,7 +327,7 @@
     A.muted = muted; A.save();
     if (master && AC) master.gain.setTargetAtTime(muted ? 0 : volume, AC.currentTime, .05);
     if (!muted && curMusic && window.AMG_BGM) AMG_BGM.play(curMusic);
-    if (!muted && ambientScene && !ambientTimer) ambientTimer = setInterval(tickAmbient, 2200);
+    if (!muted && ambientScene && !ambientPaused && !ambientTimer) ambientTimer = setInterval(tickAmbient, 2200);
   }
   function setVolume(v) {
     volume = Math.max(0, Math.min(1, v));
@@ -306,6 +341,8 @@
     sfx: function (n) { if (AC && S[n]) S[n](); },
     raw: S,
     setScene: setScene,
+    pauseAmbient: pauseAmbient,
+    resumeAmbient: resumeAmbient,
     music: music,
     setMuted: setMuted,
     isMuted: isMuted,
