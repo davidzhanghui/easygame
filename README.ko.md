@@ -1,15 +1,15 @@
-# 🎮 Awesome Mini Game · 클래식 미니게임 모음
+# 🎮 EasyGame · 轻游 · 클래식 미니게임 모음
 
 순수 HTML + CSS + JS로 재구현한 클래식 미니게임 31종 — 의존성 제로, 열자마자 바로 플레이.
 
-[English](README.md) | [中文版](README.zh-CN.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [Landing Page](https://davidzhanghui.github.io/easygame/)
 
 ## 플레이 방법
 
 빌드 불필요. `index.html`을 더블클릭하거나 로컬 서버로 실행:
 
 ```bash
-cd awesome-mini-game
+cd easygame
 python3 -m http.server 8000
 # 브라우저에서 http://localhost:8000/ 열기
 ```
@@ -63,7 +63,7 @@ python3 -m http.server 8000
 ## 디렉토리 구조
 
 ```
-awesome-mini-game/
+easygame/
 ├── index.html          # 홈(검색 + 필터 + 게임 카드)
 ├── favicon.svg
 ├── assets/             # 공용 UI / 다국어 / 오디오 / 터치 스크립트
