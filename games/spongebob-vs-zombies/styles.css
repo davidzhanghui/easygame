@@ -13,6 +13,22 @@
 
 body { overscroll-behavior: none; }
 
+/* Disable expensive full-viewport blur(90px) infinite drift animation behind live canvas */
+body .bg-orbs span {
+  filter: none !important;
+  animation: none !important;
+  opacity: 0.45 !important;
+}
+body .bg-orbs span:nth-child(1) {
+  background: radial-gradient(circle, var(--ui-orb-1) 0%, transparent 70%) !important;
+}
+body .bg-orbs span:nth-child(2) {
+  background: radial-gradient(circle, var(--ui-orb-2) 0%, transparent 70%) !important;
+}
+body .bg-orbs span:nth-child(3) {
+  background: radial-gradient(circle, var(--ui-orb-3) 0%, transparent 70%) !important;
+}
+
 .page { max-width: 1500px; padding: 20px 20px 34px; }
 
 .brand { margin-bottom: 14px; }
@@ -83,7 +99,7 @@ body.is-touch .touch-hint { display: block; }
   z-index: 5;
 }
 .game-frame .screen.hidden { display: none; }
-.game-frame .screen.dim { background: rgba(7, 26, 44, 0.62); backdrop-filter: blur(5px); }
+.game-frame .screen.dim { background: rgba(7, 26, 44, 0.72); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---------- 通用面板 ---------- */
 .panel {
@@ -100,7 +116,7 @@ body.is-touch .touch-hint { display: block; }
 .over-sub { font-size: 14px; color: var(--ui-muted-text); margin: 0 0 14px; }
 
 /* ---------- 主菜单 ---------- */
-.menu-screen { background: rgba(8, 36, 58, 0.42); backdrop-filter: blur(4px); }
+.menu-screen { background: rgba(8, 36, 58, 0.56); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .menu-panel {
   width: 100%;
   max-width: 790px;
@@ -273,7 +289,7 @@ body.is-touch .touch-hint { display: block; }
 .menu-hint { font-size: 12px; color: var(--ui-muted-text); margin: 0; }
 
 /* ---------- 卡组选择器 ---------- */
-.deck-screen { background: rgba(8, 36, 58, 0.56); backdrop-filter: blur(5px); }
+.deck-screen { background: rgba(8, 36, 58, 0.68); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .deck-panel {
   width: 100%;
   max-width: 920px;

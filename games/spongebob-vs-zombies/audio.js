@@ -1,10 +1,28 @@
-/* 海绵宝宝大战僵尸 · 比奇堡保卫战 — Web Audio 音效与热带海底 BGM */
+/* 海绵宝宝大战僵尸 · 比奇堡保卫战 — Web Audio 音效与热带海底 BGM（节流与并发限流版） */
 (function () {
   'use strict';
 
   var ac = null, master = null, sfxBus = null, bgmBus = null, noiseBuf = null;
-  var bgmTimer = null, bgmStep = 0, bgmPlaying = false;
+  var bgmTimer = null, bgmStep = 0, bgmPlaying = false, bgmPaused = false;
   var A = window.AMG_AUDIO || { vol: 0.8, muted: false, save: function () {} };
+
+  // High-frequency combat SFX cooldowns (ms) to avoid audio thread spikes & clipping
+  var SFX_COOLDOWN = {
+    hit: 55,
+    armor: 60,
+    bubble: 60,
+    ice: 65,
+    fire: 75,
+    clarinet: 90,
+    chomp: 95,
+    energy: 45,
+    punch: 70,
+    boom: 80,
+    zap: 80
+  };
+  var lastSfxAt = {};
+  var activeVoices = 0;
+  var MAX_SFX_VOICES = 16;
 
   function ensure() {
     if (!ac) {
@@ -46,6 +64,8 @@
   function tone(f, dur, opt) {
     opt = opt || {};
     if (A.muted || !ensure()) return;
+    var isBgm = opt.bus === bgmBus;
+    if (!isBgm && activeVoices >= MAX_SFX_VOICES) return;
     var t = ac.currentTime + (opt.delay || 0);
     var o = ac.createOscillator(), g = ac.createGain();
     o.type = opt.type || 'sine';
@@ -57,6 +77,11 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
     g.connect(opt.bus || sfxBus);
+    if (!isBgm) activeVoices++;
+    o.onended = function () {
+      if (!isBgm && activeVoices > 0) activeVoices--;
+      try { o.disconnect(); g.disconnect(); } catch (e) {}
+    };
     o.start(t);
     o.stop(t + dur + 0.03);
   }
@@ -64,35 +89,51 @@
   function noise(dur, opt) {
     opt = opt || {};
     if (A.muted || !ensure()) return;
+    if (activeVoices >= MAX_SFX_VOICES) return;
     var buf = getNoise();
     if (!buf) return;
     var t = ac.currentTime + (opt.delay || 0);
     var s = ac.createBufferSource(), g = ac.createGain(), node = s;
+    var filters = [];
     s.buffer = buf;
     if (opt.hp) {
       var h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = opt.hp;
-      node.connect(h); node = h;
+      node.connect(h); node = h; filters.push(h);
     }
     if (opt.lp) {
       var l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = opt.lp;
-      node.connect(l); node = l;
+      node.connect(l); node = l; filters.push(l);
     }
     g.gain.setValueAtTime(opt.vol == null ? 0.12 : opt.vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     node.connect(g);
     g.connect(sfxBus);
+    activeVoices++;
+    s.onended = function () {
+      if (activeVoices > 0) activeVoices--;
+      try {
+        s.disconnect();
+        for (var i = 0; i < filters.length; i++) filters[i].disconnect();
+        g.disconnect();
+      } catch (e) {}
+    };
     s.start(t);
     s.stop(t + dur + 0.03);
   }
 
   function sfx(name) {
     if (A.muted || !ensure()) return;
+    var cd = SFX_COOLDOWN[name];
+    if (cd) {
+      var now = performance.now();
+      if (now - (lastSfxAt[name] || 0) < cd) return;
+      lastSfxAt[name] = now;
+    }
     switch (name) {
       case 'click':
         tone(560, 0.06, { type: 'triangle', to: 720, vol: 0.08 });
         break;
       case 'plant':
-        // Bubble bloop + sand thud
         tone(260, 0.11, { type: 'sine', to: 520, vol: 0.14 });
         tone(140, 0.08, { type: 'triangle', to: 90, vol: 0.10 });
         break;
@@ -101,13 +142,11 @@
         tone(220, 0.09, { type: 'sawtooth', to: 110, vol: 0.07 });
         break;
       case 'energy':
-        // Bright tropical chime
         tone(660, 0.12, { type: 'triangle', vol: 0.12 });
         tone(880, 0.14, { type: 'triangle', vol: 0.11, delay: 0.06 });
         tone(1320, 0.16, { type: 'sine', vol: 0.09, delay: 0.12 });
         break;
       case 'bubble':
-        // Playful bubble pop
         tone(340, 0.08, { type: 'sine', to: 740, vol: 0.08 });
         break;
       case 'ice':
@@ -118,7 +157,6 @@
         tone(280, 0.09, { type: 'sawtooth', to: 160, vol: 0.07 });
         break;
       case 'clarinet':
-        // Squidward quirky clarinet honk
         tone(392, 0.16, { type: 'sawtooth', to: 415, vol: 0.07 });
         tone(311, 0.14, { type: 'square', to: 293, vol: 0.05, delay: 0.04 });
         break;
@@ -137,7 +175,6 @@
         tone(160, 0.12, { type: 'triangle', to: 55, vol: 0.16 });
         break;
       case 'zap':
-        // Jellyfish electric shock
         for (var i = 0; i < 4; i++) {
           tone(900 - i * 140, 0.12, { type: 'sawtooth', to: 260, vol: 0.12, delay: i * 0.045 });
         }
@@ -148,13 +185,11 @@
         tone(120, 0.3, { type: 'sawtooth', to: 36, vol: 0.18 });
         break;
       case 'boat':
-        // Boatmobile honk + engine zoom
         tone(280, 0.15, { type: 'sawtooth', to: 360, vol: 0.14 });
         tone(360, 0.22, { type: 'sawtooth', to: 520, vol: 0.12, delay: 0.12 });
         noise(0.35, { lp: 1200, vol: 0.10, delay: 0.08 });
         break;
       case 'wave':
-        // Ship bell / foghorn warning
         tone(196, 0.28, { type: 'sawtooth', to: 185, vol: 0.12 });
         tone(261.6, 0.34, { type: 'triangle', to: 246, vol: 0.12, delay: 0.22 });
         break;
@@ -187,25 +222,47 @@
     196.00, 0, 146.83, 0, 130.81, 0, 196.00, 0
   ];
 
+  function tickBgm() {
+    if (!bgmPlaying || bgmPaused || A.muted || !ac || ac.state !== 'running') return;
+    var i = bgmStep % MELODY.length;
+    if (MELODY[i]) {
+      tone(MELODY[i], 0.18, { type: 'triangle', vol: 0.16, bus: bgmBus });
+    }
+    if (BASS[i]) {
+      tone(BASS[i], 0.24, { type: 'sine', vol: 0.22, bus: bgmBus });
+    }
+    bgmStep++;
+  }
+
   function startBgm() {
-    if (bgmPlaying) return;
+    bgmPaused = false;
+    if (bgmPlaying && bgmTimer) return;
     bgmPlaying = true;
     bgmStep = 0;
-    bgmTimer = setInterval(function () {
-      if (!bgmPlaying || A.muted || !ac || ac.state !== 'running') return;
-      var i = bgmStep % MELODY.length;
-      if (MELODY[i]) {
-        tone(MELODY[i], 0.18, { type: 'triangle', vol: 0.16, bus: bgmBus });
-      }
-      if (BASS[i]) {
-        tone(BASS[i], 0.24, { type: 'sine', vol: 0.22, bus: bgmBus });
-      }
-      bgmStep++;
-    }, 215);
+    if (bgmTimer) clearInterval(bgmTimer);
+    bgmTimer = setInterval(tickBgm, 215);
+  }
+
+  function pauseBgm() {
+    if (!bgmPlaying || bgmPaused) return;
+    bgmPaused = true;
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function resumeBgm() {
+    if (!bgmPlaying || !bgmPaused) return;
+    bgmPaused = false;
+    if (!bgmTimer) {
+      bgmTimer = setInterval(tickBgm, 215);
+    }
   }
 
   function stopBgm() {
     bgmPlaying = false;
+    bgmPaused = false;
     if (bgmTimer) {
       clearInterval(bgmTimer);
       bgmTimer = null;
@@ -229,6 +286,8 @@
     ensure: ensure,
     sfx: sfx,
     startBgm: startBgm,
+    pauseBgm: pauseBgm,
+    resumeBgm: resumeBgm,
     stopBgm: stopBgm,
     setVol: setVol,
     toggleMute: toggleMute,

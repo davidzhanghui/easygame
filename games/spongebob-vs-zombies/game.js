@@ -13,7 +13,14 @@
 
   var canvas = $('c');
   var frame = $('frame');
-  var ctx = KIT.canvas(canvas, W, H);
+  var ctx = (function () {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    var c = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return c;
+  })();
 
   // Persistent settings & progress
   var prog = STORE.get('prog', { unlocked: 1, stars: {}, endlessBest: 0 });
@@ -65,10 +72,26 @@
   var zombies = [];
   var projectiles = [];
   var energies = [];
-  var particles = [];
   var boats = [];
   var reefs = [];
   var cooldowns = {};
+
+  // Pre-allocated particle object pool (zero GC, hard cap prevents frame drops in big battles)
+  var MAX_PARTICLES = 180;
+  var particlePool = new Array(MAX_PARTICLES);
+  for (var _pi = 0; _pi < MAX_PARTICLES; _pi++) {
+    particlePool[_pi] = { x: 0, y: 0, vx: 0, vy: 0, r: 4, color: '#fff', life: 0, maxLife: 0.7 };
+  }
+  var particleCount = 0;
+
+  // O(1) grid occupancy & per-row spatial buckets
+  var defenderGrid = [[], [], [], [], []];
+  var reefGrid = [[], [], [], [], []];
+  var zombiesByRow = [[], [], [], [], []];
+  var defendersByRow = [[], [], [], [], []];
+  var grillsByRow = [[], [], [], [], []];
+  var laneMaxZombieX = [-1e9, -1e9, -1e9, -1e9, -1e9];
+  var renderDirty = true;
 
   var waveIdx = 0;
   var totalWaves = 10;
@@ -83,6 +106,7 @@
     if (!frame) return;
     var s = frame.clientWidth / W;
     frame.style.setProperty('--sbz-s', String(s));
+    renderDirty = true;
   }
   window.addEventListener('resize', syncScale);
   syncScale();
@@ -97,18 +121,42 @@
     };
   }
 
-  function hasReef(row, col) {
-    for (var i = 0; i < reefs.length; i++) {
-      if (reefs[i].row === row && reefs[i].col === col) return true;
+  function clearOccupancyGrids() {
+    for (var r = 0; r < GRID.rows; r++) {
+      defenderGrid[r].length = 0;
+      reefGrid[r].length = 0;
     }
-    return false;
+  }
+
+  function hasReef(row, col) {
+    return !!(reefGrid[row] && reefGrid[row][col]);
   }
 
   function defenderAt(row, col) {
-    for (var i = 0; i < defenders.length; i++) {
-      if (defenders[i].row === row && defenders[i].col === col) return defenders[i];
+    return (defenderGrid[row] && defenderGrid[row][col]) || null;
+  }
+
+  function rebuildRowBuckets() {
+    for (var r = 0; r < GRID.rows; r++) {
+      zombiesByRow[r].length = 0;
+      defendersByRow[r].length = 0;
+      grillsByRow[r].length = 0;
+      laneMaxZombieX[r] = -1e9;
     }
-    return null;
+    for (var i = 0; i < zombies.length; i++) {
+      var z = zombies[i];
+      if (z.hp <= 0) continue;
+      zombiesByRow[z.row].push(z);
+      if (z.x <= W + 10 && z.x > laneMaxZombieX[z.row]) {
+        laneMaxZombieX[z.row] = z.x;
+      }
+    }
+    for (var j = 0; j < defenders.length; j++) {
+      var d = defenders[j];
+      if (d.hp <= 0) continue;
+      defendersByRow[d.row].push(d);
+      if (d.id === 'grill') grillsByRow[d.row].push(d);
+    }
   }
 
   function showBanner(text, color) {
@@ -116,18 +164,25 @@
   }
 
   function spawnParticles(x, y, color, count, speed) {
+    var baseSp = speed || 120;
     for (var i = 0; i < count; i++) {
+      var slot;
+      if (particleCount < MAX_PARTICLES) {
+        slot = particlePool[particleCount++];
+      } else {
+        // Reuse an older slot cleanly without allocating
+        slot = particlePool[(nextUid++ * 7) % MAX_PARTICLES];
+      }
       var a = Math.random() * Math.PI * 2;
-      var sp = (0.35 + Math.random() * 0.85) * (speed || 120);
-      particles.push({
-        x: x, y: y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 25,
-        r: 3 + Math.random() * 4.5,
-        color: color,
-        life: 0.35 + Math.random() * 0.35,
-        maxLife: 0.7
-      });
+      var sp = (0.35 + Math.random() * 0.85) * baseSp;
+      slot.x = x;
+      slot.y = y;
+      slot.vx = Math.cos(a) * sp;
+      slot.vy = Math.sin(a) * sp - 25;
+      slot.r = 3 + Math.random() * 4.5;
+      slot.color = color;
+      slot.life = 0.35 + Math.random() * 0.35;
+      slot.maxLife = 0.7;
     }
   }
 
@@ -174,10 +229,11 @@
     zombies = [];
     projectiles = [];
     energies = [];
-    particles = [];
+    particleCount = 0;
     cooldowns = {};
     spawnQueue = [];
     banner = null;
+    clearOccupancyGrids();
 
     // Boats (one per lane)
     boats = [];
@@ -197,6 +253,7 @@
         var cc = minC + Math.floor(Math.random() * (GRID.cols - minC));
         if (!hasReef(rr, cc)) {
           reefs.push({ row: rr, col: cc });
+          reefGrid[rr][cc] = true;
           break;
         }
       }
@@ -206,6 +263,7 @@
     totalWaves = mode === 'adv' ? lv.waves : 0;
     waveTimer = 11; // initial prep time
     skyTimer = 2.25;
+    renderDirty = true;
 
     hideAllScreens();
     updateSideMini();
@@ -269,7 +327,7 @@
     var hp = Math.round(spec.hp * diff.hp * endlessScale);
     var armor = Math.round((spec.armor || 0) * diff.hp * endlessScale);
     var r = row != null ? row : Math.floor(Math.random() * GRID.rows);
-    zombies.push({
+    var zObj = {
       id: nextUid++,
       type: type,
       row: r,
@@ -295,7 +353,10 @@
       flash: 0,
       chompCd: 0,
       seed: Math.random() * 10
-    });
+    };
+    zombies.push(zObj);
+    if (zombiesByRow[r]) zombiesByRow[r].push(zObj);
+    if (zObj.x <= W + 10 && zObj.x > laneMaxZombieX[r]) laneMaxZombieX[r] = zObj.x;
   }
 
   function plantDefender(id, row, col) {
@@ -312,17 +373,18 @@
     var pos = tileCenter(row, col);
     spawnParticles(pos.x, pos.y + 10, '#a7f3ff', 10, 90);
 
+    var defObj;
     if (id === 'jellybomb') {
       // Instant 3x3 electric blast after brief 0.35s charge!
-      defenders.push({
+      defObj = {
         id: id, row: row, col: col, x: pos.x, y: pos.y,
-        hp: spec.hp, maxHp: spec.hp,
+        hp: spec.hp, maxHp: spec.hp, hpRatio: 1,
         timer: 0.35, seed: Math.random() * 6, flash: 0, recoil: 0
-      });
+      };
     } else {
-      defenders.push({
+      defObj = {
         id: id, row: row, col: col, x: pos.x, y: pos.y,
-        hp: spec.hp, maxHp: spec.hp,
+        hp: spec.hp, maxHp: spec.hp, hpRatio: 1,
         timer: id === 'krabs' ? 7 : (id === 'rockmine' ? 10 : 0.4),
         armed: id !== 'rockmine',
         burst: 0,
@@ -332,8 +394,10 @@
         flash: 0,
         recoil: 0,
         seed: Math.random() * 6
-      });
+      };
     }
+    defenders.push(defObj);
+    defenderGrid[row][col] = defObj;
 
     selectedSlot = -1;
     return true;
@@ -371,11 +435,7 @@
   }
 
   function hasZombieInLane(row, minX) {
-    for (var i = 0; i < zombies.length; i++) {
-      var z = zombies[i];
-      if (z.row === row && z.hp > 0 && z.x >= minX && z.x <= W + 10) return true;
-    }
-    return false;
+    return laneMaxZombieX[row] >= minX;
   }
 
   function update(dt) {
@@ -434,6 +494,9 @@
       }
     }
 
+    // Build per-row spatial buckets once per tick
+    rebuildRowBuckets();
+
     // Update defenders
     for (var di = defenders.length - 1; di >= 0; di--) {
       var d = defenders[di];
@@ -444,6 +507,9 @@
 
       if (d.hp <= 0) {
         spawnParticles(d.x, d.y, '#ffe082', 12, 100);
+        if (defenderGrid[d.row] && defenderGrid[d.row][d.col] === d) {
+          defenderGrid[d.row][d.col] = null;
+        }
         defenders.splice(di, 1);
         continue;
       }
@@ -519,9 +585,10 @@
         d.timer -= dt;
         if (d.timer <= 0) {
           d.timer = 0.45;
-          for (var gi = 0; gi < zombies.length; gi++) {
-            var gz = zombies[gi];
-            if (gz.row === d.row && gz.hp > 0 && Math.abs(gz.x - d.x) < GRID.cw * 0.45) {
+          var gRow = zombiesByRow[d.row];
+          for (var gi = 0; gi < gRow.length; gi++) {
+            var gz = gRow[gi];
+            if (gz.hp > 0 && Math.abs(gz.x - d.x) < GRID.cw * 0.45) {
               damageZombie(gz, 13, { ignoreArmor: true });
               gz.slow = Math.max(gz.slow, 0.8);
             }
@@ -535,16 +602,17 @@
             spawnParticles(d.x, d.y, '#ffea00', 8, 70);
           }
         } else {
-          for (var mi = 0; mi < zombies.length; mi++) {
-            var mz = zombies[mi];
-            if (mz.row === d.row && mz.hp > 0 && Math.abs(mz.x - d.x) < GRID.cw * 0.42) {
+          var mRow = zombiesByRow[d.row];
+          for (var mi = 0; mi < mRow.length; mi++) {
+            var mz = mRow[mi];
+            if (mz.hp > 0 && Math.abs(mz.x - d.x) < GRID.cw * 0.42) {
               // Boom!
               AUD.sfx('boom');
-              spawnParticles(d.x, d.y, '#ff6d00', 26, 200);
-              spawnParticles(d.x, d.y, '#8d6e63', 18, 160);
-              for (var mj = 0; mj < zombies.length; mj++) {
-                var tz = zombies[mj];
-                if (tz.row === d.row && Math.abs(tz.x - d.x) < 88) {
+              spawnParticles(d.x, d.y, '#ff6d00', 24, 200);
+              spawnParticles(d.x, d.y, '#8d6e63', 16, 160);
+              for (var mj = 0; mj < mRow.length; mj++) {
+                var tz = mRow[mj];
+                if (tz.hp > 0 && Math.abs(tz.x - d.x) < 88) {
                   damageZombie(tz, 1800, { ignoreArmor: true });
                 }
               }
@@ -557,10 +625,11 @@
         d.timer -= dt;
         if (d.timer <= 0) {
           AUD.sfx('zap');
-          spawnParticles(d.x, d.y, '#e040fb', 34, 240);
-          spawnParticles(d.x, d.y, '#80d8ff', 28, 220);
+          spawnParticles(d.x, d.y, '#e040fb', 28, 240);
+          spawnParticles(d.x, d.y, '#80d8ff', 22, 220);
           for (var ji = 0; ji < zombies.length; ji++) {
             var jz = zombies[ji];
+            if (jz.hp <= 0) continue;
             var dx = jz.x - d.x, dy = jz.y - d.y;
             if (dx * dx + dy * dy <= 165 * 165) {
               damageZombie(jz, 1800, { ignoreArmor: true });
@@ -572,9 +641,10 @@
         d.timer -= dt;
         if (d.timer <= 0) {
           var target = null, bestDist = 115;
-          for (var li = 0; li < zombies.length; li++) {
-            var lz = zombies[li];
-            if (lz.row === d.row && lz.hp > 0 && lz.x >= d.x - 16 && lz.x - d.x < bestDist) {
+          var lRow = zombiesByRow[d.row];
+          for (var li = 0; li < lRow.length; li++) {
+            var lz = lRow[li];
+            if (lz.hp > 0 && lz.x >= d.x - 16 && lz.x - d.x < bestDist) {
               bestDist = lz.x - d.x;
               target = lz;
             }
@@ -591,7 +661,7 @@
       }
     }
 
-    // Update projectiles
+    // Update projectiles (only scan same-row grills & zombies)
     for (var pi = projectiles.length - 1; pi >= 0; pi--) {
       var p = projectiles[pi];
       p.x += p.vx * dt;
@@ -600,11 +670,12 @@
         continue;
       }
 
-      // Krusty Grill ignition check
-      if (p.kind === 'bubble' || p.kind === 'patty' || p.kind === 'ice') {
-        for (var gi2 = 0; gi2 < defenders.length; gi2++) {
-          var gr = defenders[gi2];
-          if (gr.id === 'grill' && gr.row === p.row && Math.abs(p.x - gr.x) < 20 && !p.grilled) {
+      // Krusty Grill ignition check (same-row grills only)
+      if (!p.grilled && (p.kind === 'bubble' || p.kind === 'patty' || p.kind === 'ice')) {
+        var rGrills = grillsByRow[p.row];
+        for (var gi2 = 0; gi2 < rGrills.length; gi2++) {
+          var gr = rGrills[gi2];
+          if (gr.hp > 0 && Math.abs(p.x - gr.x) < 20) {
             p.grilled = true;
             if (p.kind === 'ice') {
               p.kind = 'bubble';
@@ -614,32 +685,34 @@
               p.dmg = Math.round(p.dmg * 2);
               p.splash = true;
               AUD.sfx('fire');
-              spawnParticles(p.x, p.y, '#ff9100', 6, 80);
+              spawnParticles(p.x, p.y, '#ff9100', 5, 80);
             }
+            break;
           }
         }
       }
 
-      // Hit zombies
+      // Hit zombies (same row only)
       var hit = false;
-      for (var zi = 0; zi < zombies.length; zi++) {
-        var z = zombies[zi];
-        if (z.row !== p.row || z.hp <= 0) continue;
-        if (p.hitIds.indexOf(z.id) >= 0) continue;
+      var pRowZ = zombiesByRow[p.row];
+      for (var zi = 0; zi < pRowZ.length; zi++) {
+        var z = pRowZ[zi];
+        if (z.hp <= 0) continue;
+        if (p.hitIds.length && p.hitIds.indexOf(z.id) >= 0) continue;
         if (Math.abs(p.x - z.x) < 28 * z.scale) {
           damageZombie(z, p.dmg, { chill: p.chill, pierce: p.pierce });
           p.hitIds.push(z.id);
 
           if (p.splash) {
-            spawnParticles(p.x, p.y, '#ff6d00', 12, 130);
-            for (var si = 0; si < zombies.length; si++) {
-              var sz = zombies[si];
-              if (sz.id !== z.id && sz.row === p.row && Math.abs(sz.x - z.x) < 70) {
+            spawnParticles(p.x, p.y, '#ff6d00', 10, 130);
+            for (var si = 0; si < pRowZ.length; si++) {
+              var sz = pRowZ[si];
+              if (sz.id !== z.id && sz.hp > 0 && Math.abs(sz.x - z.x) < 70) {
                 damageZombie(sz, Math.round(p.dmg * 0.45));
               }
             }
           } else {
-            spawnParticles(p.x, p.y, p.kind === 'ice' ? '#80d8ff' : (p.kind === 'sonic' ? '#ce93d8' : '#b3e5fc'), 5, 80);
+            spawnParticles(p.x, p.y, p.kind === 'ice' ? '#80d8ff' : (p.kind === 'sonic' ? '#ce93d8' : '#b3e5fc'), 4, 80);
           }
 
           if (!p.pierce) {
@@ -659,7 +732,7 @@
 
       if (zb.hp <= 0) {
         kills++;
-        spawnParticles(zb.x, zb.y, '#66bb6a', 14, 120);
+        spawnParticles(zb.x, zb.y, '#66bb6a', 12, 120);
         zombies.splice(zj, 1);
         continue;
       }
@@ -671,11 +744,12 @@
         continue;
       }
 
-      // Find blocking defender in front
+      // Find blocking defender in front (same row only)
       var blocker = null;
-      for (var bi = 0; bi < defenders.length; bi++) {
-        var bd = defenders[bi];
-        if (bd.row !== zb.row || bd.hp <= 0) continue;
+      var zRowD = defendersByRow[zb.row];
+      for (var bi = 0; bi < zRowD.length; bi++) {
+        var bd = zRowD[bi];
+        if (bd.hp <= 0) continue;
         if (bd.id === 'gary' && !zb.giant) continue; // normal zombies walk over Gary
         if (bd.id === 'jellybomb') continue;
         if (zb.x > bd.x - 10 && zb.x < bd.x + GRID.cw * 0.45) {
@@ -697,7 +771,7 @@
           if (zb.giant) {
             blocker.hp = 0;
             AUD.sfx('boom');
-            spawnParticles(blocker.x, blocker.y, '#ffcc80', 16, 130);
+            spawnParticles(blocker.x, blocker.y, '#ffcc80', 14, 130);
           } else {
             blocker.hp -= 24;
             blocker.flash = 0.1;
@@ -722,16 +796,17 @@
       }
     }
 
-    // Update Boatmobiles
+    // Update Boatmobiles (same row zombies only)
     for (var bti = 0; bti < boats.length; bti++) {
       var bt = boats[bti];
       if (!bt.active) continue;
       bt.x += 520 * dt;
-      for (var zbi = 0; zbi < zombies.length; zbi++) {
-        var bzz = zombies[zbi];
-        if (bzz.row === bt.row && bzz.hp > 0 && Math.abs(bzz.x - bt.x) < 42) {
+      var btRowZ = zombiesByRow[bt.row];
+      for (var zbi = 0; zbi < btRowZ.length; zbi++) {
+        var bzz = btRowZ[zbi];
+        if (bzz.hp > 0 && Math.abs(bzz.x - bt.x) < 42) {
           bzz.hp = 0;
-          spawnParticles(bzz.x, bzz.y, '#ffca28', 12, 160);
+          spawnParticles(bzz.x, bzz.y, '#ffca28', 10, 160);
         }
       }
       if (bt.x > W + 60) {
@@ -764,25 +839,40 @@
       }
     }
 
-    // Update particles
-    for (var pti = particles.length - 1; pti >= 0; pti--) {
-      var pt = particles[pti];
+    // Update particles (in-place swap-remove, zero GC)
+    for (var pti = particleCount - 1; pti >= 0; pti--) {
+      var pt = particlePool[pti];
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       pt.vy += 180 * dt;
       pt.life -= dt;
-      if (pt.life <= 0) particles.splice(pti, 1);
+      if (pt.life <= 0) {
+        particleCount--;
+        if (pti < particleCount) {
+          var last = particlePool[particleCount];
+          particlePool[pti] = last;
+          particlePool[particleCount] = pt;
+        }
+      }
     }
   }
 
   // ---------------- HUD & Rendering ----------------
+  var hudCache = null;
+  var hudDeckKey = '';
+  var HUD_ENERGY_ICON = { x: 58, y: 34, id: 0, life: 10, val: 0 };
+  var EMPTY_ST = {};
+
   function getHudRects() {
+    var key = prefs.deck.join(',');
+    if (hudCache && hudDeckKey === key) return hudCache;
     var cards = [];
     var x0 = 114, y0 = 8, cw = 76, ch = 72, gap = 6;
     for (var i = 0; i < prefs.deck.length; i++) {
       cards.push({ id: prefs.deck[i], slot: i, x: x0 + i * (cw + gap), y: y0, w: cw, h: ch });
     }
-    return {
+    hudDeckKey = key;
+    hudCache = {
       energy: { x: 12, y: 10, w: 92, h: 68 },
       cards: cards,
       shovel: { x: 866, y: 12, w: 66, h: 64 },
@@ -791,6 +881,7 @@
       hint:   { x: 1010, y: 12, w: 96, h: 30 },
       pause:  { x: 1010, y: 46, w: 96, h: 30 }
     };
+    return hudCache;
   }
 
   function drawHud() {
@@ -810,7 +901,7 @@
     ctx.stroke();
 
     // Mini Krabby Patty icon
-    ART.drawEnergy(ctx, { x: 58, y: 34, id: 0, life: 10 }, t * 0.5);
+    ART.drawEnergy(ctx, HUD_ENERGY_ICON, t * 0.5);
     ctx.fillStyle = '#fff9c4';
     ctx.font = '800 19px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -834,11 +925,11 @@
       ctx.fill();
       ctx.stroke();
 
-      // Portrait
-      ctx.save();
-      if (!afford || cd > 0) ctx.globalAlpha = 0.5;
-      ART.drawDefender(ctx, c.id, c.x + c.w / 2, c.y + 34, 0.62, 0, {});
-      ctx.restore();
+      // Portrait (backed by offscreen sprite cache)
+      var dimCard = !afford || cd > 0;
+      if (dimCard) ctx.globalAlpha = 0.5;
+      ART.drawDefender(ctx, c.id, c.x + c.w / 2, c.y + 34, 0.62, 0, EMPTY_ST);
+      if (dimCard) ctx.globalAlpha = 1;
 
       // Slot number
       ctx.fillStyle = 'rgba(12,42,66,0.65)';
@@ -1021,32 +1112,32 @@
       }
     }
 
-    // Draw row by row for clean depth sorting
+    // Draw row by row using pre-built spatial row buckets
+    rebuildRowBuckets();
     for (var r = 0; r < GRID.rows; r++) {
+      var rDefs = defendersByRow[r];
       // Ground defenders first (Gary)
-      for (var di = 0; di < defenders.length; di++) {
-        var d = defenders[di];
-        if (d.row === r && d.id === 'gary') {
+      for (var di = 0; di < rDefs.length; di++) {
+        var d = rDefs[di];
+        if (d.id === 'gary') {
           ART.drawDefender(ctx, d.id, d.x, d.y, defScale, t, d);
         }
       }
-      // Normal defenders
-      for (var di2 = 0; di2 < defenders.length; di2++) {
-        var d2 = defenders[di2];
-        if (d2.row === r && d2.id !== 'gary') {
-          ART.drawDefender(ctx, d2.id, d2.x, d2.y, defScale, t, {
-            flash: d2.flash, recoil: d2.recoil, glow: d2.glow,
-            punch: d2.punch, armed: d2.armed, hpRatio: d2.hp / d2.maxHp, seed: d2.seed
-          });
+      // Normal defenders (reuse defender object directly, zero per-frame allocation)
+      for (var di2 = 0; di2 < rDefs.length; di2++) {
+        var d2 = rDefs[di2];
+        if (d2.id !== 'gary') {
+          d2.hpRatio = d2.hp / d2.maxHp;
+          ART.drawDefender(ctx, d2.id, d2.x, d2.y, defScale, t, d2);
           if (prefs.hp && d2.hp < d2.maxHp && d2.id !== 'jellybomb') {
-            drawHpBar(d2.x, d2.y - 38 * defScale, 42 * defScale, d2.hp / d2.maxHp, '#66bb6a');
+            drawHpBar(d2.x, d2.y - 38 * defScale, 42 * defScale, d2.hpRatio, '#66bb6a');
           }
         }
       }
       // Zombies in this row
-      for (var zi = 0; zi < zombies.length; zi++) {
-        var z = zombies[zi];
-        if (z.row !== r) continue;
+      var rZoms = zombiesByRow[r];
+      for (var zi = 0; zi < rZoms.length; zi++) {
+        var z = rZoms[zi];
         var jy = z.vaultTimer > 0 ? -Math.sin((z.vaultTimer / 0.55) * Math.PI) * 52 : 0;
         var zs = z.scale * zomScaleMult;
         ART.drawZombie(ctx, z.type, z.x, z.y + jy, zs, t, z);
@@ -1063,16 +1154,21 @@
       ART.drawProjectile(ctx, projectiles[pi], t);
     }
 
-    // Particles
-    for (var pti = 0; pti < particles.length; pti++) {
-      var pt = particles[pti];
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    // Particles (no per-particle save/restore)
+    if (particleCount > 0) {
+      var lastColor = '';
+      for (var pti = 0; pti < particleCount; pti++) {
+        var pt = particlePool[pti];
+        ctx.globalAlpha = pt.life > 0 ? (pt.life / pt.maxLife) : 0;
+        if (pt.color !== lastColor) {
+          ctx.fillStyle = pt.color;
+          lastColor = pt.color;
+        }
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
 
     // Collectible Krabby Energies
@@ -1186,20 +1282,36 @@
     return null;
   }
 
+  var tipMeasureCache = { key: '', titleW: 0, tagW: 0, descW: 0, metaW: 0 };
+
   function drawCanvasTooltip() {
     if (!prefs.hints) return;
     var tip = getCanvasHoverTip();
     if (!tip) return;
 
     ctx.save();
-    ctx.font = '800 15px system-ui, sans-serif';
-    var titleW = ctx.measureText(tip.title).width;
-    ctx.font = '800 11px system-ui, sans-serif';
-    var tagW = tip.tag ? (ctx.measureText(tip.tag).width + 16) : 0;
-    ctx.font = '600 13px system-ui, sans-serif';
-    var descW = ctx.measureText(tip.desc).width;
-    ctx.font = '700 12px system-ui, sans-serif';
-    var metaW = tip.meta ? ctx.measureText(tip.meta).width : 0;
+    var mKey = tip.title + '|' + (tip.tag || '') + '|' + tip.desc + '|' + (tip.meta || '');
+    var titleW, tagW, descW, metaW;
+    if (tipMeasureCache.key === mKey) {
+      titleW = tipMeasureCache.titleW;
+      tagW = tipMeasureCache.tagW;
+      descW = tipMeasureCache.descW;
+      metaW = tipMeasureCache.metaW;
+    } else {
+      ctx.font = '800 15px system-ui, sans-serif';
+      titleW = ctx.measureText(tip.title).width;
+      ctx.font = '800 11px system-ui, sans-serif';
+      tagW = tip.tag ? (ctx.measureText(tip.tag).width + 16) : 0;
+      ctx.font = '600 13px system-ui, sans-serif';
+      descW = ctx.measureText(tip.desc).width;
+      ctx.font = '700 12px system-ui, sans-serif';
+      metaW = tip.meta ? ctx.measureText(tip.meta).width : 0;
+      tipMeasureCache.key = mKey;
+      tipMeasureCache.titleW = titleW;
+      tipMeasureCache.tagW = tagW;
+      tipMeasureCache.descW = descW;
+      tipMeasureCache.metaW = metaW;
+    }
 
     var padX = 14, padY = 10;
     var boxW = Math.max(190, Math.min(340, Math.max(titleW + tagW + 14, descW, metaW) + padX * 2 + 6));
@@ -1210,16 +1322,19 @@
     if (by < 92 && !tip.below) by = tip.ay + 66;
     if (by + boxH > H - 8) by = H - boxH - 8;
 
-    // Shadow & dark high-contrast card
-    ctx.shadowColor = 'rgba(0,0,0,0.48)';
-    ctx.shadowBlur = 16;
-    ctx.shadowOffsetY = 6;
+    // Lightweight soft shadow (replaces expensive per-frame ctx.shadowBlur)
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    roundRect(bx - 2, by + 4, boxW + 4, boxH + 4, 13);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    roundRect(bx, by + 2, boxW, boxH + 2, 11);
+    ctx.fill();
+
+    // Dark high-contrast card
     ctx.fillStyle = 'rgba(10, 25, 42, 0.96)';
     roundRect(bx, by, boxW, boxH, 11);
     ctx.fill();
 
-    // Reset shadow for crisp border & text
-    ctx.shadowColor = 'transparent';
     ctx.strokeStyle = tip.accent;
     ctx.lineWidth = 1.6;
     roundRect(bx, by, boxW, boxH, 11);
@@ -1451,6 +1566,7 @@
 
   function showMenu() {
     state = 'menu';
+    renderDirty = true;
     GRID.cols = 12; GRID.cw = 75; GRID.x = 160;
     AUD.stopBgm();
     hideAllScreens();
@@ -1464,6 +1580,8 @@
   function pauseGame() {
     if (state !== 'play') return;
     state = 'pause';
+    renderDirty = true;
+    AUD.pauseBgm();
     pointerPos = null;
     hoverCell = null;
     $('opt-auto').checked = !!prefs.auto;
@@ -1478,11 +1596,14 @@
   function resumeGame() {
     if (state !== 'pause') return;
     state = 'play';
+    renderDirty = true;
+    AUD.resumeBgm();
     $('ov-pause').classList.add('hidden');
   }
 
   function finishMatch(win) {
     state = 'end';
+    renderDirty = true;
     AUD.stopBgm();
     AUD.sfx(win ? 'win' : 'lose');
 
@@ -1635,6 +1756,7 @@
   function openDeck(next) {
     pendingStart = next || null;
     state = 'deck';
+    renderDirty = true;
     hideAllScreens();
     $('ov-deck').classList.remove('hidden');
     renderDeckGrid();
@@ -1858,20 +1980,46 @@
     if (state === 'deck') renderDeckGrid();
     $('btn-mute').textContent = AUD.isMuted() ? '🔇' : '🔊';
     updateHintUI();
+    renderDirty = true;
   }
 
   KIT.boot(refreshLang);
   showMenu();
 
-  // Main 60fps loop
+  // Main loop: caps 120Hz displays to ~60fps during play, ~25fps on menu/deck, 0fps when paused/ended/hidden
   var lastTs = performance.now();
+  var lastRenderTs = 0;
   function loop(ts) {
+    requestAnimationFrame(loop);
+    if (document.hidden) {
+      lastTs = ts;
+      return;
+    }
+
+    if (state === 'pause' || state === 'end') {
+      lastTs = ts;
+      if (renderDirty) {
+        renderDirty = false;
+        render();
+        lastRenderTs = ts;
+      }
+      return;
+    }
+
+    var minFrameMs = state === 'play' ? 14.5 : 38;
+    if (ts - lastRenderTs < minFrameMs) return;
+
     var dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
-    if (state === 'menu' || state === 'deck') t += dt;
-    update(dt);
+    lastRenderTs = ts;
+
+    if (state === 'menu' || state === 'deck') {
+      t += dt;
+    } else {
+      update(dt);
+    }
     render();
-    requestAnimationFrame(loop);
+    renderDirty = false;
   }
   requestAnimationFrame(loop);
 })();

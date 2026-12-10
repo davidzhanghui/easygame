@@ -125,7 +125,7 @@ window.PVZ_STR = {
     sceneNight: '黑夜',
     sceneEclipse: '月蚀',
 
-    p_sunflower_n: '向日葵', p_sunflower_d: '每 14 秒产出 25 阳光，开局经济核心。',
+    p_sunflower_n: '向日葵', p_sunflower_d: '每 14 秒产出 2 颗阳光（共 100），开局经济核心。',
     p_peashooter_n: '豌豆射手', p_peashooter_d: '每 1.4 秒向前方发射一颗 20 伤害的豌豆。',
     p_snowpea_n: '寒冰射手', p_snowpea_d: '豌豆命中后减速 50%，持续 4 秒。',
     p_repeater_n: '双发射手', p_repeater_d: '每次连发两颗豌豆，火力翻倍。',
@@ -272,7 +272,7 @@ window.PVZ_STR = {
     sceneNight: 'Night',
     sceneEclipse: 'Eclipse',
 
-    p_sunflower_n: 'Sunflower', p_sunflower_d: 'Makes 25 sun every 14 s — your economy engine.',
+    p_sunflower_n: 'Sunflower', p_sunflower_d: 'Makes 2 suns (100 total) every 14 s — your economy engine.',
     p_peashooter_n: 'Peashooter', p_peashooter_d: 'Fires a 20-damage pea every 1.4 s.',
     p_snowpea_n: 'Snow Pea', p_snowpea_d: 'Peas slow zombies by 50% for 4 s.',
     p_repeater_n: 'Repeater', p_repeater_d: 'Fires two peas per volley — double the damage.',
@@ -419,7 +419,7 @@ window.PVZ_STR = {
     sceneNight: '夜',
     sceneEclipse: '月食',
 
-    p_sunflower_n: 'ヒマワリ', p_sunflower_d: '14秒ごとに太陽25を生産。経済の要。',
+    p_sunflower_n: 'ヒマワリ', p_sunflower_d: '14秒ごとに太陽を2個（計100）生産。経済の要。',
     p_peashooter_n: 'エンドウ', p_peashooter_d: '1.4秒ごとに20ダメージのエンドウを発射。',
     p_snowpea_n: '氷エンドウ', p_snowpea_d: '命中したゾンビを50%減速、4秒間。',
     p_repeater_n: 'ダブルエンドウ', p_repeater_d: '1回で2発発射、火力2倍。',
@@ -566,7 +566,7 @@ window.PVZ_STR = {
     sceneNight: '밤',
     sceneEclipse: '월식',
 
-    p_sunflower_n: '해바라기', p_sunflower_d: '14초마다 햇빛 25 생산. 경제의 핵심.',
+    p_sunflower_n: '해바라기', p_sunflower_d: '14초마다 햇빛 2개(총 100) 생산. 경제의 핵심.',
     p_peashooter_n: '완두콩 슈터', p_peashooter_d: '1.4초마다 20 피해의 완두콩 발사.',
     p_snowpea_n: '얼음 슈터', p_snowpea_d: '명중 시 4초간 50% 감속.',
     p_repeater_n: '더블 슈터', p_repeater_d: '한 번에 두 발, 화력 2배.',
