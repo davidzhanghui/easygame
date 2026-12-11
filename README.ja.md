@@ -2,7 +2,7 @@
 
 31 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
 
-[English](README.md) | [简体中文](README_ZH.md) | [한국어](README.ko.md) | [Landing Page](https://davidzhanghui.github.io/easygame/)
+[English](README.md) | [简体中文](README_ZH.md) | [한국어](README.ko.md) | [ホームページ & オンラインゲーム](https://easygame.zkf15138.workers.dev/)
 
 ## 遊び方
 

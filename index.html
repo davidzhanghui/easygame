@@ -36,8 +36,9 @@
 }
 </script>
 <script>
-/* 首屏即定主题，避免闪烁 */
+/* 首屏即定主题，避免闪烁；若运行在 Tauri 桌面端则标记 data-desktop="1" 隐藏 web-only 宣传区块 */
 try{
+  if (window.__TAURI_INTERNALS__ || window.__TAURI__) document.documentElement.dataset.desktop = "1";
   var _t = localStorage.getItem("amg-theme") || "system";
   var _e = _t === "system"
     ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
@@ -216,6 +217,20 @@ try{
     background:var(--ui-card);color:var(--text);font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--ui-shadow-card)}
   .to-top.show{opacity:1;pointer-events:auto}
   .to-top:hover{border-color:var(--ui-primary);color:var(--ui-primary)}
+
+  /* 合并落地页：45s 宣传片 & 桌面版下载（Tauri 桌面壳自动隐藏） */
+  html[data-desktop="1"] .web-only{display:none !important}
+  #film, #desktop{margin:0 0 72px}
+  .film-card{background:var(--ui-card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--ui-shadow-card);max-width:960px;margin:22px auto 0}
+  .film-video{width:100%;aspect-ratio:16/9;display:block;border-radius:14px;background:#120f0c;object-fit:cover}
+  .desktop-card{background:var(--ui-card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--ui-shadow-card);margin:22px auto 0}
+  .desktop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:780px){.desktop-grid{grid-template-columns:1fr}}
+  .desktop-item{background:var(--ui-primary-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:left}
+  .desktop-item b{display:block;font-size:15px;color:var(--text);margin-bottom:4px}
+  .desktop-item span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+  .desktop-actions{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  footer .f-links{margin-top:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -736,7 +751,10 @@ try{
     </a>
     <div class="nav-links">
       <a class="hide-m" href="#games" data-i18n="nav.games">游戏库</a>
+      <a class="hide-m web-only" href="#film" data-i18n="nav.film">宣传片</a>
       <a class="hide-m" href="#features" data-i18n="nav.features">特性</a>
+      <a class="hide-m web-only" href="#desktop" data-i18n="nav.desktop">桌面版</a>
+      <a class="hide-m web-only" href="https://easy-series.zkf15138.workers.dev/" target="_blank" rel="noopener" data-i18n="nav.series">轻系列 ↗</a>
       <a class="btn-play-top" href="#games" data-i18n="nav.play">开始玩 ▶</a>
       <div class="ctl-group">
         <div class="seg" id="themeSeg">
@@ -769,6 +787,7 @@ try{
     <div class="hero-cta">
       <a class="btn btn-primary" href="#games" data-i18n="cta.browse">🎮 进入游戏库</a>
       <a class="btn btn-ghost" id="hotLink" href="games/raiden/index.html?lang=zh" data-i18n="cta.hot">🔥 双人雷电 · 最受欢迎</a>
+      <a class="btn btn-ghost web-only" href="#desktop" data-i18n="cta.desktop">⬇ 桌面版 v0.1.17</a>
     </div>
     <p class="keys-hint" data-i18n-html="hero.hint">按 <kbd>/</kbd> 快速搜索 · 点击「开始游戏」直接开玩</p>
   </section>
@@ -824,6 +843,18 @@ try{
     </div>
   </section>
 
+  <section id="film" class="web-only">
+    <div class="section-title">
+      <h2 data-i18n="film.title">45 秒产品宣传片</h2>
+      <p data-i18n="film.sub">1080p 实机演示 —— 街机射击、塔防与 3D 体素农场一键直达</p>
+    </div>
+    <div class="film-card">
+      <video class="film-video" controls playsinline preload="metadata" poster="docs/assets/promo-poster.png">
+        <source src="docs/assets/easygame-promo.mp4" type="video/mp4">
+      </video>
+    </div>
+  </section>
+
   <section id="features">
     <div class="section-title">
       <h2 data-i18n="feat.title">为什么好玩？</h2>
@@ -836,11 +867,43 @@ try{
       <div class="feat"><div class="e">📖</div><b data-i18n="feat.4t">源码就是教程</b><p data-i18n="feat.4d">每个游戏一个文件夹，game.js 即核心逻辑，适合学习</p></div>
     </div>
   </section>
+
+  <section id="desktop" class="web-only">
+    <div class="section-title">
+      <h2 data-i18n="desk.title">离线桌面版 · Tauri v2</h2>
+      <p data-i18n="desk.sub">除了网页即开即玩，也提供三平台原生长效离线安装包与自动更新</p>
+    </div>
+    <div class="desktop-card">
+      <div class="desktop-grid">
+        <div class="desktop-item">
+          <b>macOS (Apple Silicon / Intel)</b>
+          <span data-i18n="desk.mac">.dmg 安装包 · 支持通用双架构，断网随时畅玩 31 款游戏</span>
+        </div>
+        <div class="desktop-item">
+          <b>Windows (x64)</b>
+          <span data-i18n="desk.win">提供 .exe 与 .msi 安装包 · 开箱即玩并支持应用内检查更新</span>
+        </div>
+        <div class="desktop-item">
+          <b>Linux (Ubuntu / x64)</b>
+          <span data-i18n="desk.linux">提供 .AppImage 与 .deb 发行版 · 原生窗口轻量运行</span>
+        </div>
+      </div>
+      <div class="desktop-actions">
+        <a class="btn btn-primary" href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener" data-i18n="desk.dl">下载最新桌面版 v0.1.17</a>
+        <a class="btn btn-ghost" href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener" data-i18n="desk.repo">查看 GitHub 源码</a>
+      </div>
+    </div>
+  </section>
 </div>
 
 <footer>
   <div class="f-logo">🎮 EasyGame · 轻游</div>
   <p><span data-i18n="footer.text">经典重制 · 原生 JavaScript · 仅供学习交流 · </span><a href="./" data-i18n="footer.back">回到顶部</a></p>
+  <p class="f-links">
+    <a href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener">Releases</a>
+    <a class="web-only" href="https://easy-series.zkf15138.workers.dev/" target="_blank" rel="noopener" data-i18n="footer.series">轻系列 Easy Series</a>
+  </p>
 </footer>
 
 <button class="to-top" id="toTop" title="回到顶部">↑</button>
@@ -1057,12 +1120,12 @@ var I18N = {
   zh: {
     "doc.title": "EasyGame · 轻游 · 经典小游戏合集",
     "doc.desc": "31 款纯原生 JS 游戏合集：俄罗斯方块、贪吃蛇、2048、扫雷、雷电、坦克大战、马里奥、中国象棋、斗地主……开箱即玩。",
-    "nav.games": "游戏库", "nav.features": "特性", "nav.play": "开始玩 ▶",
+    "nav.games": "游戏库", "nav.film": "宣传片", "nav.features": "特性", "nav.desktop": "桌面版", "nav.series": "轻系列 ↗", "nav.play": "开始玩 ▶",
     "hero.badge": "全部开源 · 纯原生 JS · 双击即玩",
     "hero.title": '把整间<span class="grad">街机厅</span><br>装进一个网页',
     "hero.subtitle": "31 款经典小游戏与地牢 ARPG 合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。",
     "stats.games": "款经典游戏", "stats.free": "依赖 · 原生 JS", "stats.cats": "大游戏品类",
-    "cta.browse": "🎮 进入游戏库", "cta.hot": "🔥 双人雷电 · 最受欢迎",
+    "cta.browse": "🎮 进入游戏库", "cta.hot": "🔥 双人雷电 · 最受欢迎", "cta.desktop": "⬇ 桌面版 v0.1.17",
     "hero.hint": "按 <kbd>/</kbd> 快速搜索 · 点击「开始游戏」直接开玩",
     "search.ph": "搜索游戏：方块 / 雷电 / 象棋 / 马里奥…",
     "filter.all": "全部", "filter.puzzle": "益智解谜", "filter.board": "棋牌桌游",
@@ -1070,25 +1133,31 @@ var I18N = {
     "card.play": "▶ 开始游戏",
     "empty.t": "没有找到相关游戏 😢",
     "empty.d": "换个关键词试试，比如「方块」「雷电」「象棋」",
+    "film.title": "45 秒产品宣传片", "film.sub": "1080p 实机演示 —— 街机射击、塔防与 3D 体素农场一键直达",
     "feat.title": "为什么好玩？", "feat.sub": "每一款都是可运行、可阅读、可魔改的原生实现",
     "feat.1t": "零依赖开箱即玩", "feat.1d": "纯 HTML + CSS + JS，无构建步骤，双击 index.html 就能跑",
     "feat.2t": "街机手感还原", "feat.2d": "雷电双人同屏、坦克大战关卡、小蜜蜂弹幕，味道很正",
     "feat.3t": "AI 与双人对战", "feat.3d": "中国象棋 AI 引擎、五子棋人机、斗地主完整规则",
     "feat.4t": "源码就是教程", "feat.4d": "每个游戏一个文件夹，game.js 即核心逻辑，适合学习",
+    "desk.title": "离线桌面版 · Tauri v2", "desk.sub": "除了网页即开即玩，也提供三平台原生长效离线安装包与自动更新",
+    "desk.mac": ".dmg 安装包 · 支持 Apple Silicon 与 Intel 双架构，断网畅玩 31 款游戏",
+    "desk.win": "提供 .exe 与 .msi 安装包 · 开箱即玩并支持应用内检查更新",
+    "desk.linux": "提供 .AppImage 与 .deb 发行版 · 原生窗口轻量运行",
+    "desk.dl": "下载最新桌面版 v0.1.17", "desk.repo": "查看 GitHub 源码",
     "footer.text": "经典重制 · 原生 JavaScript · 仅供学习交流 · ",
-    "footer.back": "回到顶部", "toTop": "回到顶部",
+    "footer.back": "回到顶部", "footer.series": "轻系列 Easy Series", "toTop": "回到顶部",
     "theme.system": "跟随系统", "theme.dark": "夜间", "theme.light": "白天",
     "lang.btn": "EN", "lang.title": "Switch to English"
   },
   en: {
     "doc.title": "EasyGame · Classic Mini-Game Collection",
     "doc.desc": "31 classic mini-games in pure vanilla JS: Tetris, Snake, 2048, Minesweeper, Raiden, Tank Battle, Mario, Chinese Chess, Dou Dizhu… click and play.",
-    "nav.games": "Games", "nav.features": "Features", "nav.play": "Play ▶",
+    "nav.games": "Games", "nav.film": "Film", "nav.features": "Features", "nav.desktop": "Desktop", "nav.series": "Easy Series ↗", "nav.play": "Play ▶",
     "hero.badge": "Open Source · Pure Vanilla JS · Just Click & Play",
     "hero.title": 'A Whole <span class="grad">Arcade Hall</span><br>in One Web Page',
     "hero.subtitle": "31 remade classics — Tetris, Snake, Raiden, Tank Battle, Mario, Chinese Chess, Dou Dizhu… no install needed. Play now, read the source later.",
     "stats.games": "Classic Games", "stats.free": "Zero Dependencies", "stats.cats": "Game Genres",
-    "cta.browse": "🎮 Browse Games", "cta.hot": "🔥 2P Raiden · Most Popular",
+    "cta.browse": "🎮 Browse Games", "cta.hot": "🔥 2P Raiden · Most Popular", "cta.desktop": "⬇ Desktop v0.1.17",
     "hero.hint": 'Press <kbd>/</kbd> to search · Hit "Play" to start',
     "search.ph": "Search: tetris / raiden / chess / mario…",
     "filter.all": "All", "filter.puzzle": "Puzzle", "filter.board": "Board",
@@ -1096,25 +1165,31 @@ var I18N = {
     "card.play": "▶ Play",
     "empty.t": "No games found 😢",
     "empty.d": 'Try another keyword, e.g. "tetris", "raiden", "chess"',
+    "film.title": "45s Product Promo Film", "film.sub": "1080p capture — arcade shooters, tower defense & 3D voxel farming in action",
     "feat.title": "Why so fun?", "feat.sub": "Every game is runnable, readable and hackable vanilla code",
     "feat.1t": "Zero-dependency, just play", "feat.1d": "Pure HTML + CSS + JS. No build step — just open index.html",
     "feat.2t": "Authentic arcade feel", "feat.2d": "2P Raiden co-op, Tank Battle stages, Galaga bullet patterns — the real flavor",
     "feat.3t": "AI & 2-player battles", "feat.3d": "Chinese Chess AI engine, Gomoku vs CPU, full Dou Dizhu rules",
     "feat.4t": "Source is the tutorial", "feat.4d": "One folder per game — game.js holds the core logic. Great for learning",
+    "desk.title": "Offline Desktop Edition · Tauri v2", "desk.sub": "Play online anytime or install standalone builds for macOS, Windows & Linux",
+    "desk.mac": ".dmg installer · Dual Apple Silicon & Intel builds, 31 games offline",
+    "desk.win": ".exe & .msi installers · Built-in updater and instant offline play",
+    "desk.linux": ".AppImage & .deb packages · Lightweight native desktop shell",
+    "desk.dl": "Download Desktop v0.1.17", "desk.repo": "GitHub Source",
     "footer.text": "Classics remade · Vanilla JavaScript · For learning only · ",
-    "footer.back": "Back to top", "toTop": "Back to top",
+    "footer.back": "Back to top", "footer.series": "Easy Series", "toTop": "Back to top",
     "theme.system": "Follow system", "theme.dark": "Dark", "theme.light": "Light",
     "lang.btn": "日本語", "lang.title": "日本語に切り替え"
   },
   ja: {
     "doc.title": "EasyGame · クラシックミニゲーム集",
     "doc.desc": "ピュアなバニラJSで再現した31のクラシックミニゲーム：テトリス、スネーク、2048、マインスイーパ、雷電、タンクバトル、マリオ、中国将棋、闘地主……クリックですぐ遊べる。",
-    "nav.games": "ゲーム一覧", "nav.features": "特徴", "nav.play": "遊ぶ ▶",
+    "nav.games": "ゲーム一覧", "nav.film": "紹介動画", "nav.features": "特徴", "nav.desktop": "デスクトップ版", "nav.series": "Easy Series ↗", "nav.play": "遊ぶ ▶",
     "hero.badge": "オープンソース · ピュアJS · すぐ遊べる",
     "hero.title": 'ゲームセンターを<span class="grad">丸ごと</span><br>1つのページに',
     "hero.subtitle": "31の名作リメイク——テトリス、スネーク、雷電、タンクバトル、マリオ、中国将棋、闘地主……インストール不要。すぐ遊べて、ソースも読める。",
     "stats.games": "クラシックゲーム", "stats.free": "依存ゼロ", "stats.cats": "ゲームジャンル",
-    "cta.browse": "🎮 ゲーム一覧へ", "cta.hot": "🔥 2P雷電 · 一番人気",
+    "cta.browse": "🎮 ゲーム一覧へ", "cta.hot": "🔥 2P雷電 · 一番人気", "cta.desktop": "⬇ デスクトップ版 v0.1.17",
     "hero.hint": "<kbd>/</kbd> で検索 ·「遊ぶ」でスタート",
     "search.ph": "検索：テトリス / 雷電 / 将棋 / マリオ…",
     "filter.all": "すべて", "filter.puzzle": "パズル", "filter.board": "ボードゲーム",
@@ -1122,25 +1197,31 @@ var I18N = {
     "card.play": "▶ 遊ぶ",
     "empty.t": "ゲームが見つかりません 😢",
     "empty.d": "例：「テトリス」「雷電」「将棋」で試してみて",
+    "film.title": "45秒プロモーション動画", "film.sub": "1080p 実機プレイ —— シューティング・タワーディフェンス・3D農場を収録",
     "feat.title": "なぜ楽しい？", "feat.sub": "動いて、読めて、改造できるバニラ実装",
     "feat.1t": "依存ゼロですぐ遊べる", "feat.1d": "ピュアHTML + CSS + JS。ビルド不要、index.htmlを開くだけ",
     "feat.2t": "本格アーケード感", "feat.2d": "2P雷電協力、タンクバトルの面制覇、小蜜蜂の弾幕——あの味",
     "feat.3t": "AI＆2人対戦", "feat.3d": "中国将棋AIエンジン、五目並べCPU戦、闘地主完全ルール",
     "feat.4t": "ソースがチュートリアル", "feat.4d": "1ゲーム1フォルダ、game.jsが心臓部。学習に最適",
+    "desk.title": "オフラインデスクトップ版 · Tauri v2", "desk.sub": "ブラウザ版に加えて macOS / Windows / Linux 向けインストーラも配布中",
+    "desk.mac": ".dmg パッケージ · Apple Silicon & Intel 両対応、オフラインで31作プレイ可能",
+    "desk.win": ".exe / .msi インストーラ · 自動アップデート対応",
+    "desk.linux": ".AppImage / .deb パッケージ · 軽量ネイティブウィンドウ",
+    "desk.dl": "デスクトップ版 v0.1.17 をダウンロード", "desk.repo": "GitHub ソース",
     "footer.text": "クラシック再現 · バニラJavaScript · 学習用 · ",
-    "footer.back": "トップへ戻る", "toTop": "トップへ戻る",
+    "footer.back": "トップへ戻る", "footer.series": "Easy Series", "toTop": "トップへ戻る",
     "theme.system": "システムに従う", "theme.dark": "ダーク", "theme.light": "ライト",
     "lang.btn": "한국어", "lang.title": "한국어로 전환"
   },
   ko: {
     "doc.title": "EasyGame · 클래식 미니게임 모음",
     "doc.desc": "순수 바닐라 JS로 재현한 31가지 클래식 미니게임: 테트리스, 스네이크, 2048, 지뢰찾기, 라이덴, 탱크 배틀, 마리오, 중국 장기, 도우 디주…… 클릭 한 번이면 플레이.",
-    "nav.games": "게임 목록", "nav.features": "특징", "nav.play": "플레이 ▶",
+    "nav.games": "게임 목록", "nav.film": "소개 영상", "nav.features": "특징", "nav.desktop": "데스크톱", "nav.series": "Easy Series ↗", "nav.play": "플레이 ▶",
     "hero.badge": "오픈소스 · 순수 JS · 바로 플레이",
     "hero.title": '오락실 <span class="grad">한 채를</span><br>웹페이지 하나에',
     "hero.subtitle": "31개 명작 리메이크 — 테트리스, 스네이크, 라이덴, 탱크 배틀, 마리오, 중국 장기, 도우 디주…… 설치 없이 바로 플레이, 소스 코드도 읽어보세요.",
     "stats.games": "클래식 게임", "stats.free": "의존성 제로", "stats.cats": "게임 장르",
-    "cta.browse": "🎮 게임 목록으로", "cta.hot": "🔥 2P 라이덴 · 최고 인기",
+    "cta.browse": "🎮 게임 목록으로", "cta.hot": "🔥 2P 라이덴 · 최고 인기", "cta.desktop": "⬇ 데스크톱 v0.1.17",
     "hero.hint": "<kbd>/</kbd>로 검색 · 플레이 버튼으로 시작",
     "search.ph": "검색: 테트리스 / 라이덴 / 장기 / 마리오…",
     "filter.all": "전체", "filter.puzzle": "퍼즐", "filter.board": "보드게임",
@@ -1148,13 +1229,19 @@ var I18N = {
     "card.play": "▶ 플레이",
     "empty.t": "게임을 찾을 수 없어요 😢",
     "empty.d": "예: 테트리스, 라이덴, 장기로 검색해 보세요",
+    "film.title": "45초 제품 소개 영상", "film.sub": "1080p 실기 영상 — 아케이드 슈팅, 타워 디펜스, 3D 농장 수록",
     "feat.title": "왜 재밌을까?", "feat.sub": "실행되고, 읽히고, 개조 가능한 바닐라 구현",
     "feat.1t": "의존성 제로, 바로 플레이", "feat.1d": "순수 HTML + CSS + JS. 빌드 불필요, index.html만 열면 됨",
     "feat.2t": "정통 아케이드 감성", "feat.2d": "2P 라이덴 협동, 탱크 배틀 스테이지, 갤러그 탄막 — 그 시절 그 맛",
     "feat.3t": "AI와 2인 대전", "feat.3d": "중국 장기 AI 엔진, 오목 CPU전, 도우 디주 완전 룰",
     "feat.4t": "소스가 곧 튜토리얼", "feat.4d": "게임당 한 폴더, game.js가 핵심 로직. 학습에 최적",
+    "desk.title": "오프라인 데스크톱 버전 · Tauri v2", "desk.sub": "웹 플레이뿐 아니라 macOS / Windows / Linux용 네이티브 설치 파일 제공",
+    "desk.mac": ".dmg 설치 파일 · Apple Silicon & Intel 지원, 오프라인 31종 플레이",
+    "desk.win": ".exe 및 .msi 설치 파일 · 앱 내 자동 업데이트 지원",
+    "desk.linux": ".AppImage 및 .deb 패키지 · 가벼운 네이티브 창 실행",
+    "desk.dl": "데스크톱 v0.1.17 다운로드", "desk.repo": "GitHub 소스 보기",
     "footer.text": "클래식 재현 · 바닐라 JavaScript · 학습용 · ",
-    "footer.back": "맨 위로", "toTop": "맨 위로",
+    "footer.back": "맨 위로", "footer.series": "Easy Series", "toTop": "맨 위로",
     "theme.system": "시스템 설정 따름", "theme.dark": "다크", "theme.light": "라이트",
     "lang.btn": "中文", "lang.title": "切换到中文"
   }
@@ -1232,7 +1319,7 @@ function applyLang(){
   document.getElementById("ghLink").title =
     (lang === "zh") ? "GitHub 仓库" : (lang === "ja") ? "GitHub リポジトリ" :
     (lang === "ko") ? "GitHub 저장소" : "GitHub repo";
-  document.getElementById("hotLink").href = "raiden/index.html?lang=" + lang;
+  document.getElementById("hotLink").href = "games/raiden/index.html?lang=" + lang;
   paintTheme();
   render();
 }

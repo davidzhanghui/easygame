@@ -2,7 +2,7 @@
 
 순수 HTML + CSS + JS로 재구현한 클래식 미니게임 31종 — 의존성 제로, 열자마자 바로 플레이.
 
-[English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [Landing Page](https://davidzhanghui.github.io/easygame/)
+[English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [홈페이지 & 온라인 아케이드](https://easygame.zkf15138.workers.dev/)
 
 ## 플레이 방법
 

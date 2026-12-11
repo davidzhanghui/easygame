@@ -8,8 +8,8 @@
     <a href="README_ZH.md">简体中文</a> &nbsp;·&nbsp;
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
-    <a href="https://davidzhanghui.github.io/easygame/">Landing Page (with 45s Promo Film)</a> &nbsp;·&nbsp;
-    <a href="https://easygame.zkf15138.workers.dev/">Live Arcade</a>
+    <a href="https://easygame.zkf15138.workers.dev/">Homepage &amp; Live Arcade (31 Games · 45s Film)</a> &nbsp;·&nbsp;
+    <a href="https://easy-series.zkf15138.workers.dev/">Easy Series</a>
   </p>
 
   <p>
@@ -60,7 +60,7 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
   </table>
 </div>
 
-> **45s Product Film & Interactive Sandbox**: Visit the [Landing Page](https://davidzhanghui.github.io/easygame/) (or open [`docs/index.html`](docs/index.html) locally) to watch the 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)), filter all 31 games live, or play the embedded 2048 sandbox.
+> **45s Product Film & Live Arcade**: Visit **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** to play all 31 games right away and watch the embedded 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)).
 
 ---
 
@@ -155,8 +155,7 @@ easygame/
 │   ├── sky-farm/
 │   ├── chinese-chess/
 │   └── ...
-├── docs/                               # GitHub Pages landing page, screenshots, 45s film & covers
-│   ├── index.html                      # Interactive bilingual landing page + playable 2048 sandbox
+├── docs/                               # 45s promo video, screenshots, app icon & 3-ratio covers
 │   ├── screenshots/                    # Real hall & gameplay captures
 │   └── assets/                         # App icon, easygame-promo.mp4, poster & 3-ratio covers
 ├── README.md                           # English documentation
@@ -204,8 +203,8 @@ Pull requests are welcome for bug fixes, gameplay polish, AI improvements, or ne
 
 | App | 中文名 | Platform & Stack | Highlights | Repo | Landing Page |
 |---|---|---|---|---|---|
-| **EasyLib** | 轻阅 | iOS 17+ · SwiftUI / SwiftData | Local-first e-book reader & multimodal AI study companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://davidzhanghui.github.io/easylib/) |
-| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 31 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://davidzhanghui.github.io/easygame/) |
-| **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://davidzhanghui.github.io/easymail/) |
-| **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://davidzhanghui.github.io/easybar/) |
-| **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://davidzhanghui.github.io/easylark/) |
+| **EasyLib** | 轻阅 | iOS 17+ · SwiftUI / SwiftData | Local-first e-book reader & multimodal AI study companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
+| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 31 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
+| **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
+| **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |

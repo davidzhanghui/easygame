@@ -6,7 +6,9 @@
 .gitignore
 .assetsignore
 .DS_Store
-docs/
+docs/index.html
+docs/.nojekyll
+docs/assets/covers/
 scripts/
 *.md
 LICENSE

@@ -8,8 +8,8 @@
     <a href="README_ZH.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
-    <a href="https://davidzhanghui.github.io/easygame/">项目落地页（含 45 秒宣传片）</a> &nbsp;·&nbsp;
-    <a href="https://easygame.zkf15138.workers.dev/">在线游戏大厅</a>
+    <a href="https://easygame.zkf15138.workers.dev/">产品主页与在线游戏大厅（31 款 · 含 45s 宣传片）</a> &nbsp;·&nbsp;
+    <a href="https://easy-series.zkf15138.workers.dev/">轻系列主页</a>
   </p>
 
   <p>
@@ -60,7 +60,7 @@
   </table>
 </div>
 
-> **45 秒产品宣传片与交互沙盒**：访问 [项目落地页](https://davidzhanghui.github.io/easygame/)（或在本地打开 [`docs/index.html`](docs/index.html)），即可观看 1080p 产品介绍视频（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）、筛选 31 款游戏，并在页面内直接试玩零依赖 2048 沙盒。
+> **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 31 款游戏、下载三平台桌面版并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
 
 ---
 
@@ -155,8 +155,7 @@ easygame/
 │   ├── sky-farm/
 │   ├── chinese-chess/
 │   └── ...
-├── docs/                               # GitHub Pages 交互落地页、实机截图、45s 视频与封面
-│   ├── index.html                      # 双语交互落地页 + 可玩 2048 迷你沙盒
+├── docs/                               # 实机截图、45s 宣传视频与三比例社交封面
 │   ├── screenshots/                    # 大厅与游戏实机截图
 │   └── assets/                         # 品牌图标、easygame-promo.mp4、海报与三比例封面
 ├── README.md                           # 英文完整文档
@@ -204,8 +203,8 @@ python3 -m http.server 8000
 
 | 应用 | 英文名 | 平台与技术栈 | 核心定位 | 仓库 | 落地页 |
 |---|---|---|---|---|---|
-| **轻阅** | EasyLib | iOS 17+ · SwiftUI / SwiftData | 零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台 | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://davidzhanghui.github.io/easylib/) |
-| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://davidzhanghui.github.io/easygame/) |
-| **轻邮** | EasyMail | macOS 12+ · Rust + GPUI | 本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档 | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://davidzhanghui.github.io/easymail/) |
-| **轻吧** | EasyBar | macOS 15+ · 纯 Swift | 划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台 | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://davidzhanghui.github.io/easybar/) |
-| **轻雀** | EasyLark | macOS 12+ · Rust + GPUI | 纯本地块级文档编辑器，集成画板、草图、电子表格与多维表 | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://davidzhanghui.github.io/easylark/) |
+| **轻阅** | EasyLib | iOS 17+ · SwiftUI / SwiftData | 零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台 | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
+| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **轻邮** | EasyMail | macOS 12+ · Rust + GPUI | 本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档 | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
+| **轻吧** | EasyBar | macOS 15+ · 纯 Swift | 划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台 | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
+| **轻雀** | EasyLark | macOS 12+ · Rust + GPUI | 纯本地块级文档编辑器，集成画板、草图、电子表格与多维表 | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |
