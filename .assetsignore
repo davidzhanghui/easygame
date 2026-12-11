@@ -1,0 +1,15 @@
+.git/
+.venv/
+.commandcode/
+.wrangler/
+.vercel/
+.gitignore
+.assetsignore
+.DS_Store
+docs/
+scripts/
+*.md
+LICENSE
+vercel.json
+wrangler.jsonc
+node_modules/

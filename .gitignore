@@ -1,3 +1,5 @@
 .DS_Store
 .commandcode/
 .venv/
+.wrangler/
+.vercel/

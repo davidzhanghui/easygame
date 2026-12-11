@@ -9,7 +9,7 @@
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
     <a href="https://davidzhanghui.github.io/easygame/">Landing Page (with 45s Promo Film)</a> &nbsp;·&nbsp;
-    <a href="https://awesome-mini-game.vercel.app/">Live Arcade</a>
+    <a href="https://easygame.zkf15138.workers.dev/">Live Arcade</a>
   </p>
 
   <p>

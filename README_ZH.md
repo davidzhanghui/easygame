@@ -9,7 +9,7 @@
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
     <a href="https://davidzhanghui.github.io/easygame/">项目落地页（含 45 秒宣传片）</a> &nbsp;·&nbsp;
-    <a href="https://awesome-mini-game.vercel.app/">在线游戏大厅</a>
+    <a href="https://easygame.zkf15138.workers.dev/">在线游戏大厅</a>
   </p>
 
   <p>
