@@ -206,7 +206,6 @@ Pull requests are welcome for bug fixes, gameplay polish, AI improvements, or ne
 |---|---|---|---|---|---|
 | **EasyLib** | 轻阅 | iOS 17+ · SwiftUI / SwiftData | Local-first e-book reader & multimodal AI study companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://davidzhanghui.github.io/easylib/) |
 | **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 31 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://davidzhanghui.github.io/easygame/) |
-| **EasyRSS** | 轻订 | Web · React / TypeScript / IndexedDB | Local-first editorial RSS reader with 10 eye-care themes | [davidzhanghui/easyrss](https://github.com/davidzhanghui/easyrss) | [easyrss](https://davidzhanghui.github.io/easyrss/) |
 | **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://davidzhanghui.github.io/easymail/) |
 | **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://davidzhanghui.github.io/easybar/) |
 | **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://davidzhanghui.github.io/easylark/) |
