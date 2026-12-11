@@ -218,7 +218,7 @@
     .shot-item img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
     .shot-item figcaption { padding: 12px 14px; font-size: 13.5px; color: var(--ink-2); }
 
-    /* Quick Start + Family */
+    /* Quick Start */
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
     pre {
@@ -226,20 +226,6 @@
       padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; color: #E2E8F0;
       margin-top: 12px;
     }
-    .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    @media (max-width: 900px) { .family-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 580px) { .family-grid { grid-template-columns: 1fr; } }
-    .fam-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; display: flex; flex-direction: column; gap: 8px;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-    .fam-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
-    .fam-card.current { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
-    .fam-top { display: flex; justify-content: space-between; align-items: center; }
-    .fam-top b { font-size: 17px; }
-    .fam-badge { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--cyan); }
-    .fam-card p { font-size: 13.5px; color: var(--ink-2); }
 
     footer {
       border-top: 1px solid var(--border); padding: 36px 0 52px; color: var(--muted); font-size: 13.5px;
@@ -262,7 +248,7 @@
         <a href="#film" data-i18n="navFilm">宣传片</a>
         <a href="#features" data-i18n="navFeatures">特性</a>
         <a href="#screenshots" data-i18n="navShots">实机截图</a>
-        <a href="#family" data-i18n="navFamily">轻系列</a>
+        <a href="https://davidzhanghui.github.io/easy-series/" target="_blank" rel="noopener" data-i18n="navFamily">轻系列</a>
       </div>
       <div class="nav-actions">
         <button class="btn" id="langBtn" type="button">EN</button>
@@ -435,42 +421,6 @@ xattr -dr com.apple.quarantine "/Applications/EasyGame.app"</code></pre>
         </div>
       </div>
     </section>
-
-    <!-- Easy Series Family -->
-    <section id="family">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">EASY SERIES · 轻系列家族</div>
-          <h2 data-i18n="famTitle">统一、克制、本地优先的轻系列开源矩阵</h2>
-        </div>
-        <div class="family-grid">
-          <a class="fam-card" href="https://davidzhanghui.github.io/easylib/" target="_blank" rel="noopener">
-            <div class="fam-top"><b>EasyLib · 轻阅</b><span class="fam-badge">iOS · SwiftUI</span></div>
-            <p data-i18n="famLib">零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台。</p>
-          </a>
-          <a class="fam-card current" href="#top">
-            <div class="fam-top"><b>EasyGame · 轻游</b><span class="fam-badge" style="color:var(--amber);">Current · v0.1.17</span></div>
-            <p data-i18n="famGame">31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版。</p>
-          </a>
-          <a class="fam-card" href="https://davidzhanghui.github.io/easyrss/" target="_blank" rel="noopener">
-            <div class="fam-top"><b>EasyRSS · 轻订</b><span class="fam-badge">Web · IndexedDB</span></div>
-            <p data-i18n="famRss">纯前端本地优先 RSS 阅读器，10 套编辑风护眼主题。</p>
-          </a>
-          <a class="fam-card" href="https://davidzhanghui.github.io/easymail/" target="_blank" rel="noopener">
-            <div class="fam-top"><b>EasyMail · 轻邮</b><span class="fam-badge">macOS · Rust</span></div>
-            <p data-i18n="famMail">本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档。</p>
-          </a>
-          <a class="fam-card" href="https://davidzhanghui.github.io/easybar/" target="_blank" rel="noopener">
-            <div class="fam-top"><b>EasyBar · 轻吧</b><span class="fam-badge">macOS · Swift</span></div>
-            <p data-i18n="famBar">划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台。</p>
-          </a>
-          <a class="fam-card" href="https://davidzhanghui.github.io/easylark/" target="_blank" rel="noopener">
-            <div class="fam-top"><b>EasyLark · 轻雀</b><span class="fam-badge">macOS · Rust</span></div>
-            <p data-i18n="famLark">纯本地块级文档编辑器，集成画板、草图、电子表格与多维表。</p>
-          </a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -480,6 +430,7 @@ xattr -dr com.apple.quarantine "/Applications/EasyGame.app"</code></pre>
         <a href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/davidzhanghui/easygame/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://awesome-mini-game.vercel.app/" target="_blank" rel="noopener">Live Arcade</a>
+        <a href="https://davidzhanghui.github.io/easy-series/" target="_blank" rel="noopener" data-i18n="footSeries">轻系列主页</a>
       </div>
     </div>
   </footer>
@@ -554,13 +505,7 @@ xattr -dr com.apple.quarantine "/Applications/EasyGame.app"</code></pre>
         cap4: '海绵宝宝大战僵尸 · 比奇堡保卫战', cap5: '浮岛农场 Sky Farm · 3D 等距种田', cap6: '中国象棋 · 三档 Web Worker AI',
         qsTitle: '30 秒本地开玩或安装桌面版',
         qsWebT: '1. 本地网页启动（无需 Node / 构建）', qsDeskT: '2. macOS / Windows / Linux 桌面端',
-        famTitle: '统一、克制、本地优先的轻系列开源矩阵',
-        famLib: '零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台。',
-        famGame: '31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版。',
-        famRss: '纯前端本地优先 RSS 阅读器，10 套编辑风护眼主题。',
-        famMail: '本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档。',
-        famBar: '划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台。',
-        famLark: '纯本地块级文档编辑器，集成画板、草图、电子表格与多维表。'
+        footSeries: '轻系列主页'
       },
       en: {
         brandName: 'EasyGame · 轻游', navSandbox: 'Sandbox', navFilm: 'Promo Film', navFeatures: 'Features', navShots: 'Screenshots', navFamily: 'Easy Series', navPlay: 'Play Online',
@@ -587,13 +532,7 @@ xattr -dr com.apple.quarantine "/Applications/EasyGame.app"</code></pre>
         cap4: 'SpongeBob vs. Zombies · Underwater TD', cap5: 'Sky Farm · Three.js Isometric Farming', cap6: 'Chinese Chess · 3-Level Worker AI',
         qsTitle: 'Play Locally or Install Desktop in 30s',
         qsWebT: '1. Launch Pure Web Locally', qsDeskT: '2. macOS / Windows / Linux Desktop',
-        famTitle: 'The Local-First Easy Series Family',
-        famLib: 'Zero-Swift-dependency native iOS reader & AI study workspace.',
-        famGame: '31 dependency-free classic mini-games for Web & Tauri desktop.',
-        famRss: 'Frontend-only local-first RSS reader with 10 editorial themes.',
-        famMail: 'Local-first multi-account macOS email client with FTS5 & CLI/MCP.',
-        famBar: 'macOS selection toolbar, privacy-masked AI translate & 12-module Deck.',
-        famLark: 'Local block document editor with boards, sketches, sheets & bases.'
+        footSeries: 'Easy Series'
       }
     };
 
