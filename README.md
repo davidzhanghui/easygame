@@ -199,11 +199,12 @@ Pull requests are welcome for bug fixes, gameplay polish, AI improvements, or ne
 
 ---
 
-## Easy Series · 轻系列家族
+## Easy Series · [轻系列家族](https://easy-series.zkf15138.workers.dev/)
 
 | App | 中文名 | Platform & Stack | Highlights | Repo | Landing Page |
 |---|---|---|---|---|---|
-| **EasyLib** | 轻阅 | iOS 17+ · SwiftUI / SwiftData | Local-first e-book reader & multimodal AI study companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
+| **EasyLib** | 轻阅 | iOS / iPadOS 17+ · SwiftUI / SwiftData | Zero-dependency e-book reader, RSS/AIHOT & 4-protocol AI companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
+| **EasyBook** | 轻书 | Web · Static HTML | 42 classics, 777 question-driven deep book teardowns | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
 | **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 31 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
 | **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
 | **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
