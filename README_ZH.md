@@ -8,8 +8,8 @@
     <a href="README_ZH.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
-    <a href="https://davidzhanghui.github.io/easygame/">项目落地页（含 45 秒宣传片）</a> &nbsp;·&nbsp;
-    <a href="https://awesome-mini-game.vercel.app/">在线游戏大厅</a>
+    <a href="https://easygame.zkf15138.workers.dev/">产品主页与在线游戏大厅（31 款 · 含 45s 宣传片）</a> &nbsp;·&nbsp;
+    <a href="https://easy-series.zkf15138.workers.dev/">轻系列主页</a>
   </p>
 
   <p>
@@ -60,7 +60,7 @@
   </table>
 </div>
 
-> **45 秒产品宣传片与交互沙盒**：访问 [项目落地页](https://davidzhanghui.github.io/easygame/)（或在本地打开 [`docs/index.html`](docs/index.html)），即可观看 1080p 产品介绍视频（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）、筛选 31 款游戏，并在页面内直接试玩零依赖 2048 沙盒。
+> **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 31 款游戏、下载三平台桌面版并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
 
 ---
 
@@ -83,10 +83,10 @@
 | 💎 宝石消除 | `games/match3/` | 益智解谜 | 条纹/炸弹/彩虹宝石，15 关 + 限时挑战 |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 敏捷休闲 | 三档难度，移动水管，奖牌，昼夜主题 |
 | 🤖 机甲大作战 | `games/mecha-strike/` | 射击街机 | Three.js 3D 机甲射击、24 关、每关 Boss 战 |
-| 🌾 浮岛农场 | `games/sky-farm/` | 敏捷休闲 | Three.js 等距浮空岛、昼夜与五种天气、种田 / 养鸡 / 订单 |
+| 🌾 浮岛农场 | `games/sky-farm/` | 敏捷休闲 | 3D 像素浮岛、昼夜天气、批量耕作、养鸡烘焙与飞艇订单 |
 | 🏎️ 疾风卡丁车 | `games/kart-racer/` | 敏捷休闲 | Three.js 3D 卡丁车竞速、漂移集气、五种道具、单人 / 双人分屏 |
 | 🍄 萌萌大陆冒险记 | `games/mengmeng-rpg/` | 动作角色扮演 | Q 版动作 RPG：三职业、10 张地图、装备强化、宠物、自动战斗 |
-| 🕯️ 深渊回响 | `games/abyss/` | 动作角色扮演 | 暗黑式地牢 ARPG：随机地牢、暗金装备、Boss 战 |
+| 🌊 潮汐机兵 | `games/tidebreaker/` | 射击街机 | 海上 3D 机甲战、六大战区、激活信标与战场改装 |
 | 🐍 贪吃蛇 | `games/snake/` | 敏捷休闲 | 三种模式（经典/穿墙/迷宫），道具与金苹果机制 |
 | 🃏 记忆翻牌 | `games/memory/` | 益智解谜 | 益智记忆配对，支持双人轮流与亲子模式 |
 | 🐱 汤姆猫 | `games/talking-cat/` | 敏捷休闲 | 3D 萌宠互动养成与语音反馈 |
@@ -119,7 +119,7 @@ flowchart TB
 
     subgraph Games["31 款独立游戏模块（games/*/）"]
         Canvas["原生 2D Canvas & 物理引擎<br/>雷电 · 俄罗斯方块 · 海绵宝宝 · 马里奥"]
-        Three["Three.js 3D 场景<br/>浮岛农场 · 疾风卡丁车 · 机甲大作战"]
+        Three["Three.js 3D 场景<br/>浮岛农场 · 疾风卡丁车 · 机甲大作战 · 潮汐机兵"]
         Worker["Web Worker 对弈 AI<br/>中国象棋 · 五子棋 · 斗地主"]
     end
 
@@ -153,10 +153,10 @@ easygame/
 │   ├── raiden/
 │   ├── spongebob-vs-zombies/
 │   ├── sky-farm/
+│   ├── tidebreaker/
 │   ├── chinese-chess/
 │   └── ...
-├── docs/                               # GitHub Pages 交互落地页、实机截图、45s 视频与封面
-│   ├── index.html                      # 双语交互落地页 + 可玩 2048 迷你沙盒
+├── docs/                               # 实机截图、45s 宣传视频与三比例社交封面
 │   ├── screenshots/                    # 大厅与游戏实机截图
 │   └── assets/                         # 品牌图标、easygame-promo.mp4、海报与三比例封面
 ├── README.md                           # 英文完整文档
@@ -200,13 +200,13 @@ python3 -m http.server 8000
 
 ---
 
-## 「轻」系列家族 · Easy Series
+## 「轻」系列家族 · [Easy Series](https://easy-series.zkf15138.workers.dev/)
 
 | 应用 | 英文名 | 平台与技术栈 | 核心定位 | 仓库 | 落地页 |
 |---|---|---|---|---|---|
-| **轻阅** | EasyLib | iOS 17+ · SwiftUI / SwiftData | 零第三方 Swift 依赖的本地原生电子书阅读与 AI 伴读工作台 | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://davidzhanghui.github.io/easylib/) |
-| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://davidzhanghui.github.io/easygame/) |
-| **轻订** | EasyRSS | Web · React / TypeScript / IndexedDB | 纯前端本地优先 RSS 阅读器，10 套编辑风护眼主题 | [davidzhanghui/easyrss](https://github.com/davidzhanghui/easyrss) | [easyrss](https://davidzhanghui.github.io/easyrss/) |
-| **轻邮** | EasyMail | macOS 12+ · Rust + GPUI | 本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档 | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://davidzhanghui.github.io/easymail/) |
-| **轻吧** | EasyBar | macOS 15+ · 纯 Swift | 划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台 | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://davidzhanghui.github.io/easybar/) |
-| **轻雀** | EasyLark | macOS 12+ · Rust + GPUI | 纯本地块级文档编辑器，集成画板、草图、电子表格与多维表 | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://davidzhanghui.github.io/easylark/) |
+| **轻阅** | EasyLib | iOS / iPadOS 17+ · SwiftUI / SwiftData | 零第三方 Swift 依赖的本地阅读、RSS/AIHOT 与四协议 AI 伴读工作台 | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
+| **轻书** | EasyBook | Web · 自包含静态 HTML | 42 本经典共 777 篇问题导向深度拆书文库 | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
+| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 31 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **轻邮** | EasyMail | macOS 12+ · Rust + GPUI | 本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档 | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
+| **轻吧** | EasyBar | macOS 15+ · 纯 Swift | 划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台 | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
+| **轻雀** | EasyLark | macOS 12+ · Rust + GPUI | 纯本地块级文档编辑器，集成画板、草图、电子表格与多维表 | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |

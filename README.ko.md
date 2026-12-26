@@ -2,7 +2,7 @@
 
 순수 HTML + CSS + JS로 재구현한 클래식 미니게임 31종 — 의존성 제로, 열자마자 바로 플레이.
 
-[English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [Landing Page](https://davidzhanghui.github.io/easygame/)
+[English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [홈페이지 & 온라인 아케이드](https://easygame.zkf15138.workers.dev/)
 
 ## 플레이 방법
 
@@ -35,10 +35,10 @@ python3 -m http.server 8000
 | 💎 매치3 | `games/match3/` | 줄무늬/폭탄/무지개 보석, 15스테이지 + 타임어택 |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 3단계 난이도, 움직이는 파이프, 메달, 주야 테마 |
 | 🤖 Mecha Strike | `games/mecha-strike/` | 3D 메카 슈팅 · Three.js 3D, 24스테이지, 매 스테이지 보스전 |
-| 🌾 Sky Farm | `games/sky-farm/` | 픽셀 3D 농장 · Three.js 아이소메트릭 하늘섬, 낮밤과 날씨 5종, 작물 / 닭 / 주문 |
+| 🌾 Sky Farm | `games/sky-farm/` | 3D 하늘섬 농장 · 날씨 변화, 재배, 양계, 제빵 및 비행선 주문 |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3D 카트 레이싱 · Three.js 3D, 드리프트 부스트, 아이템 5종, 싱글 / 2인 화면 분할 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | SD 액션 RPG · 3직업, 맵 10개, 장비 강화, 펫, 자동 전투 (게임 내 텍스트는 현재 중국어만 지원) |
-| 🕯️ Echoes of the Abyss | `games/abyss/` | 던전 ARPG · 던전, 전설 장비, 보스전 |
+| 🌊 Tidebreaker | `games/tidebreaker/` | 3D 해상 기갑전 · 여섯 해역, 신호기와 기체 개조 |
 | 🐍 Snake | `games/snake/` | 클래식 아케이드 · 3모드, 아이템, 아케이드 |
 | 🃏 Memory Match | `games/memory/` | 짝 맞추기 · 기억력, 2인, 가족 |
 | 🐱 Talking Cat | `games/talking-cat/` | 펫 키우기 · 3D, 육성, 음성 |

@@ -8,3 +8,5 @@ src-tauri/target/
 src-tauri/gen/
 *.key
 .tauri-signing.key
+.wrangler/
+.vercel/

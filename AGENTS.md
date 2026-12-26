@@ -24,7 +24,7 @@ games/<name>/  # 所有游戏，一款一个目录（index.html + game.js + styl
 
 - **新增游戏**：建 `games/<name>/`；页面内引用共享资源用 `../../assets/...`；
   `index.html` 的游戏数据数组加 `{dir:"<name>", ...}`（卡片链接自动拼成 `games/<dir>/index.html`）；
-  canonical / hreflang / og:url / JSON-LD 用 `https://awesome-mini-game.vercel.app/games/<name>/`；
+  canonical / hreflang / og:url / JSON-LD 用 `https://easygame.zkf15138.workers.dev/games/<name>/`；
   `sitemap.xml` 加对应条目；README 四语言的游戏表（目录列写 `games/<name>/`）与数量同步。
 - `vercel.json` 把旧路径 `/<name>/` 301 到 `/games/<name>/`；新增游戏无需改它（只服务历史链接）。
 - 返回首页链接由 `assets/i18n.js` 注入（`../../?lang=`）。

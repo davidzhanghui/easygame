@@ -8,8 +8,8 @@
     <a href="README_ZH.md">简体中文</a> &nbsp;·&nbsp;
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
-    <a href="https://davidzhanghui.github.io/easygame/">Landing Page (with 45s Promo Film)</a> &nbsp;·&nbsp;
-    <a href="https://awesome-mini-game.vercel.app/">Live Arcade</a>
+    <a href="https://easygame.zkf15138.workers.dev/">Homepage &amp; Live Arcade (31 Games · 45s Film)</a> &nbsp;·&nbsp;
+    <a href="https://easy-series.zkf15138.workers.dev/">Easy Series</a>
   </p>
 
   <p>
@@ -60,7 +60,7 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
   </table>
 </div>
 
-> **45s Product Film & Interactive Sandbox**: Visit the [Landing Page](https://davidzhanghui.github.io/easygame/) (or open [`docs/index.html`](docs/index.html) locally) to watch the 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)), filter all 31 games live, or play the embedded 2048 sandbox.
+> **45s Product Film & Live Arcade**: Visit **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** to play all 31 games right away and watch the embedded 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)).
 
 ---
 
@@ -83,10 +83,10 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 | 💎 Match 3 | `games/match3/` | Puzzle | Striped/bomb/rainbow gems, 15 levels + blitz |
 | 🐤 Flappy Bird | `games/flappy-bird/` | Casual | 3 difficulties, moving pipes, medals, day/night |
 | 🤖 Mecha Strike | `games/mecha-strike/` | Shooters | Three.js 3D mech shooter, 24 levels, boss in every level |
-| 🌾 Sky Farm | `games/sky-farm/` | Casual | Three.js isometric voxel island, day-night & 5 weathers, crops/hens/orders |
+| 🌾 Sky Farm | `games/sky-farm/` | Casual | 3D voxel island, dynamic weather, crops, hens, baking and airship orders |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | Casual | Three.js 3D kart racing, drift boosts, 5 items, solo or 2P split-screen |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | Action RPG | Chibi Action RPG: 3 classes, 10 maps, gear enhancement, pets, auto-battle |
-| 🕯️ Echoes of the Abyss | `games/abyss/` | Action RPG | Dark dungeon ARPG: procedural floors, legendaries & boss fights |
+| 🌊 Tidebreaker | `games/tidebreaker/` | Shooters | 3D offshore mech combat, six sectors, beacons and field upgrades |
 | 🐍 Snake | `games/snake/` | Casual | 3 arcade modes, power-up items & smooth Canvas rendering |
 | 🃏 Memory Match | `games/memory/` | Puzzle | Classic card matching with 2P & family modes |
 | 🐱 Talking Cat | `games/talking-cat/` | Casual | Interactive 3D pet simulator with voice & reactions |
@@ -119,7 +119,7 @@ flowchart TB
 
     subgraph Games["31 Isolated Game Modules (games/*/)"]
         Canvas["2D Canvas & Physics<br/>Raiden · Tetris · PvZ · SpongeBob · Mario"]
-        Three["Three.js 3D Worlds<br/>Sky Farm · Kart Racer · Mecha Strike"]
+        Three["Three.js 3D Worlds<br/>Sky Farm · Kart Racer · Mecha Strike · Tidebreaker"]
         Worker["Web Worker AI<br/>Chinese Chess · Gomoku · Dou Dizhu"]
     end
 
@@ -153,10 +153,10 @@ easygame/
 │   ├── raiden/
 │   ├── spongebob-vs-zombies/
 │   ├── sky-farm/
+│   ├── tidebreaker/
 │   ├── chinese-chess/
 │   └── ...
-├── docs/                               # GitHub Pages landing page, screenshots, 45s film & covers
-│   ├── index.html                      # Interactive bilingual landing page + playable 2048 sandbox
+├── docs/                               # 45s promo video, screenshots, app icon & 3-ratio covers
 │   ├── screenshots/                    # Real hall & gameplay captures
 │   └── assets/                         # App icon, easygame-promo.mp4, poster & 3-ratio covers
 ├── README.md                           # English documentation
@@ -200,13 +200,13 @@ Pull requests are welcome for bug fixes, gameplay polish, AI improvements, or ne
 
 ---
 
-## Easy Series · 轻系列家族
+## Easy Series · [轻系列家族](https://easy-series.zkf15138.workers.dev/)
 
 | App | 中文名 | Platform & Stack | Highlights | Repo | Landing Page |
 |---|---|---|---|---|---|
-| **EasyLib** | 轻阅 | iOS 17+ · SwiftUI / SwiftData | Local-first e-book reader & multimodal AI study companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://davidzhanghui.github.io/easylib/) |
-| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 31 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://davidzhanghui.github.io/easygame/) |
-| **EasyRSS** | 轻订 | Web · React / TypeScript / IndexedDB | Local-first editorial RSS reader with 10 eye-care themes | [davidzhanghui/easyrss](https://github.com/davidzhanghui/easyrss) | [easyrss](https://davidzhanghui.github.io/easyrss/) |
-| **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://davidzhanghui.github.io/easymail/) |
-| **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://davidzhanghui.github.io/easybar/) |
-| **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://davidzhanghui.github.io/easylark/) |
+| **EasyLib** | 轻阅 | iOS / iPadOS 17+ · SwiftUI / SwiftData | Zero-dependency e-book reader, RSS/AIHOT & 4-protocol AI companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
+| **EasyBook** | 轻书 | Web · Static HTML | 42 classics, 777 question-driven deep book teardowns | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
+| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 31 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
+| **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
+| **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |
