@@ -4,7 +4,7 @@
 window.GAME_STR = {
   zh: {
     title: '萌萌大陆冒险记 · Mengmeng Adventure',
-    name: '萌萌大陆冒险记', subtitle: 'Q 版动作 RPG',
+    name: '萌萌大陆冒险记', subtitle: '3D Q 版动作 RPG',
     intro: 'Q 版萌系动作 RPG：三种职业，10 张地图，打怪升级、做任务、强化装备、养宠物，还能一键挂机。进度自动保存在浏览器里。',
     muteTitle: '声音开 / 关 (M)', fsTitle: '全屏', langNote: '',
     infoHow: '怎么玩',
@@ -23,13 +23,13 @@ window.GAME_STR = {
     tip3: '游戏每 30 秒自动存档，也可以在系统菜单里手动存档。',
     tip4: '不同区域的背景音乐不同，可在系统菜单里切歌、调音量。',
     aboutTitle: '📖 关于这款游戏',
-    aboutBody: '《萌萌大陆冒险记》是一款纯网页的 Q 版萌系动作角色扮演游戏，全部角色、怪物和场景都由 Canvas 2D 实时绘制，没有图片素材。你可以从剑士、弓手、法师中选择职业，从萌萌村出发，穿过草原、森林、沙漠、雪原直到魔王城共 10 张地图；一路打怪升级、分配属性点、学习并强化技能，完成主线与悬赏任务，收集五档品质的装备并强化，孵化宠物并肩作战，也可以打开自动战斗挂机。进度保存在浏览器本地，随时回来接着玩。',
+    aboutBody: '《萌萌大陆冒险记》是一款纯网页的 Q 版萌系动作角色扮演游戏，角色、怪物和场景由 Three.js 实时渲染，支持独立调节音乐和音效音量。你可以从剑士、弓手、法师中选择职业，从萌萌村出发，穿过草原、森林、沙漠、雪原直到魔王城共 10 张地图；一路打怪升级、分配属性点、学习并强化技能，完成主线与悬赏任务，收集五档品质的装备并强化，孵化宠物并肩作战，也可以打开自动战斗挂机。进度保存在浏览器本地，随时回来接着玩。',
     musicCredit: '♪ 音乐：Komiku《Balance》《Together we are stronger》《Dreaming of you》《Wake up, heroic figure》《Resolution》、Monplaisir《Hop》《Action》《Normalityazert》（CC0）· 甘茶の音楽工房《夢》· Scott Buckley《March of Midnight》（CC BY 4.0，www.scottbuckley.com.au）。',
     footer: '🕹️ 打开即玩 · 完全免费 · 键鼠 / 触屏 · 本地存档'
   },
   en: {
-    title: 'Mengmeng Adventure · Chibi Action RPG',
-    name: 'Mengmeng Adventure', subtitle: 'Chibi Action RPG',
+    title: 'Mengmeng Adventure · 3D Chibi Action RPG',
+    name: 'Mengmeng Adventure', subtitle: '3D Chibi Action RPG',
     intro: 'A cute chibi action RPG: three classes, ten maps, quests, gear upgrades, pets and one-tap auto-battle. Progress saves in your browser.',
     muteTitle: 'Sound on / off (M)', fsTitle: 'Fullscreen',
     langNote: 'Note: in-game text (quests, dialogue, items) is currently available in Chinese only.',
@@ -49,13 +49,13 @@ window.GAME_STR = {
     tip3: 'The game autosaves every 30 seconds, and you can save manually from the system menu.',
     tip4: 'Each region has its own background music. Skip tracks or change the volume in the system menu.',
     aboutTitle: '📖 About this game',
-    aboutBody: 'Mengmeng Adventure is a browser-based chibi action RPG. Every character, monster and scene is drawn in real time with Canvas 2D, with no image assets. Pick a Swordsman, Archer or Mage and set out from Mengmeng Village across ten maps, from grassland, forest, desert and snowfield to the Demon King\'s castle. Fight monsters, level up, assign attribute points, learn and upgrade skills, complete main quests and bounties, collect and enhance gear in five rarity tiers, hatch pets to fight beside you, or switch on auto-battle. Progress is stored locally in your browser so you can pick up where you left off.',
+    aboutBody: 'Mengmeng Adventure is a browser-based chibi action RPG. Three.js renders the characters, monsters and landscapes in 3D. Music and effects have separate volume controls. Pick a Swordsman, Archer or Mage and set out from Mengmeng Village across ten maps, from grassland, forest, desert and snowfield to the Demon King\'s castle. Fight monsters, level up, assign attribute points, learn and upgrade skills, complete main quests and bounties, collect and enhance gear in five rarity tiers, hatch pets to fight beside you, or switch on auto-battle. Progress is stored locally in your browser so you can pick up where you left off.',
     musicCredit: '♪ Music: "Balance", "Together we are stronger", "Dreaming of you", "Wake up, heroic figure" and "Resolution" by Komiku; "Hop", "Action" and "Normalityazert" by Monplaisir (CC0) · "Yume" by Amacha Music Studio · "March of Midnight" by Scott Buckley (CC BY 4.0, www.scottbuckley.com.au).',
     footer: '🕹️ Play instantly · Free · Mouse & keyboard / touch · Local saves'
   },
   ja: {
     title: 'もえもえ大陸冒険記 · Mengmeng Adventure',
-    name: 'もえもえ大陸冒険記', subtitle: 'ちびキャラアクションRPG',
+    name: 'もえもえ大陸冒険記', subtitle: '3D ちびキャラアクションRPG',
     intro: 'かわいいちびキャラのアクションRPG。3つの職業、10のマップ、クエスト、装備強化、ペット、ワンタッチのオート戦闘。進行状況はブラウザに自動保存されます。',
     muteTitle: 'サウンド オン / オフ (M)', fsTitle: '全画面',
     langNote: '※ ゲーム内のテキスト（クエスト、会話、アイテム）は現在中国語のみです。',
@@ -75,13 +75,13 @@ window.GAME_STR = {
     tip3: '30秒ごとに自動セーブされます。システムメニューから手動セーブも可能です。',
     tip4: 'エリアごとにBGMが変わります。システムメニューで曲送りや音量調整ができます。',
     aboutTitle: '📖 このゲームについて',
-    aboutBody: '「もえもえ大陸冒険記」はブラウザで遊べるちびキャラのアクションRPGです。キャラクター、モンスター、背景はすべて Canvas 2D でリアルタイムに描画しており、画像素材は使っていません。剣士・弓使い・魔法使いから職業を選び、もえもえ村を出発して草原、森、砂漠、雪原を越え、魔王城まで全10マップを冒険します。モンスターを倒してレベルを上げ、能力ポイントを振り分け、スキルを習得・強化し、メインクエストと討伐依頼をこなし、5段階のレア度の装備を集めて強化し、ペットを孵して一緒に戦い、オート戦闘に任せることもできます。進行状況はブラウザに保存されるので、いつでも続きから遊べます。',
+    aboutBody: '「もえもえ大陸冒険記」はブラウザで遊べるちびキャラのアクションRPGです。キャラクター、モンスター、背景はすべて Three.js でリアルタイムに3D描画しています。剣士・弓使い・魔法使いから職業を選び、もえもえ村を出発して草原、森、砂漠、雪原を越え、魔王城まで全10マップを冒険します。モンスターを倒してレベルを上げ、能力ポイントを振り分け、スキルを習得・強化し、メインクエストと討伐依頼をこなし、5段階のレア度の装備を集めて強化し、ペットを孵して一緒に戦い、オート戦闘に任せることもできます。進行状況はブラウザに保存されるので、いつでも続きから遊べます。',
     musicCredit: '♪ 音楽：Komiku「Balance」「Together we are stronger」「Dreaming of you」「Wake up, heroic figure」「Resolution」、Monplaisir「Hop」「Action」「Normalityazert」（CC0）· 甘茶の音楽工房「夢」· Scott Buckley「March of Midnight」（CC BY 4.0、www.scottbuckley.com.au）。',
     footer: '🕹️ すぐ遊べる · 完全無料 · マウス＆キーボード / タッチ · ローカルセーブ'
   },
   ko: {
     title: '모에모에 대륙 모험기 · Mengmeng Adventure',
-    name: '모에모에 대륙 모험기', subtitle: 'SD 액션 RPG',
+    name: '모에모에 대륙 모험기', subtitle: '3D SD 액션 RPG',
     intro: '귀여운 SD 캐릭터 액션 RPG. 직업 3종, 맵 10개, 퀘스트, 장비 강화, 펫, 원터치 자동 전투. 진행 상황은 브라우저에 자동 저장됩니다.',
     muteTitle: '소리 켜기 / 끄기 (M)', fsTitle: '전체 화면',
     langNote: '※ 게임 내 텍스트(퀘스트, 대화, 아이템)는 현재 중국어만 지원합니다.',
@@ -101,7 +101,7 @@ window.GAME_STR = {
     tip3: '30초마다 자동 저장되며, 시스템 메뉴에서 수동 저장도 할 수 있습니다.',
     tip4: '지역마다 배경 음악이 다릅니다. 시스템 메뉴에서 곡을 넘기거나 음량을 조절하세요.',
     aboutTitle: '📖 이 게임에 대하여',
-    aboutBody: '「모에모에 대륙 모험기」는 브라우저에서 즐기는 SD 캐릭터 액션 RPG입니다. 모든 캐릭터, 몬스터, 배경을 Canvas 2D로 실시간으로 그리며 이미지 리소스를 쓰지 않습니다. 검사·궁수·마법사 중 직업을 골라 모에모에 마을에서 출발해 초원, 숲, 사막, 설원을 지나 마왕성까지 총 10개 맵을 모험합니다. 몬스터를 잡아 레벨을 올리고, 능력치 포인트를 분배하고, 스킬을 배우고 강화하며, 메인 퀘스트와 현상금 의뢰를 완수하고, 5단계 등급의 장비를 모아 강화하고, 펫을 부화시켜 함께 싸우거나 자동 전투를 켤 수도 있습니다. 진행 상황은 브라우저에 저장되어 언제든 이어서 플레이할 수 있습니다.',
+    aboutBody: '「모에모에 대륙 모험기」는 브라우저에서 즐기는 SD 캐릭터 액션 RPG입니다. 모든 캐릭터, 몬스터, 배경을 Three.js로 실시간 3D 렌더링합니다. 검사·궁수·마법사 중 직업을 골라 모에모에 마을에서 출발해 초원, 숲, 사막, 설원을 지나 마왕성까지 총 10개 맵을 모험합니다. 몬스터를 잡아 레벨을 올리고, 능력치 포인트를 분배하고, 스킬을 배우고 강화하며, 메인 퀘스트와 현상금 의뢰를 완수하고, 5단계 등급의 장비를 모아 강화하고, 펫을 부화시켜 함께 싸우거나 자동 전투를 켤 수도 있습니다. 진행 상황은 브라우저에 저장되어 언제든 이어서 플레이할 수 있습니다.',
     musicCredit: '♪ 음악: Komiku 「Balance」 「Together we are stronger」 「Dreaming of you」 「Wake up, heroic figure」 「Resolution」, Monplaisir 「Hop」 「Action」 「Normalityazert」 (CC0) · 甘茶の音楽工房 「夢」 · Scott Buckley 「March of Midnight」 (CC BY 4.0, www.scottbuckley.com.au).',
     footer: '🕹️ 바로 플레이 · 완전 무료 · 마우스·키보드 / 터치 · 로컬 저장'
   }

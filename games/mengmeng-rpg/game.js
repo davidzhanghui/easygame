@@ -22,26 +22,9 @@ function fit() {
   cv.width = Math.round(VW * KS); cv.height = Math.round(VH * KS);
 }
 
-/* ---------- 音效 ---------- */
-let AC = null;
-const SFX = {
-  atk: [520, 0.05, 'triangle', 0.03], hit: [200, 0.06, 'square', 0.03], hurt: [110, 0.12, 'sawtooth', 0.05],
-  pick: [900, 0.07, 'sine', 0.05], skill: [320, 0.18, 'sawtooth', 0.04], ok: [660, 0.12, 'sine', 0.06], bad: [150, 0.2, 'square', 0.04],
-};
-function sfx(n) {
-  if (G.mute) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = n === 'lvup' ? [523, 659, 784, 1047] : null, d = SFX[n] || SFX.ok;
-    (notes || [d[0]]).forEach((f, i) => {
-      const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + i * 0.09, dur = notes ? 0.16 : d[1];
-      o.type = notes ? 'triangle' : d[2]; o.frequency.setValueAtTime(f, t0);
-      if (!notes) o.frequency.exponentialRampToValueAtTime(Math.max(40, f * 0.6), t0 + dur);
-      g.gain.setValueAtTime(notes ? 0.06 : d[3], t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
-    });
-  } catch (e) { /* 忽略 */ }
-}
+const view = createView();
+const DEPTH = view ? view.pitch : 1;
+if (!view) $('#world').hidden = true;
 
 /* ================= 背景音乐 ================= */
 // 曲目来自本地素材库，署名见 bgm/CREDITS.md
@@ -51,9 +34,9 @@ const BGM_LIST = {
   dark: [['dark1', 'Action · Monplaisir'], ['dark2', 'Normalityazert · Monplaisir'], ['dark3', 'March of Midnight · Scott Buckley']],
 };
 const BGM = { on: true, vol: 0.35, mode: 'list', group: null, idx: 0, el: null, fadeT: null };
-function saveOpt() { KIT.ls.set(OPT_KEY, JSON.stringify({ on: BGM.on, vol: BGM.vol, mode: BGM.mode })); }
+function saveOpt() { KIT.ls.set(OPT_KEY, JSON.stringify({ on: BGM.on, vol: BGM.vol, mode: BGM.mode, effects: Sounds.vol })); }
 function bgmInit() {
-  try { const o = JSON.parse(KIT.ls.get(OPT_KEY, 'null')); if (o) { BGM.on = o.on !== false; if (o.vol >= 0 && o.vol <= 1) BGM.vol = o.vol; if (o.mode === 'one') BGM.mode = 'one'; } } catch (e) { /* 忽略 */ }
+  try { const o = JSON.parse(KIT.ls.get(OPT_KEY, 'null')); if (o) { if(Number.isFinite(o.effects)) Sounds.vol = clamp(o.effects,0,1); BGM.on = o.on !== false; if (o.vol >= 0 && o.vol <= 1) BGM.vol = o.vol; if (o.mode === 'one') BGM.mode = 'one'; } } catch (e) { /* 忽略 */ }
   const el = BGM.el = new Audio(); el.preload = 'auto'; el.volume = BGM.vol;
   el.addEventListener('ended', () => bgmNext());            // 多曲循环：播完自动下一首（单曲循环由 el.loop 处理）
   el.addEventListener('error', () => { if (BGM.group && BGM_LIST[BGM.group].length > 1) setTimeout(bgmNext, 500); });
@@ -231,7 +214,7 @@ function startGame(p) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   $('#title').classList.add('hide'); $('#hud').classList.remove('hide');
   changeMap(p.mapId);
-  uiStart();
+  uiStart(); sfx('warp');
   msg(`欢迎来到萌萌大陆，${p.name}！`, '#ffe14a');
   msg('WASD 或 点地面移动，点怪物攻击，1-4技能，F对话，Z挂机');
 }
@@ -344,8 +327,8 @@ function snapFree(x, y) {
 function monAt(wx, wy) {
   let best = null, bd = 1e9;
   for (const m of G.mons) {
-    if (m.dead || Math.abs(wx - m.x) > m.r + 14 || wy > m.y + 16 || wy < m.y - m.r * 2 - 16) continue;
-    const d = Math.hypot(wx - m.x, wy - (m.y - m.r)); if (d < bd) { bd = d; best = m; }
+    if (m.dead || Math.abs(wx - m.x) > m.r + 14 || wy > m.y + 16 || wy < m.y - (m.h + 10) / DEPTH) continue;
+    const d = Math.hypot(wx - m.x, wy - (m.y - m.h * .5 / DEPTH)); if (d < bd) { bd = d; best = m; }
   }
   return best;
 }
@@ -401,7 +384,7 @@ function tryAttack() {
   if (rt.atkT > 0 || rt.dead || rt.dash) return;
   rt.atkT = c.atkCd; rt.swing = 1;
   const d = aim(c.range + 30);
-  sfx('atk');
+  sfx({warrior:'blade',archer:'arrow',mage:'bolt'}[p.cls]);
   if (p.cls === 'warrior') {
     G.fx.push({ type: 'slash', x: p.x, y: p.y - 16, ang: Math.atan2(d.y, d.x), t: 0, dur: 0.18 });
     for (const m of G.mons) {
@@ -421,7 +404,7 @@ function cast(i) {
   if (p.mp < sk.mp) { if (!G.auto) msg('魔法不足！', '#8ac8ff'); return false; }
   p.mp -= sk.mp; rt.cd[sk.id] = sk.cd;
   const mul = (sk.mul || 0) * (1 + 0.12 * (lv - 1)), d = aim(420);
-  sfx('skill'); rt.swing = 1;
+  Sounds.skill(sk.id); rt.swing = 1;
   addText(p.x, p.y - 70, sk.name, '#ffe14a');
   switch (sk.type) {
     case 'aoeSelf':
@@ -505,7 +488,7 @@ function rollRar(k) {
 }
 function killMon(m) {
   const p = G.p, md = G.map.def, k = m.kind;
-  m.dead = true; m.respawn = m.boss ? 120 : rnd(8, 14);
+  sfx('pop'); m.dead = true; m.respawn = m.boss ? 120 : rnd(8, 14);
   p.kills++;
   let exp = m.exp; if (p.lv - m.lv > 10) exp *= 0.1; else if (p.lv - m.lv > 5) exp *= 0.35; if (p.buffs.expPot) exp *= 2;
   exp = Math.max(1, Math.round(exp));
@@ -540,7 +523,7 @@ function usePotion(kind) {
       removeItem(id, 1); rt.potT = 1.2;
       if (kind === 'hp') healP(ITEMS[id].hp);
       else { const v = Math.round(Math.min(ITEMS[id].mp, G.st.maxMp - p.mp)); p.mp += v; addText(p.x, p.y - 60, '+' + v, '#6ab8ff'); }
-      sfx('pick'); uiDirty(); return true;
+      sfx('potion'); uiDirty(); return true;
     }
   }
   if (!G.auto) msg(kind === 'hp' ? '没有红药了！' : '没有蓝药了！', '#ff8a8a');
@@ -550,7 +533,7 @@ function useScroll() {
   if (G.rt.dead) return;
   if (G.map.def.safe) { msg('你已经在村子里啦'); return; }
   if (countItem('scroll') < 1) { msg('没有回城卷轴了，可以在杂货商处购买', '#ff8a8a'); return; }
-  removeItem('scroll', 1); changeMap(0); msg('咻~ 回到了萌萌村'); sfx('ok'); uiDirty();
+  removeItem('scroll', 1); changeMap(0); msg('咻~ 回到了萌萌村'); sfx('warp'); uiDirty();
 }
 
 /* ================= 怪物 AI ================= */
@@ -695,7 +678,7 @@ function update(dt) {
       if (Math.hypot(po.x - p.x, po.y - p.y) < 34) {
         const to = MAPS[po.to];
         if (p.lv < to.req) { msg(`「${to.name}」需要等级 ${to.req} 才能进入`, '#ff8a8a'); G.portalT = 2; }
-        else { changeMap(po.to, po.to < map.id ? 'R' : 'L'); sfx('ok'); return; }
+        else { changeMap(po.to, po.to < map.id ? 'R' : 'L'); sfx('warp'); return; }
       }
     }
   }
@@ -794,7 +777,7 @@ function update(dt) {
 }
 function updCam(snap) {
   const p = G.p, m = G.map, W = m.w * TILE, H = m.h * TILE;
-  const tx = clamp(p.x - VW / 2, 0, Math.max(0, W - VW)), ty = clamp(p.y - 30 - VH / 2, 0, Math.max(0, H - VH));
+  const tx = clamp(p.x - VW / 2, 0, Math.max(0, W - VW)), ty = clamp(p.y - (30 + VH / 2) / DEPTH, 0, Math.max(0, H - VH / DEPTH));
   if (snap) { G.cam.x = tx; G.cam.y = ty; } else { G.cam.x += (tx - G.cam.x) * 0.15; G.cam.y += (ty - G.cam.y) * 0.15; }
 }
 
@@ -806,107 +789,121 @@ function label(c, s, x, y, col, size, bold) {
 function render() {
   const c = ctx;
   c.setTransform(KS, 0, 0, KS, 0, 0);
-  if (G.state !== 'play') { renderTitle(c); return; }
+  if (view) {
+    const shake=G.state==='play' && G.shake>0;
+    const motion=shake ? 'translate('+rnd(-3,3)+'px,'+rnd(-3,3)+'px)' : '';
+    if(shake || cv.style.transform)cv.style.transform=$('#world').style.transform=motion;
+    view.frame(); c.clearRect(0,0,VW,VH);
+  }
+  if (G.state !== 'play') { if(!view)renderTitle(c); return; }
   const m = G.map, th = m.th, p = G.p, rt = G.rt, T = m.T, w = m.w;
   let cx = G.cam.x, cy = G.cam.y;
-  if (G.shake > 0) { cx += rnd(-4, 4); cy += rnd(-4, 4); }
-  c.fillStyle = shade(th.g, -60); c.fillRect(0, 0, VW, VH);
-  c.save(); c.translate(-cx, -cy);
-  const x0 = Math.max(0, Math.floor(cx / TILE) - 1), x1 = Math.min(w - 1, Math.floor((cx + VW) / TILE) + 1);
-  const y0 = Math.max(0, Math.floor(cy / TILE) - 1), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TILE) + 1);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    c.fillStyle = m.V[y * w + x] < 50 ? th.g : th.g2; c.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
-  }
-  // 路
-  c.fillStyle = th.path; c.beginPath();
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (T[y * w + x] === 1) c.roundRect(x * TILE - 5, y * TILE - 5, TILE + 10, TILE + 10, 14);
-  c.fill();
-  // 液体
-  for (let pass = 0; pass < 2; pass++) {
-    c.fillStyle = pass ? th.liq : th.rim; c.beginPath(); const e = pass ? 0 : 5;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (T[y * w + x] === 2) c.roundRect(x * TILE - e, y * TILE - e, TILE + e * 2, TILE + e * 2, 12);
+  if (view) {
+    c.save(); c.translate(-cx,-cy*DEPTH);
+    drawNames(c,m,p,rt);
+    c.scale(1,DEPTH);
+  } else {
+    if (G.shake > 0) { cx += rnd(-4, 4); cy += rnd(-4, 4); }
+    c.fillStyle = shade(th.g, -60); c.fillRect(0, 0, VW, VH);
+    c.save(); c.translate(-cx, -cy);
+    const x0 = Math.max(0, Math.floor(cx / TILE) - 1), x1 = Math.min(w - 1, Math.floor((cx + VW) / TILE) + 1);
+    const y0 = Math.max(0, Math.floor(cy / TILE) - 1), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TILE) + 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      c.fillStyle = m.V[y * w + x] < 50 ? th.g : th.g2; c.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
+    }
+    // 路
+    c.fillStyle = th.path; c.beginPath();
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (T[y * w + x] === 1) c.roundRect(x * TILE - 5, y * TILE - 5, TILE + 10, TILE + 10, 14);
     c.fill();
-  }
-  // 地面点缀
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const i = y * w + x, v = m.V[i];
-    if (T[i] === 0 && v < 14) {
-      const px = x * TILE + 8 + (v * 7) % 30, py = y * TILE + 10 + (v * 13) % 28;
-      c.fillStyle = th.deco; c.beginPath(); c.arc(px, py, 3, 0, 7); c.arc(px + 7, py + 4, 2.2, 0, 7); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(px, py, 1.1, 0, 7); c.fill();
-    } else if (T[i] === 2 && v < 30) {
-      c.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(G.t * 2 + v) * 0.15})`;
-      c.fillRect(x * TILE + (v * 5) % 28, y * TILE + (v * 11) % 36, 12, 2.5);
+    // 液体
+    for (let pass = 0; pass < 2; pass++) {
+      c.fillStyle = pass ? th.liq : th.rim; c.beginPath(); const e = pass ? 0 : 5;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (T[y * w + x] === 2) c.roundRect(x * TILE - e, y * TILE - e, TILE + e * 2, TILE + e * 2, 12);
+      c.fill();
     }
-  }
-  // 传送门
-  for (const po of m.portals) {
-    for (let i = 0; i < 3; i++) {
-      c.save(); c.translate(po.x, po.y - 22); c.rotate(G.t * (1.2 + i * 0.5) + i * 2);
-      c.beginPath(); c.ellipse(0, 0, 24 - i * 6, 30 - i * 7, 0, 0, 6.3);
-      c.fillStyle = ['rgba(120,90,255,.55)', 'rgba(110,200,255,.6)', 'rgba(255,255,255,.75)'][i]; c.fill(); c.restore();
+    // 地面点缀
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * w + x, v = m.V[i];
+      if (T[i] === 0 && v < 14) {
+        const px = x * TILE + 8 + (v * 7) % 30, py = y * TILE + 10 + (v * 13) % 28;
+        c.fillStyle = th.deco; c.beginPath(); c.arc(px, py, 3, 0, 7); c.arc(px + 7, py + 4, 2.2, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(px, py, 1.1, 0, 7); c.fill();
+      } else if (T[i] === 2 && v < 30) {
+        c.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(G.t * 2 + v) * 0.15})`;
+        c.fillRect(x * TILE + (v * 5) % 28, y * TILE + (v * 11) % 36, 12, 2.5);
+      }
     }
-    const to = MAPS[po.to];
-    label(c, `➤ ${to.name}`, po.x, po.y - 62, p.lv >= to.req ? '#b8f0ff' : '#ff9a9a', 13, true);
-    if (to.req > 1) label(c, `需要 Lv.${to.req}`, po.x, po.y - 78, p.lv >= to.req ? '#fff' : '#ff9a9a', 11);
+    // 传送门
+    for (const po of m.portals) {
+      for (let i = 0; i < 3; i++) {
+        c.save(); c.translate(po.x, po.y - 22); c.rotate(G.t * (1.2 + i * 0.5) + i * 2);
+        c.beginPath(); c.ellipse(0, 0, 24 - i * 6, 30 - i * 7, 0, 0, 6.3);
+        c.fillStyle = ['rgba(120,90,255,.55)', 'rgba(110,200,255,.6)', 'rgba(255,255,255,.75)'][i]; c.fill(); c.restore();
+      }
+      const to = MAPS[po.to];
+      label(c, `➤ ${to.name}`, po.x, po.y - 62, p.lv >= to.req ? '#b8f0ff' : '#ff9a9a', 13, true);
+      if (to.req > 1) label(c, `需要 Lv.${to.req}`, po.x, po.y - 78, p.lv >= to.req ? '#fff' : '#ff9a9a', 11);
+    }
   }
   // 预警圈
   for (const t of G.teles) {
     const k = t.friendly ? 0.5 : Math.min(1, t.t / t.delay);
-    c.beginPath(); c.ellipse(t.x, t.y, t.r, t.r * 0.8, 0, 0, 6.3); c.fillStyle = `rgba(${t.col},${t.friendly ? 0.18 : 0.15 + k * 0.25})`; c.fill();
+    c.beginPath(); c.ellipse(t.x, t.y, t.r, t.r * (view ? 1 : .8), 0, 0, 6.3); c.fillStyle = `rgba(${t.col},${t.friendly ? 0.18 : 0.15 + k * 0.25})`; c.fill();
     c.strokeStyle = `rgba(${t.col},.9)`; c.lineWidth = 2; c.stroke();
-    if (!t.friendly) { c.beginPath(); c.ellipse(t.x, t.y, t.r * k, t.r * 0.8 * k, 0, 0, 6.3); c.fillStyle = `rgba(${t.col},.3)`; c.fill(); }
+    if (!t.friendly) { c.beginPath(); c.ellipse(t.x, t.y, t.r * k, t.r * (view ? 1 : .8) * k, 0, 0, 6.3); c.fillStyle = `rgba(${t.col},.3)`; c.fill(); }
   }
-  // 掉落
-  for (const o of G.drops) {
-    const b = Math.abs(Math.sin(o.t * 4)) * 5 * Math.max(0, 1 - o.t * 0.4) + Math.sin(o.t * 3) * 1.5;
-    ell(c, o.x, o.y + 6, 9, 3.5, 'rgba(0,0,0,.2)', null);
-    if (o.it.eq && o.it.rar > 0) { c.beginPath(); c.arc(o.x, o.y - 6 - b, 14, 0, 7); c.fillStyle = RAR[o.it.rar].c + '55'; c.fill(); }
-    c.font = '20px serif'; c.textAlign = 'center'; c.fillStyle = '#000';
-    c.fillText(o.it.gold ? '🪙' : o.it.eq ? o.it.icon : ITEMS[o.it.id].icon, o.x, o.y - b);
-  }
-  // 深度排序
-  const list = [];
-  for (const o of m.objs) if (o.x > cx - 90 && o.x < cx + VW + 90 && o.y > cy - 20 && o.y < cy + VH + 130) list.push({ y: o.y, o });
-  for (const mo of G.mons) if (!mo.dead && mo.x > cx - 120 && mo.x < cx + VW + 120 && mo.y > cy - 60 && mo.y < cy + VH + 160) list.push({ y: mo.y, m: mo });
-  for (const n of m.npcs) list.push({ y: n.y, n });
-  list.push({ y: p.y, pl: 1 });
-  if (G.pet) list.push({ y: G.pet.y, pet: 1 });
-  list.sort((a, b) => a.y - b.y);
-  for (const e of list) {
-    if (e.o) { c.save(); c.translate(e.o.x, e.o.y); drawObj(c, e.o.type, th, e.o.s, G.t, e.o); c.restore(); }
-    else if (e.m) drawMonster(c, e.m);
-    else if (e.n) {
-      const n = e.n; c.save(); c.translate(n.x, n.y); ell(c, 0, 0, 13, 5, 'rgba(0,0,0,.2)', null);
-      c.save(); c.scale(p.x < n.x ? -1 : 1, 1); drawChibi(c, n, G.t + n.tx, false, 0); c.restore();
-      label(c, n.name, 0, -66, '#ffe9a8', 12, true);
-      c.font = '18px serif'; c.fillText(n.icon, 0, -82 + Math.sin(G.t * 3 + n.tx) * 3);
-      c.restore();
-    } else if (e.pet) {
-      const pt = G.pet, d = PETS[p.pet]; c.save(); c.translate(pt.x, pt.y); ell(c, 0, 0, 9, 3.5, 'rgba(0,0,0,.2)', null);
-      c.scale(pt.face * 0.62, 0.62); drawMon(c, d.shape, d.c, pt.anim); c.restore();
-    } else {
-      c.save(); c.translate(p.x, p.y); ell(c, 0, 0, 13, 5, 'rgba(0,0,0,.22)', null);
-      if (rt.dead) { c.rotate(Math.PI / 2 * rt.dir); c.translate(-14, -6); c.globalAlpha = 0.7; }
-      else if (rt.inv > 0 && Math.sin(G.t * 30) > 0) c.globalAlpha = 0.5;
-      c.save(); c.scale(rt.dir, 1);
-      const C = CLASSES[p.cls];
-      drawChibi(c, { hair: C.hair, cloth: rt.hurtT > 0 ? '#ff8a8a' : C.cloth, hat: C.hat, weapon: p.cls }, rt.moving ? rt.walk : G.t, rt.moving, rt.swing);
-      c.restore(); c.globalAlpha = 1;
-      if (!rt.dead) label(c, p.name, 0, p.cls === 'mage' ? -74 : -58, '#8affb0', 12, true);
-      c.restore();
+  if(!view) {
+    // 掉落
+    for (const o of G.drops) {
+      const b = Math.abs(Math.sin(o.t * 4)) * 5 * Math.max(0, 1 - o.t * 0.4) + Math.sin(o.t * 3) * 1.5;
+      ell(c, o.x, o.y + 6, 9, 3.5, 'rgba(0,0,0,.2)', null);
+      if (o.it.eq && o.it.rar > 0) { c.beginPath(); c.arc(o.x, o.y - 6 - b, 14, 0, 7); c.fillStyle = RAR[o.it.rar].c + '55'; c.fill(); }
+      c.font = '20px serif'; c.textAlign = 'center'; c.fillStyle = '#000';
+      c.fillText(o.it.gold ? '🪙' : o.it.eq ? o.it.icon : ITEMS[o.it.id].icon, o.x, o.y - b);
     }
-  }
-  // 弹道
-  for (const o of G.projs) {
-    const y = o.y - 18;
-    if (o.kind === 'arrow') {
-      const a = Math.atan2(o.vy, o.vx); c.save(); c.translate(o.x, y); c.rotate(a);
-      line(c, -14, 0, 8, 0, o.col, o.r > 8 ? 4 : 2.5); poly(c, [8, -4, 15, 0, 8, 4], '#fff', null); c.restore();
-    } else {
-      c.beginPath(); c.arc(o.x, y, o.r + 4, 0, 7); c.fillStyle = (o.col.length === 7 ? o.col : '#ffffff') + '55'; c.fill();
-      c.beginPath(); c.arc(o.x, y, o.r, 0, 7); c.fillStyle = o.col; c.fill();
-      c.beginPath(); c.arc(o.x - 2, y - 2, o.r * 0.4, 0, 7); c.fillStyle = '#fff'; c.fill();
+    // 深度排序
+    const list = [];
+    for (const o of m.objs) if (o.x > cx - 90 && o.x < cx + VW + 90 && o.y > cy - 20 && o.y < cy + VH + 130) list.push({ y: o.y, o });
+    for (const mo of G.mons) if (!mo.dead && mo.x > cx - 120 && mo.x < cx + VW + 120 && mo.y > cy - 60 && mo.y < cy + VH + 160) list.push({ y: mo.y, m: mo });
+    for (const n of m.npcs) list.push({ y: n.y, n });
+    list.push({ y: p.y, pl: 1 });
+    if (G.pet) list.push({ y: G.pet.y, pet: 1 });
+    list.sort((a, b) => a.y - b.y);
+    for (const e of list) {
+      if (e.o) { c.save(); c.translate(e.o.x, e.o.y); drawObj(c, e.o.type, th, e.o.s, G.t, e.o); c.restore(); }
+      else if (e.m) drawMonster(c, e.m);
+      else if (e.n) {
+        const n = e.n; c.save(); c.translate(n.x, n.y); ell(c, 0, 0, 13, 5, 'rgba(0,0,0,.2)', null);
+        c.save(); c.scale(p.x < n.x ? -1 : 1, 1); drawChibi(c, n, G.t + n.tx, false, 0); c.restore();
+        label(c, n.name, 0, -66, '#ffe9a8', 12, true);
+        c.font = '18px serif'; c.fillText(n.icon, 0, -82 + Math.sin(G.t * 3 + n.tx) * 3);
+        c.restore();
+      } else if (e.pet) {
+        const pt = G.pet, d = PETS[p.pet]; c.save(); c.translate(pt.x, pt.y); ell(c, 0, 0, 9, 3.5, 'rgba(0,0,0,.2)', null);
+        c.scale(pt.face * 0.62, 0.62); drawMon(c, d.shape, d.c, pt.anim); c.restore();
+      } else {
+        c.save(); c.translate(p.x, p.y); ell(c, 0, 0, 13, 5, 'rgba(0,0,0,.22)', null);
+        if (rt.dead) { c.rotate(Math.PI / 2 * rt.dir); c.translate(-14, -6); c.globalAlpha = 0.7; }
+        else if (rt.inv > 0 && Math.sin(G.t * 30) > 0) c.globalAlpha = 0.5;
+        c.save(); c.scale(rt.dir, 1);
+        const C = CLASSES[p.cls];
+        drawChibi(c, { hair: C.hair, cloth: rt.hurtT > 0 ? '#ff8a8a' : C.cloth, hat: C.hat, weapon: p.cls }, rt.moving ? rt.walk : G.t, rt.moving, rt.swing);
+        c.restore(); c.globalAlpha = 1;
+        if (!rt.dead) label(c, p.name, 0, p.cls === 'mage' ? -74 : -58, '#8affb0', 12, true);
+        c.restore();
+      }
+    }
+    // 弹道
+    for (const o of G.projs) {
+      const y = o.y - 18;
+      if (o.kind === 'arrow') {
+        const a = Math.atan2(o.vy, o.vx); c.save(); c.translate(o.x, y); c.rotate(a);
+        line(c, -14, 0, 8, 0, o.col, o.r > 8 ? 4 : 2.5); poly(c, [8, -4, 15, 0, 8, 4], '#fff', null); c.restore();
+      } else {
+        c.beginPath(); c.arc(o.x, y, o.r + 4, 0, 7); c.fillStyle = (o.col.length === 7 ? o.col : '#ffffff') + '55'; c.fill();
+        c.beginPath(); c.arc(o.x, y, o.r, 0, 7); c.fillStyle = o.col; c.fill();
+        c.beginPath(); c.arc(o.x - 2, y - 2, o.r * 0.4, 0, 7); c.fillStyle = '#fff'; c.fill();
+      }
     }
   }
   // 特效
@@ -914,21 +911,22 @@ function render() {
     const k = f.t / f.dur;
     if (f.type === 'part') { c.globalAlpha = 1 - k; c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y, f.size * (1 - k * 0.5), 0, 7); c.fill(); c.globalAlpha = 1; }
     else if (f.type === 'ring') {
-      c.beginPath(); c.ellipse(f.x, f.y, f.r * (0.3 + k * 0.7), f.r * 0.8 * (0.3 + k * 0.7), 0, 0, 6.3);
+      c.beginPath(); c.ellipse(f.x, f.y, f.r * (0.3 + k * 0.7), f.r * (view ? 1 : .8) * (0.3 + k * 0.7), 0, 0, 6.3);
       c.strokeStyle = `rgba(${f.col},${1 - k})`; c.lineWidth = 8 * (1 - k) + 2; c.stroke(); c.fillStyle = `rgba(${f.col},${0.25 * (1 - k)})`; c.fill();
-    } else if (f.type === 'slash') {
+    } else if (!view && f.type === 'slash') {
       c.beginPath(); c.arc(f.x, f.y, 48, f.ang - 1.2 + k * 0.8, f.ang - 0.2 + k * 1.4);
       c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 12 * (1 - k) + 2; c.lineCap = 'round'; c.stroke(); c.lineCap = 'butt';
-    } else if (f.type === 'fall') {
+    } else if (!view && f.type === 'fall') {
       const h = (1 - k) * 160; line(c, f.x + h * 0.3, f.y - h - 26, f.x + h * 0.3 * 0.2, f.y - h * 0.2, `rgba(${f.col},.9)`, 5);
       if (k > 0.8) { c.beginPath(); c.ellipse(f.x, f.y, 18, 12, 0, 0, 6.3); c.fillStyle = `rgba(${f.col},.5)`; c.fill(); }
     }
   }
-  for (const t of G.texts) { c.globalAlpha = Math.min(1, (0.9 - t.t) * 3); label(c, t.s, t.x, t.y, t.col, t.big ? 20 : 14, true); c.globalAlpha = 1; }
+  c.scale(1,1/DEPTH);
+  for (const t of G.texts) { c.globalAlpha = Math.min(1, (0.9 - t.t) * 3); label(c, t.s, t.x, t.y*DEPTH, t.col, t.big ? 20 : 14, true); c.globalAlpha = 1; }
   c.restore();
   // 暗角
   if (th.dark) {
-    const g = c.createRadialGradient(p.x - cx, p.y - cy - 20, 130, p.x - cx, p.y - cy - 20, 560);
+    const g = c.createRadialGradient(p.x - cx, (p.y - cy)*DEPTH - 20, 130, p.x - cx, (p.y - cy)*DEPTH - 20, 560);
     g.addColorStop(0, 'rgba(10,8,30,0)'); g.addColorStop(1, `rgba(10,8,30,${Math.min(0.85, th.dark * 2.4)})`);
     c.fillStyle = g; c.fillRect(0, 0, VW, VH);
   }
@@ -942,18 +940,41 @@ function render() {
     label(c, `👑 ${boss.d.name}  Lv.${boss.lv}   ${Math.ceil(boss.hp)} / ${boss.maxHp}`, VW / 2, by + 13, '#fff', 12, true);
   }
 }
+function drawNames(c,m,p,rt) {
+  for(const po of m.portals){
+    const to=MAPS[po.to], y=po.y*DEPTH;
+    label(c, '➤ '+to.name,po.x,y-69,p.lv>=to.req?'#c1ffff':'#ff9999',14,true);
+    if(to.req>1)label(c,'需要 Lv.'+to.req,po.x,y-86,'#fff',12,true);
+  }
+  for(const n of m.npcs){
+    label(c,n.icon+' '+n.name,n.x,n.y*DEPTH-(n.hat==='wizard'?71:58),'#fff0b8',13,true);
+  }
+  if(!rt.dead)label(c,p.name,p.x,p.y*DEPTH-(p.cls==='mage'?74:61),'#9cffd6',14,true);
+  const shown=[];
+  for(const monster of G.mons){
+    if(monster.dead||Math.abs(monster.x-p.x)>950||Math.abs(monster.y-p.y)>950)continue;
+    const top=monster.y*DEPTH-monster.h;
+    const crowded=shown.some(other=>Math.abs(other.x-monster.x)<100&&Math.abs(other.top-top)<16);
+    if(!crowded||monster.boss||monster===G.tgt||monster.hp<monster.maxHp){
+      drawMonster(c,monster);shown.push({x:monster.x,top});
+    }
+  }
+  for(const o of G.drops)if(!o.it.gold)label(c,o.it.eq?o.it.icon:ITEMS[o.it.id].icon,o.x,o.y*DEPTH-18,'#fff',15);
+}
 function drawMonster(c, m) {
-  c.save(); c.translate(m.x, m.y);
-  ell(c, 0, 0, m.r, m.r * 0.38, 'rgba(0,0,0,.2)', null);
-  c.save();
-  if (m.wind > 0) c.translate(m.face * 4, -4);
-  c.scale(m.face * m.sc, m.sc);
-  if (m.hurtT > 0) c.globalAlpha = 0.55;
-  if (m.elite) { c.shadowColor = '#ffd23f'; c.shadowBlur = 16; }
-  drawMon(c, m.d.shape, m.d.c, m.anim);
-  c.restore();
-  const top = -m.h - 10, pl = G.p.lv;
-  if (m.boss) { c.font = `${22}px serif`; c.textAlign = 'center'; c.fillText('👑', 0, top - 14 + Math.sin(m.anim * 3) * 2); }
+  c.save(); c.translate(m.x, m.y*DEPTH);
+  if(!view) {
+    ell(c, 0, 0, m.r, m.r * 0.38, 'rgba(0,0,0,.2)', null);
+    c.save();
+    if (m.wind > 0) c.translate(m.face * 4, -4);
+    c.scale(m.face * m.sc, m.sc);
+    if (m.hurtT > 0) c.globalAlpha = 0.55;
+    if (m.elite) { c.shadowColor = '#ffd23f'; c.shadowBlur = 16; }
+    drawMon(c, m.d.shape, m.d.c, m.anim);
+    c.restore();
+  }
+  const top = -m.h - (m.boss && view ? 23 : 10), pl = G.p.lv;
+  if (m.boss && !view) { c.font = `${22}px serif`; c.textAlign = 'center'; c.fillText('👑', 0, top - 14 + Math.sin(m.anim * 3) * 2); }
   label(c, `${m.elite ? '★精英·' : ''}${m.d.name} Lv.${m.lv}`, 0, top, m.boss ? '#ffb84a' : m.elite ? '#ffe14a' : m.lv > pl + 5 ? '#ff8a8a' : '#fff', m.boss ? 14 : 11, m.boss || m.elite);
   if (m.hp < m.maxHp && !m.boss) {
     const bw = 40 * m.sc; rr(c, -bw / 2, top + 4, bw, 5, 2.5, '#3a2418', null); rr(c, -bw / 2, top + 4, Math.max(2, bw * m.hp / m.maxHp), 5, 2.5, '#ff5a5a', null);
@@ -976,8 +997,9 @@ function renderTitle(c) {
 
 function loop(ts) {
   const dt = Math.min(0.05, (ts - (loop.last || ts)) / 1000); loop.last = ts;
-  if (G.state === 'play') { update(dt); hudTick(dt); }
+  if (G.state === 'play' && !document.hidden) { update(dt); hudTick(dt); }
   if (BGM.el) BGM.el.muted = AUD.muted;
+  Sounds.sync();
   render();
   requestAnimationFrame(loop);
 }

@@ -92,7 +92,7 @@ function drawMini() {
 }
 
 /* ---------- 窗口 ---------- */
-function openWin(tab, opt) { UI.tab = tab; UI.sel = null; Object.assign(UI, opt || {}); closeDlg(); $('#win').classList.remove('hide'); renderWin(); }
+function openWin(tab, opt) { sfx('menu'); UI.tab = tab; UI.sel = null; Object.assign(UI, opt || {}); closeDlg(); $('#win').classList.remove('hide'); renderWin(); }
 function closeWin() { $('#win').classList.add('hide'); UI.tab = null; }
 function toggleWin(tab) { if (UI.tab === tab) closeWin(); else openWin(tab); }
 function renderWin() {
@@ -212,6 +212,8 @@ function sysHTML() {
     <div class="mrow"><div class="grow"><b>存档</b><div class="sub">存档保存在浏览器本地</div></div><button data-act="save">立即存档</button></div>
     <div class="mrow"><div class="grow"><b>背景音乐</b><div class="sub">♪ ${BGM.on ? bgmName() : '已关闭'}　·　${BGM.mode === 'one' ? '单曲循环' : '多曲循环'}　·　音量 ${Math.round(BGM.vol * 100)}%</div></div>
       <button data-act="bgmToggle">${BGM.on ? '🎵 关闭音乐' : '🔇 开启音乐'}</button><button data-act="bgmMode">${BGM.mode === 'one' ? '🔂 单曲' : '🔁 多曲'}</button><button data-act="bgmNext">⏭ 下一首</button><button data-act="bgmVol" data-d="-1">－</button><button data-act="bgmVol" data-d="1">＋</button></div>
+    <div class="mrow"><div class="grow"><b>游戏音效</b><div class="sub">音量 ${Math.round(Sounds.vol*100)}%</div></div>
+      <button data-act="fxVol" data-d="-1">－</button><button data-act="fxVol" data-d="1">＋</button></div>
     <div class="mrow"><div class="grow"><b>静音</b><div class="sub">一键关闭全部声音（音效 + 音乐），与页面右上角 🔊 按钮同步</div></div><button data-act="mute">${G.mute ? '🔇 取消静音' : '🔊 静音'}</button></div>
     <div class="mrow"><div class="grow"><b>返回标题</b><div class="sub">存档后回到标题画面，可创建新角色（会覆盖旧档）</div></div><button class="gray" data-act="toTitle">返回标题</button></div></div>`;
 }
@@ -319,7 +321,7 @@ function usePotionId(id) {
   const p = G.p, d = ITEMS[id], rt = G.rt;
   if (rt.potT > 0 || rt.dead) return;
   if (d.hp ? p.hp >= G.st.maxHp : p.mp >= G.st.maxMp) { msg('状态已满，不需要使用'); return; }
-  removeItem(id, 1); rt.potT = 1.2; sfx('pick');
+  removeItem(id, 1); rt.potT = 1.2; sfx('potion');
   if (d.hp) healP(d.hp); else p.mp = Math.min(G.st.maxMp, p.mp + d.mp);
 }
 function giveRewards(items) {
@@ -404,15 +406,17 @@ const ACT = {
     else { msg('💦 强化失败……材料消失了', '#ff8a8a'); sfx('bad'); }
     calcStats();
   },
-  tele: d => { closeWin(); changeMap(+d.id); sfx('ok'); },
+  tele: d => { closeWin(); changeMap(+d.id); sfx('warp'); },
   save: () => { save(); msg('💾 已存档'); },
   mute: () => { G.mute = !G.mute; },
+  fxVol: d => { Sounds.vol = clamp(Math.round(Sounds.vol * 10 + Number(d.d)) / 10, 0, 1); Sounds.sync(); saveOpt(); sfx('menu'); },
   bgmToggle: () => bgmToggle(), bgmMode: () => bgmMode(), bgmNext: () => bgmNext(), bgmVol: d => bgmVol(+d.d),
   toTitle: () => { save(); closeWin(); G.state = 'title'; G.auto = false; $('#hud').classList.add('hide'); showTitle(); bgmSet('town'); },
 };
 
 /* ---------- NPC 对话 ---------- */
 function showDlg(name, text, opts) {
+  sfx('menu');
   UI.dlg = opts.concat([['再见', null]]);
   $('#dlg').innerHTML = `<b>${name}</b><p>${text}</p><div>${UI.dlg.map((o, i) => `<button data-i="${i}">${o[0]}</button>`).join('')}</div>`;
   $('#dlg').classList.remove('hide');
@@ -440,10 +444,11 @@ let pickCls = 'warrior';
 function showTitle() {
   const sv = loadSave();
   $('#title').classList.remove('hide');
-  $('#clsList').innerHTML = Object.keys(CLASSES).map(k => { const c = CLASSES[k]; return `<div class="cls${k === pickCls ? ' on' : ''}" data-c="${k}"><canvas width="180" height="230" style="width:90px;height:115px" data-c="${k}"></canvas><b>${c.icon} ${c.name}</b><small>${c.desc}</small></div>`; }).join('');
+  $('#clsList').innerHTML = Object.keys(CLASSES).map(k => { const c = CLASSES[k]; return `<button aria-pressed="${k===pickCls}" class="cls${k === pickCls ? ' on' : ''}" data-c="${k}"><canvas width="180" height="230" style="width:65px;height:83px" data-c="${k}"></canvas><b>${c.name}</b></button>`; }).join('');
   document.querySelectorAll('#clsList canvas').forEach(el => {
     const c = el.getContext('2d'), C = CLASSES[el.dataset.c]; c.translate(84, 222); c.scale(3.2, 3.2); drawChibi(c, { hair: C.hair, cloth: C.cloth, hat: C.hat, weapon: el.dataset.c }, 0, false, 0);
   });
+  $('#clsDesc').textContent = CLASSES[pickCls].desc;
   const bc = $('#btnCont');
   if (sv) { bc.style.display = ''; bc.textContent = `继续游戏（${sv.name} · Lv.${sv.lv} ${CLASSES[sv.cls].name}）`; } else bc.style.display = 'none';
 }
@@ -474,14 +479,14 @@ function init() {
   // 点击按钮/快捷栏时不让它获得键盘焦点
   addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT' && e.target.closest('button,.slot,[data-act],[data-m]')) e.preventDefault(); });
   addEventListener('blur', () => { G.keys = {}; G.mouse.down = false; G.mouse.drag = false; });
-  const pos = e => { const r = cv.getBoundingClientRect(); G.mouse.x = (e.clientX - r.left) * VW / r.width; G.mouse.y = (e.clientY - r.top) * VH / r.height; };
+  const pos = e => { const r = cv.getBoundingClientRect(); G.mouse.x = (e.clientX - r.left) * VW / r.width; G.mouse.y = (e.clientY - r.top) * VH / r.height / DEPTH; };
   cv.addEventListener('pointerdown', e => {            // 指针事件：鼠标与触屏共用（触屏点地面移动 / 按住跟随）
     if (G.state !== 'play' || G.rt.dead) return; pos(e);
     const wx = G.mouse.x + G.cam.x, wy = G.mouse.y + G.cam.y;
     if (e.button === 2) { mouseStop(); G.mouse.down = true; return; }      // 右键：原地朝鼠标方向攻击
     if (e.button !== 0) return;
     mouseStop();
-    const n = G.map.npcs.find(n => Math.abs(wx - n.x) < 30 && wy < n.y + 10 && wy > n.y - 90);
+    const n = G.map.npcs.find(n => Math.abs(wx - n.x) < 30 && wy < n.y + 10 && wy > n.y - 90 / DEPTH);
     if (n) { if (G.nearNpc === n) openNpc(n); else G.mv = { x: n.x, y: n.y + 44, npc: n }; return; }   // 点 NPC：走过去对话
     const m = monAt(wx, wy);
     if (m) { G.tgt = m; G.fx.push({ type: 'ring', x: m.x, y: m.y, r: m.r + 14, t: 0, dur: 0.35, col: '255,90,90' }); return; }   // 点怪物：追上去打到死
@@ -511,7 +516,7 @@ function init() {
     const s = e.target.closest('.slot'); if (!s) return; const k = s.dataset.k;
     if (k === 'j') tryAttack(); else if (k === 'q') usePotion('hp'); else if (k === 'e') usePotion('mp'); else if (k === 't') useScroll(); else cast(+k - 1);
   });
-  $('#clsList').addEventListener('click', e => { const el = e.target.closest('[data-c]'); if (el) { pickCls = el.dataset.c; showTitle(); } });
+  $('#clsList').addEventListener('click', e => { const el = e.target.closest('[data-c]'); if (el) { pickCls = el.dataset.c; sfx('menu'); showTitle(); } });
   $('#btnNew').addEventListener('click', () => {
     if (loadSave() && !confirm('创建新角色会覆盖已有存档，确定吗？')) return;
     const name = ($('#nameIn').value.trim() || '小勇者').slice(0, 8);

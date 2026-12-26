@@ -27,7 +27,7 @@
 <link rel="icon" href="/favicon.svg" />
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
-<link rel="stylesheet" href="styles.css?v=25a54bd6" />
+<link rel="stylesheet" href="styles.css?v=aa72587e" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -37,7 +37,7 @@
   <header class="brand">
     <div class="logo">🍄</div>
     <div class="brand-text">
-      <h1><span data-i18n="name">萌萌大陆冒险记</span> <em data-i18n="subtitle">Q 版动作 RPG</em></h1>
+      <h1><span data-i18n="name">萌萌大陆冒险记</span> <em data-i18n="subtitle">3D Q 版动作 RPG</em></h1>
       <p data-i18n="intro">Q 版萌系动作 RPG：三种职业，10 张地图，打怪升级、做任务、强化装备、养宠物，还能一键挂机。进度自动保存在浏览器里。</p>
     </div>
     <div class="brand-btns">
@@ -50,6 +50,7 @@
     <div class="game-frame mm-frame" id="frame">
       <div id="wrap">
 
+  <canvas id="world" aria-hidden="true"></canvas>
   <canvas id="cv"></canvas>
 
   <div id="hud" class="hide">
@@ -82,13 +83,17 @@
   <div id="dlg" class="hide"></div>
 
   <div id="title">
-    <div class="mm-h1">萌萌大陆冒险记</div>
-    <div class="mm-h2">✦ Q 版 萌 系 动 作 RPG ✦</div>
-    <div id="tbox">
-      <b>选择你的职业</b>
-      <div id="clsList"></div>
-      <div>角色名：<input id="nameIn" maxlength="8" placeholder="小勇者"></div>
-      <button id="btnNew">开始新冒险</button><button id="btnCont" class="gray">继续游戏</button>
+    <div class="title-panel">
+      <h2 class="mm-h1">萌萌大陆<span>冒险记</span></h2>
+      <div class="mm-h2">✦　MENGMENG ADVENTURE　✦</div>
+      <div id="tbox">
+        <h3>选择你的职业</h3>
+        <div id="clsList"></div>
+        <p id="clsDesc"></p>
+        <label>角色名<input id="nameIn" maxlength="8" placeholder="小勇者" autocomplete="off"></label>
+        <button id="btnNew">开始新冒险　➜</button>
+        <button id="btnCont" class="gray">继续游戏</button>
+      </div>
     </div>
   </div>
       </div>
@@ -128,7 +133,7 @@
 
   <details class="card seo-about">
     <summary data-i18n="aboutTitle">📖 关于这款游戏</summary>
-    <p data-i18n="aboutBody">《萌萌大陆冒险记》是一款纯网页的 Q 版萌系动作角色扮演游戏，全部角色、怪物和场景都由 Canvas 2D 实时绘制，没有图片素材。你可以从剑士、弓手、法师中选择职业，从萌萌村出发，穿过草原、森林、沙漠、雪原直到魔王城共 10 张地图；一路打怪升级、分配属性点、学习并强化技能，完成主线与悬赏任务，收集五档品质的装备并强化，孵化宠物并肩作战，也可以打开自动战斗挂机。进度保存在浏览器本地，随时回来接着玩。</p>
+    <p data-i18n="aboutBody">《萌萌大陆冒险记》是一款纯网页的 Q 版萌系动作角色扮演游戏，角色、怪物和场景由 Three.js 实时渲染，支持独立调节音乐和音效音量。你可以从剑士、弓手、法师中选择职业，从萌萌村出发，穿过草原、森林、沙漠、雪原直到魔王城共 10 张地图；一路打怪升级、分配属性点、学习并强化技能，完成主线与悬赏任务，收集五档品质的装备并强化，孵化宠物并肩作战，也可以打开自动战斗挂机。进度保存在浏览器本地，随时回来接着玩。</p>
     <p data-i18n="musicCredit">♪ 音乐：Komiku《Balance》《Together we are stronger》《Dreaming of you》《Wake up, heroic figure》《Resolution》、Monplaisir《Hop》《Action》《Normalityazert》（CC0）· 甘茶の音楽工房《夢》· Scott Buckley《March of Midnight》（CC BY 4.0，www.scottbuckley.com.au）。</p>
   </details>
   <footer data-i18n="footer">🕹️ 打开即玩 · 完全免费 · 键鼠 / 触屏 · 本地存档</footer>
@@ -138,10 +143,15 @@
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
 <script src="../../assets/touch.js?v=1a851412"></script>
-<script src="strings.js?v=268d9435"></script>
+<script src="strings.js?v=788ea098"></script>
 <script src="data.js?v=aa98a735"></script>
 <script src="art.js?v=0f6e1fc1"></script>
-<script src="game.js?v=78575642"></script>
-<script src="ui.js?v=fa66a7d5"></script>
+<script src="../kart-racer/three.min.js?v=91787256"></script>
+<script src="models.js?v=97b6e80e"></script>
+<script src="scenery.js?v=5b1242f7"></script>
+<script src="view3d.js?v=3d6b8833"></script>
+<script src="effects.js?v=cd8a58f8"></script>
+<script src="game.js?v=9c5a0e6c"></script>
+<script src="ui.js?v=e227cf35"></script>
 </body>
 </html>
