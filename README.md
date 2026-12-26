@@ -70,7 +70,7 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 |---|---|---|---|
 | 🚀 Raiden | `games/raiden/` | Shooters | 6 war zones + 6 multi-phase bosses, 3 switchable weapons, thunder bombs, 2P co-op |
 | 🍄 Super Mario Bros | `games/super-mario-bros/` | Pixel | 8 levels, power-ups, secret pipe rooms, flagpole & castle bosses |
-| 🪖 Tank Battle | `games/tank-battle/` | Shooters | 12 battlefields incl. night ops, 2P co-op, 6 power-ups, map workshop |
+| 🪖 Tank Battle | `games/tank-battle/` | Shooters | Last Light · 25 missions, 5 bosses, EMP, field upgrades, 2P co-op and map workshop |
 | 🐝 Galaga | `games/galaga/` | Shooters | Formation dives, tractor beam capture & dual-fighter rescue, challenging stages |
 | ♞ Chinese Chess | `games/chinese-chess/` | Board | Full rules, 3-level Web Worker AI, hints/undo, 12 endgame puzzles |
 | 🃏 Dou Dizhu | `games/dou-dizhu/` | Board | Bid & steal, all combos, teamwork AI, card counter, bomb/rocket effects |

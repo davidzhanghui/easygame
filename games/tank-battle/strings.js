@@ -1,0 +1,141 @@
+const TankText = (() => {
+  const col = ['zh', 'en', 'ja', 'ko'].indexOf(AMG.lang),
+    pick = (s) => s.split('|')[col] || s.split('|')[0];
+  const rows = {
+    name: '坦克大战|TANK BATTLE|戦車バトル|탱크 배틀',
+    sub: '余晖防线|LAST LIGHT|残照の防衛線|황혼의 방어선',
+    home: '游戏大厅|Arcade|ゲーム一覧|게임 목록',
+    muteTitle: '声音|Audio|音声|소리',
+    fullscreen: '全屏|Fullscreen|全画面|전체 화면',
+    single: '单人|Solo|1人|1인',
+    coop: '双人合作|Co-op|2人協力|2인 협동',
+    easy: '新兵|Rookie|新兵|신병',
+    normal: '老兵|Veteran|古参|베테랑',
+    hard: '王牌|Ace|精鋭|에이스',
+    start: '开始战役|Start campaign|出撃|작전 시작',
+    level: '选择关卡|Missions|戦場選択|임무 선택',
+    edit: '地图工坊|Workshop|工房|맵 공방',
+    guide: '作战指南|Field guide|操作説明|작전 안내',
+    best: '最高分|Best|最高点|최고 점수',
+    score: '得分|Score|得点|점수',
+    night: '夜战|Night|夜戦|야간전',
+    boss: '首领|Boss|ボス|보스',
+    pause: '暂停|Pause|停止|일시정지',
+    paused: '战斗暂停|Paused|一時停止|일시 정지',
+    resume: '继续战斗|Resume|再開|계속',
+    retry: '重打本关|Retry|再挑戦|다시 도전',
+    menu: '返回主菜单|Main menu|タイトルへ|메인 메뉴',
+    wave: '波次|Wave|波|웨이브',
+    enemies: '剩余敌军|Hostiles|残り敵戦車|남은 적',
+    base: '电台耐久|Radio|無線局|무전소',
+    life: '增援|Reinforcements|増援|지원',
+    pulse: '脉冲|EMP|パルス|펄스',
+    fire: '开火|Fire|射撃|발사',
+    win: '防线守住了|Line held|防衛成功|방어 성공',
+    lost: '小队全灭|Squad lost|全滅|부대 전멸',
+    down: '电台失守|Radio lost|無線局陥落|무전소 함락',
+    next: '下一关|Next mission|次の戦場|다음 임무',
+    end: '最后一班列车|The last train|最後の列車|마지막 열차',
+    final:
+      '最后一班列车穿过隧道。五座电台依次报平安，山那边传来一声长长的汽笛。|The last train clears the tunnel. Five stations check in. A whistle echoes across the mountains.|最終列車がトンネルを抜けた。五つの局から無事の報告が届き、山の向こうで汽笛が鳴る。|마지막 열차가 터널을 통과했다. 다섯 무전소가 무사하다는 신호를 보내고 산 너머로 기적이 울린다.',
+    replay: '下一轮 · 难度提升|New loop · Harder|次の周回・難度上昇|다음 회차 · 난도 상승',
+    upgrade: '选择下一关的改装|Choose a mod for the next mission|次の戦場の改造を選択|다음 임무 개조 선택',
+    rapid: '速射 · 装填更快|Rapid fire|高速装填|속사',
+    pierce: '穿甲 · 穿透砖墙|Piercing shells|貫通弾|관통탄',
+    turbo: '涡轮 · 移速提升|Turbo tracks|高速走行|터보',
+    medals:
+      '守住电台 / 电台无损 / 小队零阵亡|Clear / Radio intact / No losses|クリア・無傷の無線局・損失なし|클리어 / 무전소 무피해 / 무손실',
+    keys: '1P　WASD · J / Space 开火 · K 脉冲\n2P　方向键 · Enter 开火 · Shift 脉冲\nP / Esc 暂停 · 手柄方向键 + A / B|1P　WASD · J / Space fire · K pulse\n2P　Arrows · Enter fire · Shift pulse\nP / Esc pause · Gamepad D-pad + A / B|1P　WASD · J / Space 射撃 · K パルス\n2P　矢印 · Enter 射撃 · Shift パルス\nP / Esc 停止 · 十字キー + A / B|1P　WASD · J / Space 발사 · K 펄스\n2P　방향키 · Enter 발사 · Shift 펄스\nP / Esc 일시 정지 · 게임패드 방향키 + A / B',
+    rules:
+      '守住下方的电台，击退三波敌军。按住开火可连射，也能抵消敌弹。击毁敌车蓄能，满能量时释放脉冲，清除敌弹、打断轰炸并冻结敌人。红色落点亮起时立刻撤离。|Protect the radio at the bottom through three waves. Hold fire to shoot down shells. Kills charge a shared pulse that clears shots, interrupts strikes and freezes enemies. Leave red targets fast.|下の無線局を3波から守れ。長押しで連射し敵弾を相殺。撃破で溜めたパルスで敵弾と爆撃を消し、敵を凍結。赤い標的から離れよう。|하단 무전소를 세 차례 지키세요. 길게 눌러 연사하고 적탄을 상쇄하세요. 격파로 충전한 펄스는 적탄과 포격을 없애고 적을 얼립니다. 빨간 표적에서 벗어나세요.',
+    detail:
+      '坦克可穿过丛林，在冰上会滑行。满级炮可击穿钢板。友军炮火不会伤害队友和电台。|Hide in groves, slide on ice. Max-rank shells break steel. Friendly fire cannot hurt teammates or the radio.|森で隠れ、氷上では滑る。最大強化で鋼板を破壊。味方と無線局に誤射ダメージなし。|숲에 숨고 얼음에서 미끄러집니다. 최고 등급 포탄은 철벽을 뚫습니다. 아군과 무전소는 오인 사격에 안전합니다.',
+    touch:
+      '双人模式下，2P 使用键盘或第二只手柄。|Player 2 uses a keyboard or second gamepad.|2Pはキーボードか2台目のパッド使用。|2P는 키보드 또는 두 번째 패드를 사용하세요.',
+    star: '火炮升级|Gun up|砲強化|주포 강화',
+    shield: '小队护盾|Squad shield|全員シールド|팀 보호막',
+    repair: '修复电台|Repair radio|無線局修理|무전소 수리',
+    ice: '冻结敌军|Freeze|凍結|빙결',
+    bomb: '全场轰炸|Airstrike|爆撃|폭격',
+    danger: '电台遭袭|Radio under fire|無線局被弾|무전소 피격',
+    dodge: '避开红圈|Dodge red circles|赤い円を回避|빨간 원 피하기',
+    test: '试战|Play test|テスト|시험 전투',
+    clear: '清空|Clear|消去|초기화',
+    undo: '撤销|Undo|戻す|실행 취소',
+    random: '换图|Remix|別の地図|맵 변경',
+    size: '笔刷|Brush|ブラシ|붓',
+    custom: '自定义战场|Custom map|自作マップ|사용자 맵',
+    invalid:
+      '请留出从所有出生点到电台的通路，砖墙可打穿。|Connect all spawns to the radio. Brick walls can be shot through.|全出撃地点から無線局への道を確保。レンガは破壊可能。|모든 출발점에서 무전소로 가는 길을 확보하세요. 벽돌은 파괴할 수 있습니다.',
+    brushes:
+      '橡皮 砖墙 钢板 河流 树林 冰面|Erase Brick Steel Water Trees Ice|消去 レンガ 鋼板 水 森 氷|지우기 벽돌 강철 물 숲 얼음',
+    saved:
+      '自动保存 · 出生点和电台受保护|Autosaved · Spawns and radio protected|自動保存・出撃地点と無線局は保護|자동 저장 · 출발점과 무전소 보호',
+    close: '关闭|Close|閉じる|닫기',
+    strategy:
+      '闪红的敌车携带补给。|Flashing tanks carry supply crates.|点滅する敵から物資を入手。|깜박이는 적을 파괴해 보급품을 얻으세요.',
+  };
+  const chapter = [
+    [
+      '松岭镇|Pine Ridge|松嶺の町|솔마루',
+      '铁蹄|Ironhoof|鉄蹄|철갑',
+      '镇上的警钟停了。守住第一座电台，让疏散列车准点出发。|The town bells have fallen silent. Keep the radio on until the evacuation train departs.|鐘が止まった。避難列車が出るまで町の無線局を守れ。|마을 종이 멎었다. 피난 열차가 출발할 때까지 무전소를 지켜라.',
+    ],
+    [
+      '雾河三角洲|Misty Delta|霧の三角州|안개 삼각주',
+      '潮牙|Riverfang|水牙|물송곳니',
+      '洪水冲垮了路标。守住渡口信号，引导列车驶过仅存的浮桥。|The flood swept away the signs. Signal the train across the last bridge.|洪水が標識を奪った。最後の橋へ列車を誘導せよ。|홍수로 표지판이 사라졌다. 마지막 다리로 열차를 유도하라.',
+    ],
+    [
+      '赤铜厂区|Copper Works|赤銅工場|구리 공장',
+      '熔炉|Crucible|溶鉱炉|용광로',
+      '车轴断裂，工人正抢修。挡住追兵，直到车间再响起汽笛。|An axle snapped. Hold the foundry until the repair crew sounds the whistle.|車軸が折れた。修理完了の汽笛まで工場を守れ。|차축이 부러졌다. 수리가 끝날 때까지 공장을 지켜라.',
+    ],
+    [
+      '霜雪隘口|Frost Pass|霜の峠|서리 고개',
+      '雪崩|Avalanche|雪崩|눈사태',
+      '风雪切断山路。列车要靠电台校准道岔，别让信号中断。|The pass is snowed in. The train needs our radio to switch tracks.|峠は雪に閉ざされた。無線で線路を切り替えろ。|폭설이 고개를 막았다. 무전으로 선로를 전환하라.',
+    ],
+    [
+      '落日高地|Sunset Ridge|夕日の丘|노을 능선',
+      '蚀日|Eclipse|日蝕|일식',
+      '隧道口就在前方。五座电台即将连线，掩护最后一节车厢进山。|The tunnel is in sight. Link all five radios and cover the last carriage.|トンネルは目前。五つの局を結び最後尾を守れ。|터널이 보인다. 다섯 무전소를 연결하고 마지막 객차를 엄호하라.',
+    ],
+  ].map((a) => a.map(pick));
+  const places = [
+    '钟楼外街 西侧仓库 市政广场 暗巷车站 北门阻击|Bell Street,West Depot,Civic Square,Midnight Station,North Gate|鐘楼通り 西倉庫 広場 夜の駅 北門|종탑길 서쪽창고 광장 밤역 북문',
+    '芦苇滩 分水渠 桥头堡 萤火林 渡口会战|Reed Banks,Spillway,Bridgehead,Firefly Grove,Ferry Crossing|葦原 水路 橋頭堡 蛍の森 渡し場|갈대밭 수로 교두보 반딧불숲 나루터',
+    '采掘场 铸铁巷 旧车库 熄灯区 高炉之心|Quarry,Cast Iron Lane,Old Garage,Blackout,Blast Furnace|採石場 鉄の路 旧車庫 消灯区 高炉|채석장 철골목 차고 암전지대 용광로',
+    '冻湖边界 镜面环线 雪松谷 极夜坡 山口封锁|Lake Edge,Mirror Loop,Cedar Vale,Polar Night,Pass Blockade|湖畔 氷の環 杉谷 極夜 峠封鎖|호숫가 얼음고리 삼나무골 극야 봉쇄선',
+    '断桥残垒 高架渠 碎石坡 无线电塔 终点隧道|Broken Bridge,Aqueduct,Scree Hill,Radio Tower,Final Tunnel|壊れた橋 水道橋 岩の坂 電波塔 最後のトンネル|끊긴다리 수로교 자갈길 전파탑 마지막터널',
+  ].flatMap((s) => pick(s).split(col === 1 ? ',' : ' '));
+  return { t: (key) => pick(rows[key]), chapter, places };
+})();
+// Dispatches follow the train across the five relay districts.
+const dispatches = [
+  '钟声掩护车队集结。先打通侧路，别拆掉电台外的砖墙。|The bells cover our departure. Open a flank and spare the radio walls.|鐘を合図に側道を開け。局の壁は残せ。|종소리에 맞춰 샛길을 열고 무전소 벽을 지켜라.',
+  '仓库的备用零件已装车。闪红的敌军带有补给。|Spares loaded. Hunt flashing tanks for supplies.|部品を積んだ。点滅する敵から補給せよ。|부품을 실었다. 깜박이는 적에게서 보급품을 얻어라.',
+  '广场上还有平民撤离。看住通往南侧的两条直道。|Civilians are leaving the square. Watch both southern lanes.|住民が広場を離れる。南の二本の道を守れ。|주민이 광장을 떠난다. 남쪽 두 길을 지켜라.',
+  '车站已经熄灯。留意林中的闪光和迎面飞来的炮弹。|Station lights out. Watch the trees for muzzle flashes.|駅は消灯した。森の中の砲火に注意。|역이 소등됐다. 숲속 포화를 살펴라.',
+  '铁蹄堵住北门。等它标出轰炸落点，再释放脉冲。|Ironhoof blocks the gate. Pulse when its strike marker appears.|鉄蹄が門を塞ぐ。赤い予告でパルスを使え。|철갑이 북문을 막았다. 포격 표시가 뜨면 펄스를 써라.',
+  '河岸只剩两条通道。炮弹可以越过河面，坦克不能。|Two crossings remain. Shells cross water, tanks do not.|渡れるのは二か所。砲弾は水面を越える。|건널목은 두 곳이다. 포탄은 강을 넘을 수 있다.',
+  '列车开始减速。利用水渠分隔敌军，逐个拦截。|The train slows. Split enemy columns at the canals.|列車が減速。水路で敵を分断せよ。|열차가 감속한다. 수로에서 적을 분산시켜라.',
+  '桥头的哨兵请求支援。留着脉冲对付齐射。|The bridge lookout needs help. Save a pulse for volleys.|橋から救援要請。斉射にパルスを温存。|교두보에 지원이 필요하다. 일제사격에 펄스를 써라.',
+  '风灯熄灭了。夜间也要留意河对岸的炮火。|The lanterns are out. Check for fire across the river.|灯りが消えた。対岸の砲火に注意せよ。|등불이 꺼졌다. 강 건너 포화를 조심하라.',
+  '潮牙沿河布下横排炮击。向上或向下躲避。|Riverfang strikes in rows. Dodge vertically.|水牙は横一列に撃つ。縦に逃げろ。|물송곳니는 가로로 포격한다. 위아래로 피하라.',
+  '修理班已进厂。别在矿道里和重甲车硬碰。|The crew is inside. Flank heavy tanks in the quarry.|整備班が入った。重戦車の側面を狙え。|정비반이 진입했다. 중전차의 옆을 노려라.',
+  '生产线恢复供电。钢板能挡住低级炮火。|Power restored. Steel stops low-rank guns.|電力復旧。鋼板は低ランク砲を防ぐ。|전력 복구. 강철은 낮은 등급의 포를 막는다.',
+  '工人正在更换车轴。满级炮弹可破坏钢板。|Axle swap underway. Max-rank shots break steel.|車軸を交換中。最大強化砲で鋼板を破壊。|차축 교체 중. 최고 등급 포로 강철을 파괴하라.',
+  '熔炉停火，厂区一片漆黑。注意两侧来敌。|Furnaces dark. Watch both flanks.|炉の火が消えた。両脇を警戒。|용광로가 꺼졌다. 양쪽을 경계하라.',
+  '熔炉正锁定纵向通道。横向闪避它的炮击。|Crucible targets columns. Dodge sideways.|溶鉱炉は縦に撃つ。横へ回避。|용광로는 세로로 포격한다. 옆으로 피하라.',
+  '湖面结冰。松开方向键后坦克仍会滑行。|The lake froze. Release direction early to stop on ice.|凍った湖では早めにキーを離せ。|호수가 얼었다. 얼음 위에서는 미리 방향키를 놓아라.',
+  '前方道岔冻结。借助环形冰道抢占射击位置。|Switch frozen. Use the ice loop to line up shots.|分岐器が凍った。氷の環で射線を取れ。|분기기가 얼었다. 얼음고리에서 사격 위치를 잡아라.',
+  '峡谷里有暗河。隔着河面掩护维修队。|A stream cuts the gorge. Cover the crew from across it.|谷の川越しに整備班を援護せよ。|협곡에 강이 흐른다. 강 너머 정비반을 엄호하라.',
+  '只剩车灯指路。不要在冰面上停留太久。|Headlights only. Keep moving on the ice.|頼りは車灯だけ。氷で立ち止まるな。|전조등만 남았다. 얼음 위에서 멈추지 마라.',
+  '雪崩将沿对角线轰炸。瞄准红圈之间的空隙。|Avalanche fires diagonally. Slip between the marks.|雪崩は斜めに撃つ。赤い円の間へ。|눈사태는 대각선으로 포격한다. 원 사이로 피하라.',
+  '断桥外的道路被封死。打穿河堤边的砖墙。|The bridge is cut off. Breach the riverbank bricks.|橋が封鎖された。川辺のレンガを撃て。|다리가 막혔다. 강변 벽돌을 뚫어라.',
+  '高架渠仍在漏水。守住两侧入口。|The aqueduct leaks. Guard both entrances.|水路が漏れている。両入口を守れ。|수로교가 샌다. 양쪽 입구를 지켜라.',
+  '碎石路结了一层薄冰。留出转向空间。|Black ice ahead. Leave room to turn.|薄氷に注意。曲がる余裕を残せ。|살얼음이 있다. 회전 공간을 확보하라.',
+  '最后一次夜间呼叫。电台需要你再坚持三波。|One last night call. Hold the radio for three waves.|最後の夜間通信。あと三波を防げ。|마지막 야간 교신이다. 세 번의 공격을 막아라.',
+  '蚀日就在洞口。避开十字炮击，让列车通过！|Eclipse guards the tunnel. Evade the cross barrage!|日蝕の十字砲撃を避け、列車を通せ！|일식의 십자 포격을 피하고 열차를 통과시켜라!',
+].map((s) => s.split('|')[['zh', 'en', 'ja', 'ko'].indexOf(AMG.lang)]);
