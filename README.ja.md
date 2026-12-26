@@ -35,10 +35,10 @@ python3 -m http.server 8000
 | 💎 マッチ3 | `games/match3/` | ストライプ/ボム/レインボー、15ステージ＋タイムアタック |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 3難易度、動く土管、メダル、昼夜テーマ |
 | 🤖 Mecha Strike | `games/mecha-strike/` | 3Dメカシューター · Three.js 3D、24ステージ、全ステージにボス戦 |
-| 🌾 Sky Farm | `games/sky-farm/` | ピクセル3D農業 · Three.js アイソメ浮島、昼夜と5種の天気、作物 / ニワトリ / 注文 |
+| 🌾 Sky Farm | `games/sky-farm/` | 3D浮島農業 · 天候変化、栽培、養鶏、パン作りと飛行船の注文 |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3Dカートレース · Three.js 3D、ドリフトブースト、5種のアイテム、1人 / 2人画面分割 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | ちびキャラアクションRPG · 3職業、10マップ、装備強化、ペット、オート戦闘（ゲーム内テキストは現在中国語のみ） |
-| 🕯️ Echoes of the Abyss | `games/abyss/` | ダンジョンARPG · ダンジョン、レジェンダリー、ボス戦 |
+| 🌊 Tidebreaker | `games/tidebreaker/` | 3D海上メカ戦 · 6海域、灯台の起動と機体強化 |
 | 🐍 Snake | `games/snake/` | 定番アーケード · 3モード、アイテム、アーケード |
 | 🃏 Memory Match | `games/memory/` | ペア探し · 記憶、2人、親子 |
 | 🐱 Talking Cat | `games/talking-cat/` | ペット育成 · 3D、育成、音声 |

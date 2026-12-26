@@ -1,7 +1,7 @@
 {
   "redirects": [
     {
-      "source": "/:game(super-mario-bros|bubble-dragon|chinese-chess|tower-defense|flappy-bird|fruit-ninja|idiom-guess|minesweeper|talking-cat|tank-battle|dou-dizhu|game-2048|breakout|pvz-moe|sokoban|galaga|gomoku|match3|memory|pacman|raiden|tetris|abyss|snake|suika|pvz)/:path*",
+      "source": "/:game(super-mario-bros|bubble-dragon|chinese-chess|tower-defense|flappy-bird|fruit-ninja|idiom-guess|minesweeper|talking-cat|tank-battle|dou-dizhu|game-2048|breakout|pvz-moe|sokoban|galaga|gomoku|match3|memory|pacman|raiden|tetris|snake|suika|pvz)/:path*",
       "destination": "/games/:game/:path*",
       "permanent": true
     }

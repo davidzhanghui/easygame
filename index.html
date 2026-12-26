@@ -643,9 +643,9 @@ try{
       "position": 26,
       "item": {
         "@type": "VideoGame",
-        "name": "深渊回响",
-        "url": "https://easygame.zkf15138.workers.dev/games/abyss/",
-        "genre": "动作角色扮演",
+        "name": "潮汐机兵",
+        "url": "https://easygame.zkf15138.workers.dev/games/tidebreaker/",
+        "genre": "射击",
         "gamePlatform": "Web Browser",
         "offers": {
           "@type": "Offer",
@@ -778,7 +778,7 @@ try{
   <section class="hero">
     <span class="badge"><span class="dot"></span><span data-i18n="hero.badge">全部开源 · 纯原生 JS · 双击即玩</span></span>
     <h1 data-i18n-html="hero.title">把整间<span class="grad">街机厅</span><br>装进一个网页</h1>
-    <p class="subtitle" data-i18n="hero.subtitle">31 款经典小游戏与地牢 ARPG 合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。</p>
+    <p class="subtitle" data-i18n="hero.subtitle">31 款经典小游戏与 3D 冒险合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。</p>
     <div class="stats">
       <div class="stat"><b id="stat-games">31</b><span data-i18n="stats.games">款经典游戏</span></div>
       <div class="stat"><b>0</b><span data-i18n="stats.free">依赖 · 原生 JS</span></div>
@@ -813,7 +813,7 @@ try{
       <a href="games/mengmeng-rpg/index.html">萌萌大陆冒险记</a>
       <a href="games/sky-farm/index.html">浮岛农场</a>
       <a href="games/mecha-strike/index.html">机甲大作战</a>
-      <a href="games/abyss/index.html">深渊回响</a>
+      <a href="games/tidebreaker/index.html">潮汐机兵</a>
       <a href="games/raiden/index.html">雷电 RAIDEN</a>
       <a href="games/super-mario-bros/index.html">超级马里奥</a>
       <a href="games/tank-battle/index.html">坦克大战</a>
@@ -946,13 +946,13 @@ var GAMES = [
    descKo:"귀여운 SD 액션 RPG. 검사·궁수·마법사 3직업, 맵 10개, 퀘스트와 현상금, 장비 강화, 펫, 자동 전투. 전부 Canvas로 그리고 로컬 저장. 게임 내 텍스트는 현재 중국어만 지원.",
    tags:["三职业","10 张地图","宠物挂机"], tagsEn:["3 Classes","10 Maps","Pets & Auto"], tagsJa:["3職業","10マップ","ペット"], tagsKo:["3직업","맵 10개","펫"]},
   {dir:"sky-farm", name:"浮岛农场", enName:"Sky Farm", sub:"像素 3D 种田", subEn:"Pixel 3D Farming", subJa:"ピクセル3D農業", subKo:"픽셀 3D 농장",
-   cat:"casual", icon:"🌾", bg:"linear-gradient(135deg,#1c3a1a,#4f8a3a 55%,#9fd0ff)",
-   flag:"新作", flagEn:"New", flagJa:"新作", flagKo:"신작",
-   desc:"Three.js 像素风等距浮空岛农场：开垦、播种、浇水、收获，养鸡捡蛋、接订单升级。昼夜循环与五种天气实时变化，下雨自动浇地。",
-   descEn:"Pixel-art isometric farm on a floating island, built with Three.js: till, plant, water and harvest, collect eggs and fill orders. Live day–night cycle and five weathers — rain waters your crops.",
-   descJa:"Three.js製のピクセルアート風アイソメトリック浮島ファーム。耕す・種まき・水やり・収穫、卵集めと注文でレベルアップ。昼夜と5種類の天気がリアルタイムに変化し、雨が水やりしてくれる。",
-   descKo:"Three.js 픽셀 아트 아이소메트릭 하늘섬 농장. 경작·심기·물 주기·수확, 달걀 모으기와 주문으로 레벨업. 낮밤과 다섯 가지 날씨가 실시간으로 바뀌고 비가 물을 대신 줍니다.",
-   tags:["3D","昼夜天气","种田"], tagsEn:["3D","Day & Weather","Farming"], tagsJa:["3D","昼夜と天気","農業"], tagsKo:["3D","낮밤·날씨","농장"]},
+   cat:"casual", icon:"", bg:"url(games/sky-farm/cover.webp) center / cover",
+   flag:"焕新", flagEn:"Rebuilt", flagJa:"刷新", flagKo:"새 단장",
+   desc:"在像素浮岛种植五种作物，养鸡捡蛋、烘焙甜点、交付飞艇订单。拖动批量耕作，扩建农田，体验昼夜与五种天气。",
+   descEn:"Grow five crops, collect eggs, bake treats and fill airship orders. Drag across fields to farm in batches through changing weather and day-night cycles.",
+   descJa:"空に浮かぶ島で5種類の作物を育て、卵を集め、パンを焼いて飛行船に納品。昼夜と天候が変化し、ドラッグで一括作業。",
+   descKo:"하늘섬에서 다섯 작물을 키우고 달걀을 모아 빵을 구우세요. 드래그로 밭을 일구고 비행선 주문을 배달하세요.",
+   tags:["3D","昼夜天气","烘焙经营"], tagsEn:["3D","Weather","Bakery"], tagsJa:["3D","天候","パン作り"], tagsKo:["3D","날씨","제빵"]},
   {dir:"mecha-strike", name:"机甲大作战", enName:"Mecha Strike", sub:"3D 机甲射击", subEn:"3D Mech Shooter", subJa:"3Dメカシューター", subKo:"3D 메카 슈팅",
    cat:"shooter", icon:"🤖", bg:"linear-gradient(135deg,#04121c,#0e3a52 55%,#29e6ff)",
    flag:"新作", flagEn:"New", flagJa:"新作", flagKo:"신작",
@@ -961,14 +961,14 @@ var GAMES = [
    descJa:"Three.js製の見下ろし型3Dメカシューター。6戦域24ステージ、全ステージにボス戦。強化できる4種の武器、追尾ミサイル、ダッシュ、オーバードライブ。",
    descKo:"Three.js 탑다운 3D 메카 슈팅. 6개 전역 24스테이지, 매 스테이지 보스전. 강화 가능한 무기 4종, 유도 미사일, 대시와 오버드라이브.",
    tags:["3D","24 关","Boss战"], tagsEn:["3D","24 Levels","Bosses"], tagsJa:["3D","24ステージ","ボス戦"], tagsKo:["3D","24스테이지","보스전"]},
-  {dir:"abyss", name:"深渊回响", enName:"Echoes of the Abyss", sub:"暗黑式地牢 ARPG", subEn:"Dungeon ARPG", subJa:"ダンジョンARPG", subKo:"던전 ARPG",
-   cat:"rpg", icon:"🕯️", bg:"linear-gradient(135deg,#0b0907,#3b1d12 55%,#b8762a)",
+  {dir:"tidebreaker", name:"潮汐机兵", enName:"Tidebreaker", sub:"海上机甲突击", subEn:"Offshore Mech Combat", subJa:"海上メカ戦", subKo:"해상 기갑전",
+   cat:"shooter", icon:"", bg:"url(games/tidebreaker/cover.webp) center / cover",
    flag:"新作", flagEn:"New", flagJa:"新作", flagKo:"신작",
-   desc:"随机地牢、随机词缀装备、八件传奇、精英词缀与三种守层者。五职业任选，火把光影与实时合成音效，打开即玩。",
-   descEn:"Procedural dungeons, random-affix loot, eight legendaries, elite modifiers and three kinds of floor guardians — five classes, torchlight and synthesized audio.",
-   descJa:"自動生成ダンジョン、ランダム接辞装備、8つのレジェンダリー、精鋭の接辞と3種の守護者。5クラス、松明の光と合成音。",
-   descKo:"절차 생성 던전, 무작위 접사 장비, 8개의 전설 아이템, 정예 접사와 3종 수호자. 5개 클래스, 횃불 조명과 실시간 합성 음향.",
-   tags:["随机地牢","暗金装备","Boss战"], tagsEn:["Dungeons","Legendaries","Boss"], tagsJa:["ダンジョン","レジェンダリー","ボス戦"], tagsKo:["던전","전설 장비","보스전"]},
+   desc:"驾驶 TB–07 穿越六个海上战区，点亮信标为渡船开路。改装机身、冲刺闪避、释放脉冲，击败六台守卫机甲。",
+   descEn:"Pilot TB–07 through six offshore sectors. Link beacons, upgrade your mech and dash through enemy fire to clear a route for the last ferry.",
+   descJa:"TB–07で六つの海域を突破。灯台を起動し、機体を強化して六機の守衛から避難船を守ろう。",
+   descKo:"TB–07을 조종해 여섯 해역을 돌파하세요. 신호기를 켜고 기체를 개조해 여섯 수문장을 물리치세요.",
+   tags:["3D","六大战区","机甲改装"], tagsEn:["3D","6 Sectors","Upgrades"], tagsJa:["3D","6海域","機体強化"], tagsKo:["3D","6해역","기체 개조"]},
   {dir:"raiden", name:"雷电 RAIDEN", enName:"RAIDEN", sub:"双人街机重制版", subEn:"2P Arcade Remake", subJa:"2Pアーケードリメイク", subKo:"2P 아케이드 리메이크",
    cat:"shooter", icon:"🚀", bg:"linear-gradient(135deg,#7f1d1d,#ef4444 55%,#f59e0b)",
    flag:"双人同屏", flagEn:"2P Co-op", flagJa:"2人協力", flagKo:"2인 협동",
@@ -1123,7 +1123,7 @@ var I18N = {
     "nav.games": "游戏库", "nav.film": "宣传片", "nav.features": "特性", "nav.desktop": "桌面版", "nav.series": "轻系列 ↗", "nav.play": "开始玩 ▶",
     "hero.badge": "全部开源 · 纯原生 JS · 双击即玩",
     "hero.title": '把整间<span class="grad">街机厅</span><br>装进一个网页',
-    "hero.subtitle": "31 款经典小游戏与地牢 ARPG 合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。",
+    "hero.subtitle": "31 款经典小游戏与 3D 冒险合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。",
     "stats.games": "款经典游戏", "stats.free": "依赖 · 原生 JS", "stats.cats": "大游戏品类",
     "cta.browse": "🎮 进入游戏库", "cta.hot": "🔥 双人雷电 · 最受欢迎", "cta.desktop": "⬇ 桌面版 v0.1.17",
     "hero.hint": "按 <kbd>/</kbd> 快速搜索 · 点击「开始游戏」直接开玩",

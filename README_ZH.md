@@ -83,10 +83,10 @@
 | 💎 宝石消除 | `games/match3/` | 益智解谜 | 条纹/炸弹/彩虹宝石，15 关 + 限时挑战 |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 敏捷休闲 | 三档难度，移动水管，奖牌，昼夜主题 |
 | 🤖 机甲大作战 | `games/mecha-strike/` | 射击街机 | Three.js 3D 机甲射击、24 关、每关 Boss 战 |
-| 🌾 浮岛农场 | `games/sky-farm/` | 敏捷休闲 | Three.js 等距浮空岛、昼夜与五种天气、种田 / 养鸡 / 订单 |
+| 🌾 浮岛农场 | `games/sky-farm/` | 敏捷休闲 | 3D 像素浮岛、昼夜天气、批量耕作、养鸡烘焙与飞艇订单 |
 | 🏎️ 疾风卡丁车 | `games/kart-racer/` | 敏捷休闲 | Three.js 3D 卡丁车竞速、漂移集气、五种道具、单人 / 双人分屏 |
 | 🍄 萌萌大陆冒险记 | `games/mengmeng-rpg/` | 动作角色扮演 | Q 版动作 RPG：三职业、10 张地图、装备强化、宠物、自动战斗 |
-| 🕯️ 深渊回响 | `games/abyss/` | 动作角色扮演 | 暗黑式地牢 ARPG：随机地牢、暗金装备、Boss 战 |
+| 🌊 潮汐机兵 | `games/tidebreaker/` | 射击街机 | 海上 3D 机甲战、六大战区、激活信标与战场改装 |
 | 🐍 贪吃蛇 | `games/snake/` | 敏捷休闲 | 三种模式（经典/穿墙/迷宫），道具与金苹果机制 |
 | 🃏 记忆翻牌 | `games/memory/` | 益智解谜 | 益智记忆配对，支持双人轮流与亲子模式 |
 | 🐱 汤姆猫 | `games/talking-cat/` | 敏捷休闲 | 3D 萌宠互动养成与语音反馈 |
@@ -119,7 +119,7 @@ flowchart TB
 
     subgraph Games["31 款独立游戏模块（games/*/）"]
         Canvas["原生 2D Canvas & 物理引擎<br/>雷电 · 俄罗斯方块 · 海绵宝宝 · 马里奥"]
-        Three["Three.js 3D 场景<br/>浮岛农场 · 疾风卡丁车 · 机甲大作战"]
+        Three["Three.js 3D 场景<br/>浮岛农场 · 疾风卡丁车 · 机甲大作战 · 潮汐机兵"]
         Worker["Web Worker 对弈 AI<br/>中国象棋 · 五子棋 · 斗地主"]
     end
 
@@ -153,6 +153,7 @@ easygame/
 │   ├── raiden/
 │   ├── spongebob-vs-zombies/
 │   ├── sky-farm/
+│   ├── tidebreaker/
 │   ├── chinese-chess/
 │   └── ...
 ├── docs/                               # 实机截图、45s 宣传视频与三比例社交封面

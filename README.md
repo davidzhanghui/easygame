@@ -83,10 +83,10 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 | 💎 Match 3 | `games/match3/` | Puzzle | Striped/bomb/rainbow gems, 15 levels + blitz |
 | 🐤 Flappy Bird | `games/flappy-bird/` | Casual | 3 difficulties, moving pipes, medals, day/night |
 | 🤖 Mecha Strike | `games/mecha-strike/` | Shooters | Three.js 3D mech shooter, 24 levels, boss in every level |
-| 🌾 Sky Farm | `games/sky-farm/` | Casual | Three.js isometric voxel island, day-night & 5 weathers, crops/hens/orders |
+| 🌾 Sky Farm | `games/sky-farm/` | Casual | 3D voxel island, dynamic weather, crops, hens, baking and airship orders |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | Casual | Three.js 3D kart racing, drift boosts, 5 items, solo or 2P split-screen |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | Action RPG | Chibi Action RPG: 3 classes, 10 maps, gear enhancement, pets, auto-battle |
-| 🕯️ Echoes of the Abyss | `games/abyss/` | Action RPG | Dark dungeon ARPG: procedural floors, legendaries & boss fights |
+| 🌊 Tidebreaker | `games/tidebreaker/` | Shooters | 3D offshore mech combat, six sectors, beacons and field upgrades |
 | 🐍 Snake | `games/snake/` | Casual | 3 arcade modes, power-up items & smooth Canvas rendering |
 | 🃏 Memory Match | `games/memory/` | Puzzle | Classic card matching with 2P & family modes |
 | 🐱 Talking Cat | `games/talking-cat/` | Casual | Interactive 3D pet simulator with voice & reactions |
@@ -119,7 +119,7 @@ flowchart TB
 
     subgraph Games["31 Isolated Game Modules (games/*/)"]
         Canvas["2D Canvas & Physics<br/>Raiden · Tetris · PvZ · SpongeBob · Mario"]
-        Three["Three.js 3D Worlds<br/>Sky Farm · Kart Racer · Mecha Strike"]
+        Three["Three.js 3D Worlds<br/>Sky Farm · Kart Racer · Mecha Strike · Tidebreaker"]
         Worker["Web Worker AI<br/>Chinese Chess · Gomoku · Dou Dizhu"]
     end
 
@@ -153,6 +153,7 @@ easygame/
 │   ├── raiden/
 │   ├── spongebob-vs-zombies/
 │   ├── sky-farm/
+│   ├── tidebreaker/
 │   ├── chinese-chess/
 │   └── ...
 ├── docs/                               # 45s promo video, screenshots, app icon & 3-ratio covers
