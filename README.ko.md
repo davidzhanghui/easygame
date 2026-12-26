@@ -22,7 +22,7 @@ python3 -m http.server 8000
 |---|---|---|
 | 🚀 라이덴 RAIDEN | `games/raiden/` | 6개 전장 + 다단계 보스 6, 3색 무기 교체, 번개 폭탄, 2인 협동 |
 | 🍄 슈퍼 마리오 | `games/super-mario-bros/` | 8개 코스, 파워업, 비밀 파이프 방, 깃대와 성 보스 |
-| 🪖 탱크 배틀 | `games/tank-battle/` | 야간전 포함 12개 전장, 2인 협동, 6종 아이템, 맵 공방 |
+| 🪖 탱크 배틀 | `games/tank-battle/` | 황혼의 방어선 · 25개 전장, 5개 보스, 펄스와 개조, 2인 협동, 맵 공방 |
 | 🐝 갤러그 Galaga | `games/galaga/` | 편대 급강하, 견인 광선 포획과 구출 합체, 챌린지 스테이지 |
 | ♞ 중국 장기 | `games/chinese-chess/` | 완전한 규칙, 3단계 Worker AI, 무르기·힌트, 박보 12문제 |
 | 🃏 도우 디주 Dou Dizhu | `games/dou-dizhu/` | 지주 선언·빼앗기, 전 족보, 협력 AI, 카드 카운터, 폭탄 연출 |

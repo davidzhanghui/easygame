@@ -22,7 +22,7 @@ python3 -m http.server 8000
 |---|---|---|
 | 🚀 雷電 RAIDEN | `games/raiden/` | 6戦域 + 多段階ボス6体、3色武器切替、雷撃ボム、2人協力 |
 | 🍄 スーパーマリオ | `games/super-mario-bros/` | 全8コース、パワーアップ、隠し土管部屋、ゴールポールと城ボス |
-| 🪖 戦車バトル | `games/tank-battle/` | 夜戦を含む12戦場、2人協力、6種アイテム、マップ工房 |
+| 🪖 戦車バトル | `games/tank-battle/` | 残照の防衛線 · 25戦場、5体のボス、パルスと改造、2人協力、マップ工房 |
 | 🐝 ギャラガ Galaga | `games/galaga/` | 編隊急降下、トラクタービーム捕獲と救出合体、チャレンジングステージ |
 | ♞ 中国将棋 | `games/chinese-chess/` | 完全ルール、3段階Worker AI、待った・ヒント、詰め象棋12問 |
 | 🃏 闘地主 Dou Dizhu | `games/dou-dizhu/` | コール＆奪取、全役対応、協力AI、カウンター、爆弾演出 |
