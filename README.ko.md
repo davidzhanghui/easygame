@@ -1,6 +1,6 @@
 # 🎮 EasyGame · 轻游 · 클래식 미니게임 모음
 
-순수 HTML + CSS + JS로 재구현한 클래식 미니게임 31종 — 의존성 제로, 열자마자 바로 플레이.
+순수 HTML + CSS + JS로 재구현한 클래식 미니게임 29종 — 의존성 제로, 열자마자 바로 플레이.
 
 [English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [홈페이지 & 온라인 아케이드](https://easygame.zkf15138.workers.dev/)
 
@@ -16,11 +16,11 @@ python3 -m http.server 8000
 
 홈페이지에서 `/` 키를 누르면 게임을 검색할 수 있습니다.
 
-## 게임 목록 (31종)
+## 게임 목록 (29종)
 
 | 게임 | 폴더 | 특징 |
 |---|---|---|
-| 🚀 라이덴 RAIDEN | `games/raiden/` | 6개 전장 + 다단계 보스 6, 3색 무기 교체, 번개 폭탄, 2인 협동 |
+| 🚀 라이덴 RAIDEN | `games/raiden/` | 6개 전장, 2인 협동, 스치기 강화, 연속 격추와 다단계 보스 |
 | 🍄 슈퍼 마리오 | `games/super-mario-bros/` | 8개 코스, 파워업, 비밀 파이프 방, 깃대와 성 보스 |
 | 🪖 탱크 배틀 | `games/tank-battle/` | 황혼의 방어선 · 25개 전장, 5개 보스, 펄스와 개조, 2인 협동, 맵 공방 |
 | 🐝 갤러그 Galaga | `games/galaga/` | 편대 급강하, 견인 광선 포획과 구출 합체, 챌린지 스테이지 |
@@ -33,15 +33,13 @@ python3 -m http.server 8000
 | 🎯 벽돌깨기 | `games/breakout/` | 10 스테이지, 강철/TNT, 8가지 아이템 |
 | 🫧 버블 드래곤 | `games/bubble-dragon/` | 반사 조준 + 낙하, 12스테이지 + 무한 |
 | 💎 매치3 | `games/match3/` | 줄무늬/폭탄/무지개 보석, 15스테이지 + 타임어택 |
-| 🐤 Flappy Bird | `games/flappy-bird/` | 3단계 난이도, 움직이는 파이프, 메달, 주야 테마 |
-| 🤖 Mecha Strike | `games/mecha-strike/` | 3D 메카 슈팅 · Three.js 3D, 24스테이지, 매 스테이지 보스전 |
+| 🐤 Flappy Bird | `games/flappy-bird/` | 3단계 난이도, 움직이는 파이프, 연속 통과와 보호막 |
 | 🌾 Sky Farm | `games/sky-farm/` | 3D 하늘섬 농장 · 날씨 변화, 재배, 양계, 제빵 및 비행선 주문 |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3D 카트 레이싱 · Three.js 3D, 드리프트 부스트, 아이템 5종, 싱글 / 2인 화면 분할 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | SD 액션 RPG · 3직업, 맵 10개, 장비 강화, 펫, 자동 전투 (게임 내 텍스트는 현재 중국어만 지원) |
-| 🌊 Tidebreaker | `games/tidebreaker/` | 3D 해상 기갑전 · 여섯 해역, 신호기와 기체 개조 |
-| 🐍 Snake | `games/snake/` | 클래식 아케이드 · 3모드, 아이템, 아케이드 |
+| 🐍 Snake | `games/snake/` | 3D 섬 · 점프, 최대 5배 연속 보너스 |
 | 🃏 Memory Match | `games/memory/` | 짝 맞추기 · 기억력, 2인, 가족 |
-| 🐱 Talking Cat | `games/talking-cat/` | 펫 키우기 · 3D, 육성, 음성 |
+| 🐱 Talking Cat | `games/talking-cat/` | 3D 펫 키우기, 목소리 따라하기, 20초 공놀이 |
 | 🌻 Plants vs. Zombies | `games/pvz/` | 타워 디펜스 · 디펜스, 덱, 무한 |
 | 🍬 Moe Garden | `games/pvz-moe/` | 모에 타워 디펜스 · 디펜스, 모에, 이펙트 |
 | 🧽 스폰지밥 vs 좀비 | `games/spongebob-vs-zombies/` | 해저 타워 디펜스 · 12명 친구들, 9종 해저 좀비, 12스테이지 + 무한 조류 |

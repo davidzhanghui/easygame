@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="description" content="贪吃蛇网页版：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式，金苹果、加速果、减速果，丝滑移动手感，键盘、滑动和触屏方向键都能玩。">
+<meta name="description" content="3D 贪吃蛇：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式，金苹果、蘑菇、冰块，丝滑移动手感，键盘、滑动和触屏方向键都能玩。">
 <link rel="canonical" href="https://easygame.zkf15138.workers.dev/games/snake/">
 <link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/snake/">
 <link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/snake/?lang=en">
@@ -12,20 +12,20 @@
 <link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/snake/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Awesome Mini Game">
-<meta property="og:title" content="贪吃蛇 · 经典街机">
-<meta property="og:description" content="贪吃蛇网页版：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式。">
+<meta property="og:title" content="贪吃蛇 · 3D 浮岛">
+<meta property="og:description" content="3D 贪吃蛇：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式。">
 <meta property="og:url" content="https://easygame.zkf15138.workers.dev/games/snake/">
 <meta property="og:image" content="https://easygame.zkf15138.workers.dev/assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="贪吃蛇 · 经典街机">
-<meta name="twitter:description" content="贪吃蛇网页版：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式。">
+<meta name="twitter:title" content="贪吃蛇 · 3D 浮岛">
+<meta name="twitter:description" content="3D 贪吃蛇：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式。">
 <meta name="twitter:image" content="https://easygame.zkf15138.workers.dev/assets/og-cover.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  "name": "贪吃蛇 · 经典街机",
-  "description": "贪吃蛇网页版：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式。",
+  "name": "贪吃蛇 · 3D 浮岛",
+  "description": "3D 贪吃蛇：吃苹果变长，越吃越快！经典、穿墙、迷宫三种模式。",
   "url": "https://easygame.zkf15138.workers.dev/games/snake/",
   "genre": "街机",
   "gamePlatform": "Web Browser",
@@ -35,10 +35,10 @@
 }
 </script>
 <link rel="icon" href="/favicon.svg" />
-<title>贪吃蛇 · 经典街机</title>
+<title>贪吃蛇 · 3D 浮岛</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
-<link rel="stylesheet" href="styles.css?v=8f3a859f" />
+<link rel="stylesheet" href="styles.css?v=33d5792b" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -48,7 +48,7 @@
   <header class="brand">
     <div class="logo">🐍</div>
     <div>
-      <h1><span data-i18n="name">贪吃蛇</span> <em data-i18n="subtitle">经典街机</em></h1>
+      <h1><span data-i18n="name">贪吃蛇</span> <em data-i18n="subtitle">3D 浮岛</em></h1>
       <p data-i18n="intro">吃苹果变长，越吃越快，千万别咬到自己！</p>
     </div>
     <div class="brand-btns">
@@ -59,24 +59,32 @@
   <section class="cabinet">
     <div class="col">
       <div class="game-frame" id="frame">
+        <div id="status" hidden>
+          <div><span data-i18n="hudScore"></span><b id="score"></b></div>
+          <div><span data-i18n="hudLen"></span><b id="length"></b></div>
+          <div><span data-i18n="hudBest"></span><b id="best"></b></div>
+          <div><span data-i18n="combo"></span><b id="streak"></b></div>
+          <i id="meter"></i>
+        </div>
         <canvas id="game" class="stage"></canvas>
+        <div id="ready" hidden data-i18n="ready"></div>
+        <div id="controls" hidden>
+          <button id="pause" data-i18n="pauseKw"></button>
+          <button id="view" data-i18n="view"></button>
+          <span id="bonus"></span><button id="jump"></button>
+        </div>
         <div class="toast" id="toast"></div>
 
         <div id="screen-menu" class="screen">
-          <div class="title-badge">SNAKE</div>
-          <h2 class="game-title" data-i18n="name">贪吃蛇</h2>
-          <div class="seg-label" data-i18n="pickMode">选择模式</div>
+          <div id="menu-best"></div>
           <div class="seg" id="mode-seg">
             <button data-m="classic" data-i18n="mClassic">🧱 经典</button><button data-m="wrap" data-i18n="mWrap">🌀 穿墙</button><button data-m="maze" data-i18n="mMaze">🏯 迷宫</button>
           </div>
-          <div class="seg-label" data-i18n="pickSpeed">起始速度</div>
           <div class="seg" id="speed-seg">
             <button data-s="0" data-i18n="sSlow">🐢 慢</button><button data-s="1" data-i18n="sMid">🐇 中</button><button data-s="2" data-i18n="sFast">⚡ 快</button>
           </div>
           <p class="hint" id="mode-desc"></p>
           <button id="btn-start" class="btn primary" data-i18n="start">🚀 开始游戏</button>
-          <p class="hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> <span data-i18n="hintTurn">转向</span> · <kbd>Space</kbd> <span data-i18n="pauseKw">暂停</span></p>
-          <div id="menu-best" class="mini-board"></div>
         </div>
 
         <div id="screen-pause" class="screen dim hidden">
@@ -109,6 +117,7 @@
       <div class="card"><h4 data-i18n="opTitle">🎮 操作</h4><ul>
         <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> <span data-i18n="op1">控制方向（可以连按提前转弯）</span></li>
         <li data-i18n="op2">👆 触屏：在画面上滑动，或用下方方向键</li>
+        <li><kbd>E</kbd> <span data-i18n="howJump"></span></li><li data-i18n="howChain"></li>
         <li><kbd>Space</kbd> / <kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span></li>
       </ul></div>
       <div class="card"><h4 data-i18n="dexTitle">🍎 食物图鉴</h4>
@@ -124,7 +133,7 @@
     </aside>
   </section>
 
-  <details class="card seo-about"><summary data-i18n="aboutTitle">📖 关于这款游戏</summary><p data-i18n="aboutBody">贪吃蛇网页版：控制小蛇吃苹果长大，碰到墙壁或自己的身体就结束。提供经典（有墙）、穿墙（从一边出另一边进）、迷宫（有障碍物）三种模式和三档起始速度，还有限时金苹果、缩短身体的蘑菇和减速冰块。蛇身移动丝滑流畅，支持键盘、滑动手势和触屏方向键，完全免费。</p></details>
+  <details class="card seo-about"><summary data-i18n="aboutTitle">📖 关于这款游戏</summary><p data-i18n="aboutBody">3D 贪吃蛇：控制小蛇吃苹果长大，碰到墙壁或自己的身体就结束。提供经典（有墙）、穿墙（从一边出另一边进）、迷宫（有障碍物）三种模式和三档起始速度，还有限时金苹果、缩短身体的蘑菇和减速冰块。蛇身移动丝滑流畅，支持键盘、滑动手势和触屏方向键，完全免费。</p></details>
   <footer data-i18n="footer">🕹️ 打开即玩 · 完全免费 · 支持键盘和触屏</footer>
 </main>
 <script src="../../assets/i18n.js?v=55ab40c8"></script>
@@ -132,14 +141,15 @@
 <script>
 window.GAME_STR = {
   zh: {
-    title: '贪吃蛇 · 经典街机', name: '贪吃蛇', subtitle: '经典街机', intro: '吃苹果变长，越吃越快，千万别咬到自己！',
+    jump: '跳跃', view: '视角', combo: '连吃', howJump: '跳过下一格石头或蛇身，3.5 秒后可再次跳跃。', howChain: '4.5 秒内再吃苹果，得分倍率最高 ×5。',
+    title: '贪吃蛇 · 3D 浮岛', name: '贪吃蛇', subtitle: '3D 浮岛', intro: '吃苹果变长，越吃越快，千万别咬到自己！',
     pickMode: '选择模式', mClassic: '🧱 经典', mWrap: '🌀 穿墙', mMaze: '🏯 迷宫', pickSpeed: '起始速度', sSlow: '🐢 慢', sMid: '🐇 中', sFast: '⚡ 快',
     start: '🚀 开始游戏', hintTurn: '转向', pauseKw: '暂停', muteKw: '静音', paused: '⏸ 暂停中', resume: '▶ 继续', menu: '菜单', newRecord: '新纪录！', retry: '🔄 再来一局',
     opTitle: '🎮 操作', op1: '控制方向（可以连按提前转弯）', op2: '👆 触屏：在画面上滑动，或用下方方向键',
     dexTitle: '🍎 食物图鉴', f1: '苹果：长大一节 +10 分，速度慢慢变快', f2: '金苹果：限时出现，越快吃到分越高（最多 +50）', f3: '蘑菇：身体缩短 3 节，救命神器', f4: '冰块：5 秒内速度减慢，喘口气',
     tipTitle: '🧠 长寿秘诀', tipBody: '蛇变长以后，沿着边缘一圈圈绕行最安全，别往自己围出来的死胡同里钻。转弯可以提前连按两下（比如 ↑ 再 →），快速掉头躲避。',
     aboutTitle: '📖 关于这款游戏',
-    aboutBody: '贪吃蛇网页版：控制小蛇吃苹果长大，碰到墙壁或自己的身体就结束。提供经典（有墙）、穿墙（从一边出另一边进）、迷宫（有障碍物）三种模式和三档起始速度，还有限时金苹果、缩短身体的蘑菇和减速冰块。蛇身移动丝滑流畅，支持键盘、滑动手势和触屏方向键，完全免费。',
+    aboutBody: '3D 贪吃蛇：控制小蛇吃苹果长大，碰到墙壁或自己的身体就结束。提供经典（有墙）、穿墙（从一边出另一边进）、迷宫（有障碍物）三种模式和三档起始速度，还有限时金苹果、缩短身体的蘑菇和减速冰块。蛇身移动丝滑流畅，支持键盘、滑动手势和触屏方向键，完全免费。',
     footer: '🕹️ 打开即玩 · 完全免费 · 支持键盘和触屏', muteTitle: '声音开 / 关 (M)',
     modeDesc: { classic: '撞墙或咬到自己就结束', wrap: '没有墙！从一边出去会从另一边钻回来', maze: '场地里有砖墙障碍，每吃 8 个苹果换一张地图' },
     best: v => '🏆 本模式最高：' + v, hudScore: '分数', hudLen: '长度', hudBest: '最高',
@@ -148,7 +158,8 @@ window.GAME_STR = {
     gold: '🌟 金苹果出现！', shrink: '🍄 缩短！', slow: '❄️ 减速！', newMap: '🏯 新地图！', ready: '按方向键或滑动开始'
   },
   en: {
-    title: 'Snake · Arcade Classic', name: 'Snake', subtitle: 'Arcade Classic', intro: 'Eat apples to grow longer and faster — never bite yourself!',
+    jump: 'Jump', view: 'View', combo: 'Combo', howJump: 'Leap over one rock or body segment. Recharges in 3.5s.', howChain: 'Eat again within 4.5s for up to 5× points.',
+    title: 'Snake · 3D Island', name: 'Snake', subtitle: '3D Island', intro: 'Eat apples to grow longer and faster — never bite yourself!',
     pickMode: 'MODE', mClassic: '🧱 Classic', mWrap: '🌀 Wrap', mMaze: '🏯 Maze', pickSpeed: 'START SPEED', sSlow: '🐢 Slow', sMid: '🐇 Medium', sFast: '⚡ Fast',
     start: '🚀 Start Game', hintTurn: 'turn', pauseKw: 'pause', muteKw: 'mute', paused: '⏸ Paused', resume: '▶ Resume', menu: 'Menu', newRecord: 'NEW RECORD!', retry: '🔄 Play Again',
     opTitle: '🎮 Controls', op1: 'steer (queue turns ahead)', op2: '👆 Touch: swipe on the board or use the D-pad below',
@@ -164,7 +175,8 @@ window.GAME_STR = {
     gold: '🌟 Golden apple!', shrink: '🍄 Shrink!', slow: '❄️ Slow-mo!', newMap: '🏯 New map!', ready: 'Press an arrow or swipe to start'
   },
   ja: {
-    title: 'スネーク · 定番アーケード', name: 'スネーク', subtitle: '定番アーケード', intro: 'リンゴを食べて長く速く、自分に噛みつかないで！',
+    jump: 'ジャンプ', view: '視点', combo: 'コンボ', howJump: '岩や体を1マス飛び越える。3.5秒で回復。', howChain: '4.5秒以内に連続で食べると最大5倍。',
+    title: 'スネーク · 3D 浮島', name: 'スネーク', subtitle: '3D 浮島', intro: 'リンゴを食べて長く速く、自分に噛みつかないで！',
     pickMode: 'モード', mClassic: '🧱 クラシック', mWrap: '🌀 ワープ', mMaze: '🏯 迷路', pickSpeed: '初期スピード', sSlow: '🐢 遅い', sMid: '🐇 普通', sFast: '⚡ 速い',
     start: '🚀 ゲームスタート', hintTurn: '方向転換', pauseKw: '一時停止', muteKw: 'ミュート', paused: '⏸ 一時停止中', resume: '▶ 再開', menu: 'メニュー', newRecord: '新記録！', retry: '🔄 もう一回',
     opTitle: '🎮 操作', op1: '方向操作（先行入力OK）', op2: '👆 タッチ：画面をスワイプ、または下の十字キー',
@@ -180,7 +192,8 @@ window.GAME_STR = {
     gold: '🌟 金のリンゴ出現！', shrink: '🍄 縮んだ！', slow: '❄️ スロー！', newMap: '🏯 新マップ！', ready: '方向キーかスワイプでスタート'
   },
   ko: {
-    title: '스네이크 · 클래식 아케이드', name: '스네이크', subtitle: '클래식 아케이드', intro: '사과를 먹고 길어지고 빨라지자, 몸은 물지 말고!',
+    jump: '점프', view: '시점', combo: '콤보', howJump: '바위나 몸 한 칸을 넘어요. 3.5초 후 충전.', howChain: '4.5초 안에 다시 먹으면 최대 5배!',
+    title: '스네이크 · 3D 하늘섬', name: '스네이크', subtitle: '3D 하늘섬', intro: '사과를 먹고 길어지고 빨라지자, 몸은 물지 말고!',
     pickMode: '모드', mClassic: '🧱 클래식', mWrap: '🌀 워프', mMaze: '🏯 미로', pickSpeed: '시작 속도', sSlow: '🐢 느림', sMid: '🐇 보통', sFast: '⚡ 빠름',
     start: '🚀 게임 시작', hintTurn: '방향 전환', pauseKw: '일시정지', muteKw: '음소거', paused: '⏸ 일시정지', resume: '▶ 계속', menu: '메뉴', newRecord: '신기록!', retry: '🔄 다시 하기',
     opTitle: '🎮 조작', op1: '방향 조종 (미리 입력 가능)', op2: '👆 터치: 화면 스와이프 또는 아래 방향키',
@@ -199,6 +212,8 @@ window.GAME_STR = {
 </script>
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
-<script src="game.js?v=9ada126e"></script>
+<script src="../kart-racer/three.min.js?v=91787256"></script>
+<script src="island.js?v=ec88a272"></script>
+<script src="game.js?v=c6d7b18d"></script>
 </body>
 </html>

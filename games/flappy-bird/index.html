@@ -38,7 +38,7 @@
 <title>Flappy Bird · 一指飞行</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
-<link rel="stylesheet" href="styles.css?v=cd36bf65" />
+<link rel="stylesheet" href="styles.css?v=966c209f" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -59,6 +59,7 @@
   <section class="cabinet">
     <div class="game-frame" id="frame">
       <canvas id="game" class="stage"></canvas>
+      <button id="pause" hidden aria-label="Pause / Resume">Ⅱ</button>
 
       <div id="screen-menu" class="screen clear">
         <div class="title-badge">FLAPPY</div>
@@ -68,8 +69,9 @@
           <button data-lv="easy" data-i18n="lvEasy">🐣 轻松</button><button data-lv="normal" data-i18n="lvNormal">🐤 经典</button><button data-lv="hard" data-i18n="lvHard">🦅 疯狂</button>
         </div>
         <p class="hint" id="lv-desc"></p>
+        <b class="ring-tip" data-i18n="goal"></b>
         <button id="btn-start" class="btn primary" data-i18n="start">🚀 开始飞行</button>
-        <p class="hint"><kbd>Space</kbd> / <kbd>↑</kbd> / <span data-i18n="hintTap">点击屏幕</span> <span data-i18n="hintFlap">拍翅膀</span></p>
+        <p class="hint"><span class="kbd-only"><kbd>Space</kbd> / <kbd>↑</kbd> /</span> <span data-i18n="hintTap">点击屏幕</span> <span data-i18n="hintFlap">拍翅膀</span></p>
         <div id="menu-best" class="mini-board"></div>
       </div>
 
@@ -90,7 +92,7 @@
     <aside class="side">
       <div class="card"><h4 data-i18n="opTitle">🎮 操作</h4><ul>
         <li data-i18n="op1">👆 点击或轻触画面：小鸟向上扑一下</li>
-        <li><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> <span data-i18n="op2">拍翅膀</span> · <kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span></li>
+        <li><span class="kbd-only"><kbd>Space</kbd> / <kbd>↑</kbd> /</span> <kbd>W</kbd> <span data-i18n="op2">拍翅膀</span> · <kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span></li>
         <li data-i18n="op3">🌗 右上角切换白天 / 黑夜场景</li>
       </ul></div>
       <div class="card"><h4 data-i18n="dexTitle">🏅 奖牌图鉴</h4>
@@ -113,6 +115,7 @@
 <script>
 window.GAME_STR = {
   zh: {
+    goal: '连续穿过 3 个金环获得护盾', perfect: '完美穿环', longest: '最长连击', shield: '护盾就绪', saved: '护盾抵消碰撞！',
     title: 'Flappy Bird · 一指飞行', name: 'Flappy Bird', subtitle: '一指飞行', intro: '点一下扑一下，穿过水管，看你能飞多远！',
     pickLevel: '选择难度', lvEasy: '🐣 轻松', lvNormal: '🐤 经典', lvHard: '🦅 疯狂', start: '🚀 开始飞行', hintTap: '点击屏幕', hintFlap: '拍翅膀',
     overTitle: '游戏结束', newRecord: '新纪录！', retry: '🔄 再飞一次', menu: '菜单',
@@ -127,6 +130,7 @@ window.GAME_STR = {
     stScore: '分数', stBest: '最高', medals: { none: '再接再厉，10 分拿铜牌！', bronze: '🥉 铜牌！', silver: '🥈 银牌！', gold: '🥇 金牌！', plat: '💎 白金大师！' }
   },
   en: {
+    goal: 'Fly through 3 rings in a row for a shield', perfect: 'Perfect', longest: 'Best chain', shield: 'Shield ready', saved: 'Shield saved you!',
     title: 'Flappy Bird · One Tap', name: 'Flappy Bird', subtitle: 'One-Tap Flight', intro: 'Tap to flap, slip through the pipes — how far can you fly?',
     pickLevel: 'DIFFICULTY', lvEasy: '🐣 Easy', lvNormal: '🐤 Classic', lvHard: '🦅 Crazy', start: '🚀 Take Off', hintTap: 'tap', hintFlap: 'to flap',
     overTitle: 'Game Over', newRecord: 'NEW RECORD!', retry: '🔄 Fly Again', menu: 'Menu',
@@ -141,6 +145,7 @@ window.GAME_STR = {
     stScore: 'Score', stBest: 'Best', medals: { none: 'Keep going — 10 points for bronze!', bronze: '🥉 Bronze!', silver: '🥈 Silver!', gold: '🥇 Gold!', plat: '💎 Platinum master!' }
   },
   ja: {
+    goal: '金のリングを3連続で通るとシールド獲得', perfect: 'パーフェクト', longest: '最大コンボ', shield: 'シールド獲得', saved: 'シールドで防御！',
     title: 'Flappy Bird · ワンタップ', name: 'Flappy Bird', subtitle: 'ワンタップ飛行', intro: 'タップで羽ばたいて土管をすり抜けよう、どこまで飛べる？',
     pickLevel: '難易度', lvEasy: '🐣 かんたん', lvNormal: '🐤 クラシック', lvHard: '🦅 クレイジー', start: '🚀 飛び立つ', hintTap: 'タップ', hintFlap: 'で羽ばたく',
     overTitle: 'ゲームオーバー', newRecord: '新記録！', retry: '🔄 もう一回', menu: 'メニュー',
@@ -155,6 +160,7 @@ window.GAME_STR = {
     stScore: 'スコア', stBest: 'ベスト', medals: { none: '10点で銅メダル、がんばろう！', bronze: '🥉 銅メダル！', silver: '🥈 銀メダル！', gold: '🥇 金メダル！', plat: '💎 プラチナマスター！' }
   },
   ko: {
+    goal: '금빛 고리 3연속 통과 시 보호막 획득', perfect: '퍼펙트', longest: '최대 콤보', shield: '보호막 획득', saved: '보호막 방어!',
     title: 'Flappy Bird · 원탭', name: 'Flappy Bird', subtitle: '원탭 비행', intro: '탭해서 날갯짓, 파이프 사이를 통과해 얼마나 멀리 갈까요?',
     pickLevel: '난이도', lvEasy: '🐣 쉬움', lvNormal: '🐤 클래식', lvHard: '🦅 크레이지', start: '🚀 이륙', hintTap: '탭', hintFlap: '으로 날갯짓',
     overTitle: '게임 오버', newRecord: '신기록!', retry: '🔄 다시 날기', menu: '메뉴',
@@ -172,6 +178,6 @@ window.GAME_STR = {
 </script>
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
-<script src="game.js?v=48e3e4dc"></script>
+<script src="game.js?v=589216a4"></script>
 </body>
 </html>
