@@ -1,17 +1,189 @@
 /* ---------- 贪吃蛇 ---------- */
-.col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.game-frame { width: min(520px, 94vw); aspect-ratio: 520 / 580; }
-.medal-big { font-size: 54px; animation: amg-bob 1.6s ease-in-out infinite; }
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.medal-big {
+  font-size: 54px;
+  animation: amg-bob 1.6s ease-in-out infinite;
+}
 .touch-pad {
-  grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 56px); gap: 6px;
-  grid-template-areas: ". up ." "left mid right" ". down .";
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 6px;
+  grid-template-areas: '. up .' 'left mid right' '. down .';
 }
 .touch-pad button {
-  font-size: 22px; border-radius: 16px; cursor: pointer; color: var(--ui-text);
-  background: var(--ui-card); border: 2px solid var(--ui-card-border); box-shadow: 0 4px 0 var(--ui-card-border);
+  font-size: 22px;
+  border-radius: 16px;
+  cursor: pointer;
+  color: var(--ui-text);
+  background: var(--ui-card);
+  border: 2px solid var(--ui-card-border);
+  box-shadow: 0 4px 0 var(--ui-card-border);
   touch-action: manipulation;
 }
-.touch-pad button:active { transform: translateY(3px); box-shadow: none; background: var(--ui-primary-soft); }
-.touch-pad .up { grid-area: up; } .touch-pad .down { grid-area: down; }
-.touch-pad .left { grid-area: left; } .touch-pad .right { grid-area: right; }
-.touch-pad .mid { grid-area: mid; font-size: 16px; }
+.touch-pad button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+  background: var(--ui-primary-soft);
+}
+.touch-pad .up {
+  grid-area: up;
+}
+.touch-pad .down {
+  grid-area: down;
+}
+.touch-pad .left {
+  grid-area: left;
+}
+.touch-pad .right {
+  grid-area: right;
+}
+.touch-pad .mid {
+  grid-area: mid;
+  font-size: 16px;
+}
+#frame {
+  width: min(560px, 94vw, max(360px, calc((100svh - 160px) * 0.84)));
+  aspect-ratio: 1/1.21;
+  background: #125653;
+}
+#frame canvas {
+  inset: 10% 0 auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+#frame:has(#screen-menu:not(.hidden)) canvas {
+  top: -4%;
+}
+#frame #screen-menu {
+  top: auto;
+  gap: 10px;
+  padding: 18px 12px 22px;
+  border-radius: 26px 26px 0 0;
+  background: var(--ui-card) !important;
+  overflow: visible;
+}
+#menu-best {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 12px;
+  color: #fff9c5;
+  font-size: 13px;
+  border-radius: 20px;
+  padding: 5px 12px;
+  background: #123d38dc;
+}
+#screen-menu .seg {
+  display: grid;
+  width: min(100%, 390px);
+  grid-template-columns: repeat(3, 1fr);
+}
+#screen-menu .seg button {
+  padding: 8px 2px;
+}
+#mode-desc {
+  line-height: 1.35;
+}
+#btn-start {
+  width: min(100%, 390px);
+}
+#frame [hidden] {
+  display: none;
+}
+#status,
+#controls {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  height: 10%;
+  z-index: 2;
+  color: white;
+}
+#status {
+  background: #0f4340;
+  text-align: center;
+  font-size: 12px;
+  color: #b4e5cc;
+}
+#status b {
+  display: block;
+  color: white;
+  font: bold 21px system-ui;
+}
+#status #streak {
+  color: #ffdf61;
+}
+#meter {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #ffcf4c;
+  transform-origin: left;
+}
+#controls {
+  bottom: 0;
+  height: 8%;
+  font-size: 13px;
+  background: #0f4340;
+}
+#controls button {
+  background: #27645d;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#controls #jump {
+  background: #ffd453;
+  color: #38270e;
+  min-width: 24%;
+}
+#controls #jump:disabled {
+  opacity: 0.62;
+}
+#ready {
+  position: absolute;
+  bottom: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 8px 16px;
+  border-radius: 22px;
+  background: #073831dc;
+  color: white;
+  pointer-events: none;
+}
+#toast {
+  top: 16%;
+  font-size: 20px;
+}
+@media (max-width: 520px) {
+  #frame #screen-menu {
+    gap: 6px;
+    padding: 10px 10px 14px;
+  }
+  #frame {
+    width: min(94vw, 440px);
+  }
+  #mode-desc {
+    font-size: 12px;
+  }
+  #frame #btn-start {
+    padding: 9px;
+  }
+  #status b {
+    font-size: 16px;
+  }
+}

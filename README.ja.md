@@ -1,6 +1,6 @@
 # 🎮 EasyGame · 轻游 · クラシックミニゲーム集
 
-31 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
+29 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
 
 [English](README.md) | [简体中文](README_ZH.md) | [한국어](README.ko.md) | [ホームページ & オンラインゲーム](https://easygame.zkf15138.workers.dev/)
 
@@ -16,11 +16,11 @@ python3 -m http.server 8000
 
 ホームページで `/` キーを押すとゲームを検索できます。
 
-## ゲーム一覧（31本）
+## ゲーム一覧（29本）
 
 | ゲーム | フォルダ | 特徴 |
 |---|---|---|
-| 🚀 雷電 RAIDEN | `games/raiden/` | 6戦域 + 多段階ボス6体、3色武器切替、雷撃ボム、2人協力 |
+| 🚀 雷電 RAIDEN | `games/raiden/` | 6戦域、2人協力、かすり強化、連続撃破と多段階ボス |
 | 🍄 スーパーマリオ | `games/super-mario-bros/` | 全8コース、パワーアップ、隠し土管部屋、ゴールポールと城ボス |
 | 🪖 戦車バトル | `games/tank-battle/` | 残照の防衛線 · 25戦場、5体のボス、パルスと改造、2人協力、マップ工房 |
 | 🐝 ギャラガ Galaga | `games/galaga/` | 編隊急降下、トラクタービーム捕獲と救出合体、チャレンジングステージ |
@@ -33,15 +33,13 @@ python3 -m http.server 8000
 | 🎯 ブロック崩し | `games/breakout/` | 10ステージ、鋼鉄/TNT、8種アイテム |
 | 🫧 バブルドラゴン | `games/bubble-dragon/` | 反射照準＋落下、12ステージ＋エンドレス |
 | 💎 マッチ3 | `games/match3/` | ストライプ/ボム/レインボー、15ステージ＋タイムアタック |
-| 🐤 Flappy Bird | `games/flappy-bird/` | 3難易度、動く土管、メダル、昼夜テーマ |
-| 🤖 Mecha Strike | `games/mecha-strike/` | 3Dメカシューター · Three.js 3D、24ステージ、全ステージにボス戦 |
+| 🐤 Flappy Bird | `games/flappy-bird/` | 3難易度、動く土管、連続リングとシールド |
 | 🌾 Sky Farm | `games/sky-farm/` | 3D浮島農業 · 天候変化、栽培、養鶏、パン作りと飛行船の注文 |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3Dカートレース · Three.js 3D、ドリフトブースト、5種のアイテム、1人 / 2人画面分割 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | ちびキャラアクションRPG · 3職業、10マップ、装備強化、ペット、オート戦闘（ゲーム内テキストは現在中国語のみ） |
-| 🌊 Tidebreaker | `games/tidebreaker/` | 3D海上メカ戦 · 6海域、灯台の起動と機体強化 |
-| 🐍 Snake | `games/snake/` | 定番アーケード · 3モード、アイテム、アーケード |
+| 🐍 Snake | `games/snake/` | 3D浮島 · ジャンプ、最大5倍の連続ボーナス |
 | 🃏 Memory Match | `games/memory/` | ペア探し · 記憶、2人、親子 |
-| 🐱 Talking Cat | `games/talking-cat/` | ペット育成 · 3D、育成、音声 |
+| 🐱 Talking Cat | `games/talking-cat/` | 3Dペット育成、声まね、20秒のリフティング |
 | 🌻 Plants vs. Zombies | `games/pvz/` | タワーディフェンス · タワーディフェンス、デッキ、エンドレス |
 | 🍬 Moe Garden | `games/pvz-moe/` | もえタワーディフェンス · タワーディフェンス、もえ、演出 |
 | 🧽 スポンジ・ボブ vs ゾンビ | `games/spongebob-vs-zombies/` | 海底タワーディフェンス · 12人の仲間、9種の海底ゾンビ、全12ステージ＋エンドレス |

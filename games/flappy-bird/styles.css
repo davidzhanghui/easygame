@@ -1,5 +1,5 @@
 /* ---------- Flappy Bird ---------- */
-.game-frame { width: min(420px, 94vw); aspect-ratio: 420 / 680; cursor: pointer; }
+.game-frame { aspect-ratio: 420 / 680; cursor: pointer; }
 /* 菜单画面透出背后的天空，只给内容一层半透明卡片感 */
 .game-frame .screen.clear { background: linear-gradient(180deg, rgba(255, 250, 240, .25), rgba(255, 245, 228, .72)) !important; }
 [data-theme="dark"] .game-frame .screen.clear { background: linear-gradient(180deg, rgba(20, 14, 8, .2), rgba(30, 22, 14, .78)) !important; }
@@ -11,3 +11,9 @@
   animation: amg-pop .5s cubic-bezier(.2, 1.6, .4, 1) .25s backwards;
 }
 .medal-row .stat-list { margin: 0; flex: 1; min-width: 140px; }
+#frame {width:min(420px,94vw,max(310px,calc((100svh - 145px)*.618)))}
+#pause {position:absolute;right:12px;top:12px;width:40px;height:40px;border:2px solid #fff9;border-radius:50%;font:bold 18px system-ui;background:#23496188;color:#fff;cursor:pointer}
+.ring-tip {font-size:14px;background:#47341edf;color:#ffe294;padding:6px 12px;border-radius:14px}
+.medal-row .stat-list{min-width:0}
+#frame .panel{padding:20px 16px}
+@media(max-width:420px){#frame .screen{padding:14px;gap:10px;justify-content:safe center}#frame .btn{padding:10px 16px}}

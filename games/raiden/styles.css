@@ -17,3 +17,14 @@ body.is-touch .t-btn { display: grid; place-items: center; }
 #t-pause { right: 14px; top: 40px; width: 40px; height: 40px; font-size: 16px; background: rgba(0, 0, 0, .35); }
 .keys-2p { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13px; text-align: left; }
 @media (max-width: 520px) { .screen.clear-bg .game-title { font-size: 48px; } }
+#t-focus {left:12px;bottom:74px;width:54px;height:54px;font-size:26px;background:#163b5688}
+#t-focus:active {background:#00ced185}
+#screen-menu .lvl-btn.locked {opacity:.76!important}
+#screen-menu .seg button.on {background:#ffbb61;color:#371c10;border-color:#ffdc99}
+#screen-menu #btn-start {width:72%;letter-spacing:2px}
+#screen-menu .title-badge {background:transparent!important;box-shadow:none!important;color:#ffe9af!important}
+#screen-menu .game-title {font-size:clamp(36px,7vh,62px)}
+@media(max-height:760px),(max-width:420px){#frame #screen-menu {gap:7px;padding:12px}#screen-menu .seg button{padding:6px 9px}#hint-1p,#hint-2p{font-size:11px}}
+#frame:has(.screen:not(.hidden)) .t-btn {display:none}
+body.is-touch #hint-1p,body.is-touch #hint-2p {display:none}
+@media(max-width:350px){#frame #screen-menu{gap:5px}#screen-menu .seg button{padding:6px 6px;font-size:12px}}

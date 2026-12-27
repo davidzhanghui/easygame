@@ -16,7 +16,23 @@ const GRAV = 1550, FLAP = -440, MAXV = 620, PW = 68;
 let lv = DIFF[store.get('lv', 'normal')] ? store.get('lv', 'normal') : 'normal';
 let mode = 'menu'; // menu | ready | play | pause | dead | over
 let bird, pipes = [], score = 0, dist = 0, shake = 0, flashA = 0, deadT = 0, bestAtStart = 0;
-let tGlobal = 0;
+let tGlobal=0,streak=0,perfect=0,longest=0,shield=false,notice='',noticeT=0;
+const trail=[];
+function notify(text){notice=text;noticeT=.85;}
+function passRing(p){
+  if(Math.abs(p.cy-bird.y)>26){streak=0;return;}
+  perfect++;longest=Math.max(longest,++streak);
+  const reward=streak%3===0 && !shield;
+  if(reward)shield=true;
+  notify(reward?T('shield'):T('perfect')+' ×'+streak);
+  KIT.tone(reward?1580:1160,.18,{type:'sine',vol:.05,to:1920});
+  parts.burst(BX,bird.y,{n:14,color:['#ffe475','#fff'],speed:86,size:3,life:.4,gravity:0});
+}
+function togglePause(){
+  if(mode==='play'){mode='pause';KIT.stopMusic();}
+  else if(mode==='pause'){mode='play';KIT.music('sky-breeze');last=performance.now();}
+  $('pause').textContent=mode==='pause'?'▶':'Ⅱ';
+}
 const parts = new KIT.Particles();
 
 // ---------------- 音效 ----------------
@@ -37,17 +53,20 @@ function cfg() {
 }
 function addPipe(x) {
   const c = cfg();
-  const margin = 70;
-  const prev = pipes.length ? pipes[pipes.length - 1].cy : H * 0.42;
-  // 相邻缺口高度差不超过 190，保证一定飞得过去
-  const lo = Math.max(margin + c.gap / 2 + 40, prev - 190), hi = Math.min(GROUND - margin - c.gap / 2, prev + 190);
-  const cy = KIT.rand(lo, hi);
-  const moving = score >= c.move && Math.random() < (lv === 'hard' ? 0.55 : 0.4);
-  pipes.push({ x, cy, base: cy, gap: c.gap, passed: false, amp: moving ? KIT.rand(22, 44) : 0, ph: Math.random() * 6.28, sp: KIT.rand(1.4, 2.3) });
+  // Bound the full travel of neighbouring gates, not just their centres on spawn.
+  const last=pipes.at(-1);
+  const prev=last?.base??H*.42;
+  const moving=!!last && score>=c.move && Math.random()<(lv === 'hard' ? 0.55 : 0.4);
+  const amp=moving?KIT.rand(18,36):0;
+  const margin=66+c.gap/2+amp;
+  const reach=(last?lv==='easy'?134:174:62)-amp-(last?.amp||0);
+  const cy=KIT.rand(Math.max(margin,prev-reach),Math.min(GROUND-margin,prev+reach));
+  pipes.push({ x, cy, base: cy, gap: c.gap, passed: false, amp, ph: Math.random() * 6.28, sp: KIT.rand(1.4, 2.3) });
 }
 
 function toReady() {
-  mode = 'ready';
+  mode = 'ready';streak=perfect=longest=noticeT=0;shield=false;trail.length=0;
+  $('pause').hidden=true;
   score = 0; pipes = []; dist = 0; deadT = 0;
   parts.clear();
   resetBird();
@@ -56,8 +75,8 @@ function toReady() {
   KIT.music('sky-breeze');
 }
 function flap() {
-  if (mode === 'ready') { mode = 'play'; addPipe(W + 60); }
-  if (mode === 'pause') { mode = 'play'; KIT.music('sky-breeze'); return; }
+  if (mode === 'ready') { mode = 'play'; $('pause').hidden=false;addPipe(W + 36); }
+  if(mode==='pause')return togglePause();
   if (mode !== 'play') return;
   bird.vy = FLAP; bird.flapT = 0.25;
   sfx.flap();
@@ -65,7 +84,7 @@ function flap() {
 }
 function die() {
   if (mode !== 'play') return;
-  mode = 'dead';
+  mode = 'dead';$('pause').hidden=true;
   shake = 0.35; flashA = 0.7;
   sfx.hit(); sfx.die();
   KIT.stopMusic();
@@ -81,13 +100,20 @@ function finish() {
   $('medal-name').textContent = T('medals')[m];
   if (m !== 'none') sfx.medal();
   $('over-stats').innerHTML = `<span>${T('stScore')}</span><b>${score}</b><span>${T('stBest')}</span><b>${Math.max(best, score)}</b>`;
+  $('over-stats').innerHTML+='<span>'+T('perfect')+'</span><b>'+perfect+'</b><span>'+T('longest')+'</span><b>'+longest+'</b>';
   $('over-record').classList.toggle('hidden', score <= bestAtStart || score === 0);
   setTimeout(() => { if (mode === 'over') $('screen-over').classList.remove('hidden'); }, 300);
 }
 
 // ---------------- 更新 ----------------
 function update(dt) {
-  tGlobal += dt;
+  if(mode==='pause'||mode==='over')return;
+  tGlobal+=dt;noticeT-=dt;
+  if(mode==='play'){
+    for(const p of trail)p.x-=dt*210;
+    if(!trail.length||trail.at(-1).x<BX-19)trail.push({x:BX-12,y:bird.y});
+    if(trail.length>12)trail.shift();
+  }
   parts.update(dt);
   shake = Math.max(0, shake - dt);
   flashA = Math.max(0, flashA - dt * 2.5);
@@ -102,13 +128,13 @@ function update(dt) {
     bird.rot = 0;
     return;
   }
-  if (mode === 'pause' || mode === 'over') return;
+
 
   bird.vy = Math.min(MAXV, bird.vy + GRAV * dt);
   bird.y += bird.vy * dt;
   const targetRot = bird.vy < 0 ? -0.42 : Math.min(1.45, (bird.vy / MAXV) * 1.7 - 0.2);
   bird.rot += (targetRot - bird.rot) * Math.min(1, dt * (bird.vy < 0 ? 18 : 6));
-  if (bird.y < -40) { bird.y = -40; bird.vy = 0; }
+  if(bird.y<14){bird.y=14;bird.vy=0;}
 
   if (mode === 'dead') {
     if (bird.y >= GROUND - 12) {
@@ -122,7 +148,8 @@ function update(dt) {
   for (const p of pipes) {
     p.x -= c.speed * dt;
     if (p.amp) p.cy = p.base + Math.sin(tGlobal * p.sp + p.ph) * p.amp;
-    if (!p.passed && p.x + PW / 2 < BX) {
+    if(!p.checked && p.x<=BX){p.checked=true;passRing(p);}
+    if (!p.passed && p.x + PW / 2 + 13 < BX) {
       p.passed = true; score++;
       sfx.point();
       parts.burst(BX + 30, 80, { n: 8, color: ['#ffe08a', '#fff'], speed: 120, size: 3, life: 0.4, gravity: 0 });
@@ -136,11 +163,18 @@ function update(dt) {
   const r = 13, by = bird.y;
   if (by + r >= GROUND) { bird.y = GROUND - r; die(); return; }
   for (const p of pipes) {
-    if (BX + r < p.x - PW / 2 || BX - r > p.x + PW / 2) continue;
+    if (p.safe || BX + r < p.x - PW / 2 || BX - r > p.x + PW / 2) continue;
     const top = p.cy - p.gap / 2, bot = p.cy + p.gap / 2;
     for (const [y0, y1] of [[-100, top], [bot, GROUND]]) {
       const nx = KIT.clamp(BX, p.x - PW / 2, p.x + PW / 2), ny = KIT.clamp(by, y0, y1);
-      if ((BX - nx) ** 2 + (by - ny) ** 2 < r * r) { die(); return; }
+      if ((BX-nx)**2+(by-ny)**2<r*r){
+        if(!shield)return die();
+        shield=false;p.safe=p.checked=true;streak=0;
+        bird.y=KIT.clamp(by,top+r+2,bot-r-2);bird.vy=0;
+        notify(T('saved'));
+        parts.burst(BX,bird.y,{n:18,color:['#61faff','#fff'],speed:140,size:4,life:.48,gravity:0});
+        break;
+      }
     }
   }
 }
@@ -207,6 +241,8 @@ function layer(color, par, base, fn) {
 }
 
 function drawPipe(p, P) {
+  ctx.save();
+  if(p.safe)ctx.globalAlpha=.3;
   const x = p.x - PW / 2, top = p.cy - p.gap / 2, bot = p.cy + p.gap / 2;
   const g = ctx.createLinearGradient(x, 0, x + PW, 0);
   g.addColorStop(0, P.pipe2); g.addColorStop(0.35, P.pipe1); g.addColorStop(1, P.pipe2);
@@ -221,7 +257,18 @@ function drawPipe(p, P) {
   cap(top - 26); cap(bot);
   ctx.fillStyle = 'rgba(255,255,255,.22)';
   ctx.fillRect(x + 10, -10, 6, top - 26 + 10); ctx.fillRect(x + 10, bot + 26, 6, GROUND - bot - 26);
-  if (p.amp) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('⇕', p.x, top - 34); }
+  if(p.amp){
+    ctx.fillStyle='#fff';ctx.font='bold 19px system-ui';ctx.textAlign='center';
+    ctx.fillText(Math.cos(tGlobal*p.sp+p.ph)>0?'↓':'↑',p.x,top-7);
+  }
+  if(!p.checked){
+    ctx.translate(p.x,p.cy);
+    ctx.lineWidth=5;ctx.strokeStyle='#995315';ctx.beginPath();ctx.ellipse(0,0,11,26,0,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#ffcf27';ctx.lineWidth=3.4;ctx.stroke();
+    ctx.strokeStyle='#fff9ad';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,11,26,0,3.5,5);ctx.stroke();
+    ctx.fillStyle='#fff7a0';ctx.font='18px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,0);
+  }
+  ctx.restore();
 }
 
 function drawGround(P) {
@@ -238,6 +285,14 @@ function drawGround(P) {
 function drawBird() {
   ctx.save();
   ctx.translate(BX, bird.y); ctx.rotate(bird.rot);
+  if(shield){
+    ctx.fillStyle='#7defff44';ctx.strokeStyle='#efffff';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  // Wind-tossed scarf and crest
+  ctx.fillStyle='#e45339';ctx.beginPath();ctx.moveTo(-7,2);
+  ctx.quadraticCurveTo(-20,12,-34,4+Math.sin(bird.wing)*4);ctx.lineTo(-28,14);ctx.lineTo(-7,9);ctx.fill();
+  ctx.fillStyle='#f09325';ctx.beginPath();ctx.ellipse(-6,-13,4,8,-.8,0,7);ctx.fill();
   // 身体
   ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(1, 3, 18, 14, 0, 0, 7); ctx.fill();
   const g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 20);
@@ -287,12 +342,25 @@ function draw() {
   drawBg(P);
   for (const p of pipes) drawPipe(p, P);
   drawGround(P);
-  drawBird();
+  if(mode!=='menu'){
+    trail.forEach((p,i)=>{
+      ctx.fillStyle=shield?'#a1ffffb0':'#fff7e3b0';ctx.beginPath();ctx.arc(p.x,p.y,.4+i*.25,0,7);ctx.fill();
+    });
+  }
+  if(mode!=='menu')drawBird();
   parts.draw(ctx);
   ctx.restore();
 
   if (mode === 'play' || mode === 'dead' || mode === 'pause') bigText(score, 82, 54);
+  if(mode==='play'){
+    if(noticeT>0)bigText(notice,133,19,'#ffea67');
+    for(let i=0;i<3;i++){
+      ctx.fillStyle=shield?'#86faff':i<streak%3?'#ffdc43':'#26436077';
+      ctx.beginPath();ctx.arc(30+i*23,34,7,0,7);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+    }
+  }
   if (mode === 'ready') {
+    bigText(T('goal'),bird.y+164,16,'#ffea67');
     bigText(T('getReady'), 170, 34, '#ffd23f');
     const k = Math.sin(tGlobal * 5) * 4;
     ctx.font = '40px system-ui, "Apple Color Emoji", sans-serif'; ctx.textAlign = 'center';
@@ -355,11 +423,13 @@ document.addEventListener('keydown', e => {
     else if (mode === 'over') toReady();
     else flap();
   } else if (k === 'p' || k === 'P' || k === 'Escape') {
-    if (mode === 'play') { mode = 'pause'; KIT.stopMusic(); }
-    else if (mode === 'pause') { mode = 'play'; KIT.music('sky-breeze'); }
+    if(!e.repeat)togglePause();
   } else if (k === 'Enter' && (mode === 'menu' || mode === 'over')) toReady();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; KIT.stopMusic(); } });
+$('pause').onclick=togglePause;
+function autoPause(){if(mode==='play')togglePause();}
+window.addEventListener('blur',autoPause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();});
 
 const syncMute = KIT.mountMute($('btn-mute'));
 KIT.boot(() => { syncMute(); renderMenu(); });

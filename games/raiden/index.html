@@ -12,19 +12,19 @@
 <link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/raiden/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Awesome Mini Game">
-<meta property="og:title" content="雷电 RAIDEN · 双人街机重制版">
+<meta property="og:title" content="雷电 RAIDEN · 双人空战">
 <meta property="og:description" content="六大战区、六只巨型 Boss，三色武器 + 雷击炸弹，支持双人同屏的纵版射击。">
 <meta property="og:url" content="https://easygame.zkf15138.workers.dev/games/raiden/">
 <meta property="og:image" content="https://easygame.zkf15138.workers.dev/assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="雷电 RAIDEN · 双人街机重制版">
+<meta name="twitter:title" content="雷电 RAIDEN · 双人空战">
 <meta name="twitter:description" content="六大战区、六只巨型 Boss，三色武器 + 雷击炸弹，支持双人同屏的纵版射击。">
 <meta name="twitter:image" content="https://easygame.zkf15138.workers.dev/assets/og-cover.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  "name": "雷电 RAIDEN · 双人街机重制版",
+  "name": "雷电 RAIDEN · 双人空战",
   "description": "六大战区、六只巨型 Boss，三色武器 + 雷击炸弹，支持双人同屏的纵版射击。",
   "url": "https://easygame.zkf15138.workers.dev/games/raiden/",
   "genre": "射击",
@@ -36,10 +36,10 @@
 }
 </script>
 <link rel="icon" href="/favicon.svg" />
-<title>雷电 RAIDEN · 双人街机重制版</title>
+<title>雷电 RAIDEN · 双人空战</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
-<link rel="stylesheet" href="styles.css?v=f3c9ee94" />
+<link rel="stylesheet" href="styles.css?v=63f31321" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -49,7 +49,7 @@
   <header class="brand">
     <div class="logo">🚀</div>
     <div>
-      <h1><span data-i18n="name">雷电</span> <em data-i18n="subtitle">双人街机重制版</em></h1>
+      <h1><span data-i18n="name">雷电</span> <em data-i18n="subtitle">双人空战</em></h1>
       <p data-i18n="intro">六大战区、六只巨型 Boss，三色武器任你切换，可双人同屏并肩作战！</p>
     </div>
     <div class="brand-btns">
@@ -60,6 +60,7 @@
   <section class="cabinet">
     <div class="game-frame" id="frame">
       <canvas id="game" class="stage"></canvas>
+      <button id="t-focus" class="t-btn">◎</button>
       <button id="t-bomb" class="t-btn">⚡</button>
       <button id="t-pause" class="t-btn">⏸</button>
 
@@ -113,6 +114,7 @@
         <li data-i18n="op1">1P：WASD 移动 · 空格 / F 放炸弹 · 左 Shift 精确移动</li>
         <li data-i18n="op2">2P：方向键移动 · Enter / L 放炸弹 · 右 Shift 精确移动</li>
         <li data-i18n="op3">🔫 全自动连射，专心躲子弹就好；单人时两套按键都能用</li>
+        <li data-i18n="graze"></li>
         <li data-i18n="op4">👆 触屏：按住画面任意位置拖动战机，⚡ 按钮放炸弹</li>
         <li><kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span> · <span data-i18n="op5">🎮 支持手柄</span></li>
       </ul></div>
@@ -139,7 +141,8 @@
 <script>
 window.GAME_STR = {
   zh: {
-    title: '雷电 RAIDEN · 双人街机重制版', name: '雷电', subtitle: '双人街机重制版', intro: '六大战区、六只巨型 Boss，三色武器任你切换，可双人同屏并肩作战！',
+    graze: '擦弹 6 次触发 5 秒火力超载。2.4 秒内接续击杀，每 5 架提升倍率，最高 5 倍。按住 Shift 或 ◎ 可吸取附近补给。',
+    title: '雷电 RAIDEN · 双人空战', name: '雷电', subtitle: '双人空战', intro: '六大战区、六只巨型 Boss，三色武器任你切换，可双人同屏并肩作战！',
     pickPlayers: '玩家人数', p1: '👤 单人', p2: '👥 双人同屏', pickDiff: '难度', dEasy: '🌱 简单', dNormal: '⚔️ 普通', dHard: '🔥 困难', pickStage: '选择战区',
     start: '🚀 出击！', hintMove: '移动', hintBomb: '雷电炸弹', hintFocus: '精确移动', pauseKw: '暂停', muteKw: '静音',
     paused: '⏸ 暂停中', resume: '▶ 继续', restart: '🔄 重打本关', menu: '菜单', newRecord: '新纪录！', retry: '🔄 从头再来',
@@ -162,7 +165,8 @@ window.GAME_STR = {
     bestLbl: v => '🏆 最高分 ' + v
   },
   en: {
-    title: 'RAIDEN · 2P Arcade Remake', name: 'RAIDEN', subtitle: '2P Arcade Remake', intro: 'Six war zones, six colossal bosses, three switchable weapons — fly solo or side by side!',
+    graze: 'Graze 6 shots for a 5s boost. Chain kills within 2.4s for up to 5× points. Hold Shift or ◎ to attract supplies.',
+    title: 'RAIDEN · 2P Air Strike', name: 'RAIDEN', subtitle: '2P Air Strike', intro: 'Six war zones, six colossal bosses, three switchable weapons — fly solo or side by side!',
     pickPlayers: 'PLAYERS', p1: '👤 1 Player', p2: '👥 2P Co-op', pickDiff: 'DIFFICULTY', dEasy: '🌱 Easy', dNormal: '⚔️ Normal', dHard: '🔥 Hard', pickStage: 'WAR ZONE',
     start: '🚀 Launch!', hintMove: 'move', hintBomb: 'thunder bomb', hintFocus: 'precise move', pauseKw: 'pause', muteKw: 'mute',
     paused: '⏸ Paused', resume: '▶ Resume', restart: '🔄 Retry Stage', menu: 'Menu', newRecord: 'NEW RECORD!', retry: '🔄 Start Over',
@@ -185,7 +189,8 @@ window.GAME_STR = {
     bestLbl: v => '🏆 Best ' + v
   },
   ja: {
-    title: '雷電 RAIDEN · 2Pアーケードリメイク', name: '雷電', subtitle: '2Pアーケードリメイク', intro: '6つの戦域、6体の巨大ボス、3色の武器。ひとりでも2人並んでも出撃！',
+    graze: '6回かすって5秒間火力アップ。2.4秒以内の連続撃破で最大5倍。Shift または ◎ で補給を吸引。',
+    title: '雷電 RAIDEN · 2人空中戦', name: '雷電', subtitle: '2人空中戦', intro: '6つの戦域、6体の巨大ボス、3色の武器。ひとりでも2人並んでも出撃！',
     pickPlayers: 'プレイ人数', p1: '👤 1人', p2: '👥 2人協力', pickDiff: '難易度', dEasy: '🌱 やさしい', dNormal: '⚔️ ふつう', dHard: '🔥 むずかしい', pickStage: '戦域選択',
     start: '🚀 出撃！', hintMove: '移動', hintBomb: '雷撃ボム', hintFocus: '精密移動', pauseKw: '一時停止', muteKw: 'ミュート',
     paused: '⏸ 一時停止中', resume: '▶ 再開', restart: '🔄 この面をやり直す', menu: 'メニュー', newRecord: '新記録！', retry: '🔄 最初から',
@@ -208,7 +213,8 @@ window.GAME_STR = {
     bestLbl: v => '🏆 ベスト ' + v
   },
   ko: {
-    title: '라이덴 RAIDEN · 2P 아케이드 리메이크', name: '라이덴', subtitle: '2P 아케이드 리메이크', intro: '여섯 전장, 여섯 거대 보스, 세 가지 무기. 혼자서도 둘이 함께도 출격!',
+    graze: '탄환 6회 스치면 5초간 강화. 2.4초 안에 연속 격추 시 최대 5배. Shift 또는 ◎로 보급품을 끌어오세요.',
+    title: '라이덴 RAIDEN · 2인 공중전', name: '라이덴', subtitle: '2인 공중전', intro: '여섯 전장, 여섯 거대 보스, 세 가지 무기. 혼자서도 둘이 함께도 출격!',
     pickPlayers: '플레이어', p1: '👤 1인', p2: '👥 2인 협동', pickDiff: '난이도', dEasy: '🌱 쉬움', dNormal: '⚔️ 보통', dHard: '🔥 어려움', pickStage: '전장 선택',
     start: '🚀 출격!', hintMove: '이동', hintBomb: '번개 폭탄', hintFocus: '정밀 이동', pauseKw: '일시정지', muteKw: '음소거',
     paused: '⏸ 일시정지', resume: '▶ 계속', restart: '🔄 이 스테이지 다시', menu: '메뉴', newRecord: '신기록!', retry: '🔄 처음부터',
@@ -234,6 +240,7 @@ window.GAME_STR = {
 </script>
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
-<script src="game.js?v=846eac67"></script>
+<script src="flight.js?v=01536ddc"></script>
+<script src="game.js?v=7bb85f97"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ let muted = LS.get('cat-muted') === '1';
 let ready = false;
 
 // ---------------------------------------------------------------- 存档
-const D = { hunger: 72, mood: 72, energy: 82, bond: 0, fur: 0, t: Date.now() };
+const D = { hunger: 72, mood: 72, energy: 82, bond: 0, ballBest:0, fur: 0, t: Date.now() };
 try {
   const s = JSON.parse(LS.get('cat-save') || 'null');
   if (s) {
@@ -33,7 +33,7 @@ try {
 } catch (e) {}
 const level = b => Math.floor(Math.sqrt(b / 6)) + 1;
 function save() { D.t = Date.now(); LS.set('cat-save', JSON.stringify(D)); }
-window.addEventListener('pagehide', save);
+
 
 // ---------------------------------------------------------------- 语言 / 静音
 function refreshBond() {
@@ -450,7 +450,7 @@ const ballV = new THREE.Vector3();
 function setMode(m) {
   C.mode = m; C.t = 0; C.bites = 0; C.milkDrunk = 0; C.phase = 0;
   glass.visible = m === 'drink'; fish.visible = m === 'eat';
-  if (m !== 'play') { ball.visible = false; }
+  if (m !== 'play') { ball.visible = false; $('rally').hidden=true; }
   C.nightT = m === 'sleep' ? 1 : 0;
   refreshSleepLabel();
   updateActs();
@@ -544,9 +544,34 @@ function annoyed() {
 function wake() {
   say(T('sayWake'), 2000); setMode('yawn'); sfx.yawn();
 }
+const rally={duration:20,points:0,combo:0,delay:0};
+function tapBall(e){
+  const r=canvas.getBoundingClientRect(),p=toScreen(ball.position);
+  const dx=e.clientX-r.left-p.x,dy=e.clientY-r.top-p.y;
+  if(Math.hypot(dx,dy)>Math.max(34,frame.clientWidth*.095))return;
+  if(rally.delay>0 || C.ballLife>=rally.duration)return;
+  // Position on the ball controls its launch direction. Cap the apex below the HUD.
+  const steer=clamp(-dx*.085-ball.position.x*.72,-4,4);
+  ballV.x=Math.abs(steer)<1.25?(ball.position.x<0?1.5:-1.5):steer;
+  ballV.y=Math.sqrt(34*Math.max(0,4.8-ball.position.y));
+  ballV.z=(2.95-ball.position.z)*1.5;
+  rally.delay=.32;
+  const bonus=Math.min(5,++rally.combo);
+  rally.points+=bonus;
+  sp[ball.position.x<0?'aLx':'aRx'].kick(-14);sp.hop.kick(1.3);
+  fx('+'+bonus,ball.position,{d:.66,size:26});sfx.pop(bonus);addStat('mood',.6);
+}
+function endRally(){
+  D.ballBest=Math.max(D.ballBest,rally.points);
+  setMode('idle');
+  if(rally.points){addBond(Math.min(5,rally.points*.15));fxHead('💖');sfx.happy();}
+  say(T('rallyEnd')+' '+rally.points+' · '+T('rallyBest')+' '+D.ballBest,3200);
+  save();
+}
 const ptr = { down: false, zone: null, moved: 0, lx: 0, ly: 0 };
 canvas.addEventListener('pointerdown', e => {
   audio();
+  if(C.mode==='play'){tapBall(e);return;}
   ptr.down = true; ptr.zone = pickZone(e); ptr.moved = 0; ptr.lx = e.clientX; ptr.ly = e.clientY;
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   setLook(e);
@@ -573,19 +598,20 @@ const BUSY = ['drink', 'eat', 'listen', 'talk', 'yawn', 'greet', 'annoyed', 'ref
 function doAct(name) {
   if (!C.started) return;
   audio();
+  if(C.mode==='play' && name!=='ball')return;
   if (name === 'color') {
     D.fur = (D.fur + 1) % FURS.length; setFur(D.fur); sp.squash.kick(3); sfx.happy(); say(T('sayColor'), 1800); fxHead('✨', { d: 1.2 });
     return;
   }
   if (name === 'sleep') {
     if (C.mode === 'sleep') return wake();
-    if (C.mode !== 'idle' && C.mode !== 'play') return;
+    if (C.mode !== 'idle') return;
     setMode('sleep'); say(T('saySleep'), 2200); sfx.sleepy(); return;
   }
   if (C.mode === 'sleep') return wake();
   if (name === 'talk') {
     if (C.mode === 'listen') return cancelListen();
-    if (C.mode !== 'idle' && C.mode !== 'play') return;
+    if (C.mode !== 'idle') return;
     return startListen();
   }
   if (C.mode !== 'idle') { if (!(name === 'ball' && C.mode === 'play')) return; }
@@ -595,10 +621,12 @@ function doAct(name) {
     say(T(name === 'milk' ? 'sayMilk' : 'sayFish'), 2200); sfx.happy();
     milk.scale.y = 1; fish.scale.setScalar(FISH_S);
   } else if (name === 'ball') {
-    if (C.mode === 'play') { C.ballLife = 99; return; }
+    if(C.mode==='play')return endRally();
+    rally.points=rally.combo=rally.delay=0;
+    C.swatCd=.65;$('rally').hidden=false;
     setMode('play'); C.ballLife = 0; ball.visible = true; ball.scale.setScalar(1);
-    ball.position.set(-2.2, 5.6, 1.7); ballV.set(1.4, 0, .2);
-    say(T('sayBall'), 2000); sfx.happy();
+    ball.position.set(-1.75, 3.8, 2.85); ballV.set(1.5, 2, .15);
+    say(T('tapBall'), 1500); sfx.happy();
   }
 }
 document.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => doAct(b.dataset.act)));
@@ -608,8 +636,8 @@ function updateActs() {
     const a = b.dataset.act;
     b.classList.toggle('on', (a === 'sleep' && sleeping) || (a === 'ball' && C.mode === 'play') ||
       (a === 'talk' && (C.mode === 'listen' || C.mode === 'talk')) || (a === 'milk' && C.mode === 'drink') || (a === 'fish' && C.mode === 'eat'));
-    const off = a === 'color' ? false : sleeping ? a !== 'sleep' : busy && !(a === 'talk' && C.mode === 'listen');
-    b.classList.toggle('disabled', off);
+    const off = C.mode==='play' ? a!=='ball' : a === 'color' ? false : sleeping ? a !== 'sleep' : busy && !(a === 'talk' && C.mode === 'listen');
+    b.classList.toggle('disabled', off); b.disabled=off;
   });
 }
 
@@ -629,16 +657,20 @@ async function startListen() {
   if (!c || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(T('sayNoMic'), 2600); return meowSeq(3); }
   setMode('listen'); say(T('sayListen'), 2000);
   const token = ++listenToken;
-  let stream;
+  let stream,timer;
   try {
     stream = await Promise.race([
-      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
+      navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{
+        if(token!==listenToken || C.mode!=='listen'){s.getTracks().forEach(track=>track.stop());return null;}
+        return s;
+      }),
+      new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error('timeout')),15000);})
     ]);
   } catch (e) {
     if (token === listenToken && C.mode === 'listen') { setMode('idle'); say(T('sayMicDeny'), 3600); meowSeq(2); }
     return;
-  }
+  }finally{clearTimeout(timer);}
+  if(!stream)return;
   if (token !== listenToken || C.mode !== 'listen') { stream.getTracks().forEach(t => t.stop()); return; }
   const src = c.createMediaStreamSource(stream), proc = c.createScriptProcessor(2048, 1, 1), sink = c.createGain();
   sink.gain.value = 0;
@@ -672,6 +704,7 @@ function finishMic(st, ok) {
   const dur = 2048 / actx.sampleRate;
   const chunks = st.chunks.slice(0, Math.max(1, st.chunks.length - Math.max(0, Math.floor(st.silent / dur) - 1)));
   setTimeout(() => {
+    if(st!==mic || C.mode!=='listen')return;
     stopMic();
     const len = chunks.reduce((a, b) => a + b.length, 0);
     if (!ok || len / actx.sampleRate < .2) { setMode('idle'); say(T('sayNoVoice'), 1800); return; }
@@ -687,7 +720,7 @@ function playVoice(chunks, len) {
   an.fftSize = 512;
   src.buffer = ab; src.playbackRate.value = 1.85; g.gain.value = peak > 0 ? Math.min(4, .8 / peak) : 1;
   src.connect(an); src.connect(g); g.connect(master);
-  voice = { an, data: new Uint8Array(an.fftSize), level: 0 };
+  voice = { src, an, data: new Uint8Array(an.fftSize), level: 0 };
   setMode('talk');
   src.onended = () => {
     voice = null;
@@ -825,28 +858,26 @@ function updateCat(dt, time) {
       if (t >= 1.1) setMode('idle');
       break;
     case 'play': {
-      C.ballLife += dt;
+      rally.delay-=dt;
+      if(C.ballLife>=rally.duration){endRally();break;}
+      const label='⏱ '+Math.ceil(rally.duration-C.ballLife)+'s   ● '+rally.points+'   ×'+Math.max(1,Math.min(5,rally.combo));
+      if($('rally').textContent!==label)$('rally').textContent=label;
       const P = ball.position;
       ballV.y -= 17 * dt; P.addScaledVector(ballV, dt);
-      if (P.y < .42) { P.y = .42; if (ballV.y < -1.2) { ballV.y *= -.74; sfx.pop(Math.min(6, -ballV.y)); } else ballV.y = 0; ballV.x *= .985; ballV.z *= .985; }
-      if (P.x < -2.5 || P.x > 2.5) { ballV.x *= -1; P.x = clamp(P.x, -2.5, 2.5); }
-      if (P.z < .5 || P.z > 3.6) { ballV.z *= -1; P.z = clamp(P.z, .5, 3.6); }
+      if(P.y<.42){P.y=.42;ballV.y=9.8;rally.combo=0;sfx.pop(1);}
+      if(Math.abs(P.x)>2.32){P.x=clamp(P.x,-2.32,2.32);ballV.x*=-1;}
+      if(P.z<2.4 || P.z>3.1){ballV.z*=-1;P.z=clamp(P.z,2.4,3.1);}
       ball.rotation.x += ballV.z * dt * 2; ball.rotation.z -= ballV.x * dt * 2;
       C.swatCd -= dt;
-      const dx = P.x, dz = P.z - .9;
-      if (C.swatCd <= 0 && Math.hypot(dx, dz) < 2.3 && P.y < 3.2 && ballV.y < 1) {
+      const dx=P.x;
+      if (C.swatCd <= 0 && Math.abs(dx)<1.65 && P.y<1.7 && ballV.y<0 && rally.delay<=0) {
         C.swatCd = .55; const right = dx >= 0;
         sp[right ? 'aRx' : 'aLx'].kick(-22); sp.hop.kick(4); sp.nod.kick(2.5); sfx.swat();
-        ballV.set(-dx * 1.4 + rnd(-1.6, 1.6), rnd(6.5, 8.5), rnd(1, 3));
+        ballV.set(-dx * 1.4 + rnd(-1.6, 1.6), rnd(8.5, 10), rnd(-.6, .6));
         addStat('mood', 1.8); addStat('energy', -.7);
-        if (Math.random() < .3) fxHead('🎾', { d: 1 });
+        if (Math.random() < .3) fxHead('✨', { d: 1 });
       }
       ballScreenLook(); eyeT = 1.08; pupil = 1.2;
-      if (t > 1.5) addBond(dt * .12);
-      if (C.ballLife > 9) {
-        const s = 1 - seg(C.ballLife, 9, 9.5); ball.scale.setScalar(Math.max(.001, s));
-        if (s <= 0) { setMode('idle'); say(T('sayGoodBall'), 2200); addBond(2); fxHead('💖'); }
-      }
       break;
     }
     default: break;
@@ -921,8 +952,8 @@ function updateCat(dt, time) {
   // 昼夜
   C.night += (C.nightT - C.night) * (1 - Math.exp(-dt * 2.4));
   const n = C.night;
-  hemi.intensity = lerp(.9, .38, n); hemi.color.lerpColors(DAY.hemi, NIGHT.hemi, n);
-  sun.intensity = lerp(.85, .25, n); sun.color.lerpColors(DAY.sun, NIGHT.sun, n);
+  hemi.intensity = lerp(.69, .38, n); hemi.color.lerpColors(DAY.hemi, NIGHT.hemi, n);
+  sun.intensity = lerp(.62, .25, n); sun.color.lerpColors(DAY.sun, NIGHT.sun, n);
   lamp.intensity = n * 1.1;
   scene.background.lerpColors(dayBg, nightBg, n);
   skyMat.color.lerpColors(daySky, nightSky, n);
@@ -956,21 +987,28 @@ function startGame() {
 }
 $('btn-start').onclick = startGame;
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === 'KeyM') return toggleMute();
   if (!C.started) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startGame(); } return; }
   const map = { Digit1: 'milk', Digit2: 'fish', Digit3: 'talk', Digit4: 'ball', Digit5: 'sleep', Digit6: 'color' };
   if (map[e.code]) doAct(map[e.code]);
   else if (e.code === 'Space') { e.preventDefault(); if (C.mode === 'idle') meowSeq(1); else if (C.mode === 'sleep') wake(); }
-  else if (e.code === 'Escape') { if (C.mode === 'listen') cancelListen(); }
+  else if (e.code === 'Escape') { if (C.mode === 'listen') cancelListen();else if(C.mode==='play')endRally(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); purr.stop(); } });
+function suspend(){
+  if(C.mode==='listen')cancelListen();
+  if(voice){voice.src.onended=null;voice.src.stop();voice=null;setMode('idle');}
+  ptr.down=false;save();purr.stop();
+}
+window.addEventListener('pagehide',suspend);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else last=performance.now();});
 
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min((now - last) / 1000, .05); last = now;
+  const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05); last=now;
   const time = now / 1000;
   if (!document.hidden) {
+    if(C.mode==='play')C.ballLife+=elapsed;
     C.statT += dt; if (C.statT >= .25) { statsTick(C.statT); C.statT = 0; }
     if (C.started && (C.mode === 'idle')) { idleBehavior(dt); callouts(dt); }
     updateCat(dt, time);

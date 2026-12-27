@@ -46,7 +46,7 @@
 <link rel="icon" href="/favicon.svg" />
 <title>汤姆猫 · 萌宠互动</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=b6194b12" />
+<link rel="stylesheet" href="styles.css?v=5c95189d" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -75,6 +75,7 @@
         </div>
         <div id="bond" class="bond">❤ Lv.1</div>
       </div>
+      <div id="rally" hidden></div>
       <div id="bubble" class="bubble hidden"></div>
       <div id="mic-ind" class="mic-ind hidden"><span data-i18n="listening">👂 我在听…</span><b><u id="mic-level"></u></b></div>
       <div id="fx-layer" class="fx-layer"></div>
@@ -108,6 +109,7 @@
       <div class="card"><h4 data-i18n="opTitle">🎮 玩法</h4><ul>
         <li data-i18n="op1">👆 点一点：戳头、肚子、尾巴、小脚，反应各不同</li>
         <li data-i18n="op2">✋ 按住拖动：摸摸它，会呼噜噜</li>
+        <li data-i18n="rallyTip"></li>
         <li data-i18n="op3">🎤 点「说话」对麦克风讲话，它用萌萌的声音学舌</li>
         <li class="kbd-tip"><kbd>1</kbd>–<kbd>6</kbd> <span data-i18n="op4">快捷动作</span> · <kbd>Space</kbd> <span data-i18n="op5">喵</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span></li></ul></div>
       <div class="card"><h4 data-i18n="goalTitle">🏆 目标</h4><ul class="medals">
@@ -124,6 +126,7 @@
 <script>
 window.GAME_STR = {
   zh: {
+    rallyTip: '🎾 玩球时点击空中的球，20 秒内尽量别让它落地。再点「玩球」结束。', tapBall: '点球，别让它落地！', rallyEnd: '颠球得分', rallyBest: '纪录',
     title: '汤姆猫 · 萌宠互动', name: '汤姆猫', subtitle: '萌宠互动', menuTitle: '汤姆猫',
     intro: '戳一戳、摸一摸、喂一喂，还能跟它说话！',
     start: '🐾 去见汤姆猫',
@@ -162,6 +165,7 @@ window.GAME_STR = {
     sayColor: '新毛色，帅不帅？',
   },
   en: {
+    rallyTip: '🎾 Tap the ball to keep it up for 20s. Press Ball again to finish.', tapBall: 'Tap the ball!', rallyEnd: 'Rally score', rallyBest: 'Best',
     title: 'Talking Cat · Pet Sim', name: 'Talking Cat', subtitle: 'Pet Sim', menuTitle: 'TALKING CAT',
     intro: 'Poke it, pet it, feed it — and talk to it!',
     start: '🐾 Meet the Cat',
@@ -200,6 +204,7 @@ window.GAME_STR = {
     sayColor: 'New fur — how do I look?',
   },
   ja: {
+    rallyTip: '🎾 ボールをタップして20秒間リフティング。もう一度ボールを押すと終了。', tapBall: 'ボールをタップ！', rallyEnd: 'スコア', rallyBest: '最高',
     title: 'しゃべる猫 · ペット育成', name: 'しゃべる猫', subtitle: 'ペット育成', menuTitle: 'しゃべる猫',
     intro: 'つついて、なでて、ごはんをあげて、話しかけよう！',
     start: '🐾 猫に会いに行く',
@@ -238,6 +243,7 @@ window.GAME_STR = {
     sayColor: '新しい毛色、どう？',
   },
   ko: {
+    rallyTip: '🎾 20초간 공을 눌러 바닥에 안 닿게 하세요. 다시 공놀이를 누르면 종료.', tapBall: '공을 눌러요!', rallyEnd: '점수', rallyBest: '최고',
     title: '말하는 고양이 · 펫 키우기', name: '말하는 고양이', subtitle: '펫 키우기', menuTitle: '말하는 고양이',
     intro: '콕콕 찌르고, 쓰다듬고, 먹이고, 말도 걸어보세요!',
     start: '🐾 고양이 만나러 가기',
@@ -278,6 +284,6 @@ window.GAME_STR = {
 };
 </script>
 <script src="lib/three.min.js?v=a13f10ad"></script>
-<script src="game.js?v=d88e4f96"></script>
+<script src="game.js?v=1f5fbe96"></script>
 </body>
 </html>
