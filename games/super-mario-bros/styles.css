@@ -35,3 +35,17 @@ body.is-touch .pad { display: flex; }
   .game-frame .screen.clear-bg { gap: 6px; padding: 10px; }
   .pad button { width: 56px; height: 56px; }
 }
+.lvl-btn .gems { display: block; font: bold 12px/1.1 monospace; color: #128998; letter-spacing: 2px; }
+@media (max-width: 430px) {
+  #pad, #pad .grp { gap: 1.5vw; }
+  #pad button { width: 14vw; height: 14vw; }
+  #pad .small { width: 11vw; height: 11vw; }
+  .game-frame .lvl-btn { padding: 3px !important; }
+  .game-frame .level-select { gap: 4px; }
+}
+body.is-touch .side .key-list { display: none; }
+body.is-touch .side [data-i18n="op2"]::before { content: "A  "; font-weight: 900; color: #de4535; }
+body.is-touch .side [data-i18n="op3"]::before { content: "B  "; font-weight: 900; color: #4681ed; }
+body.is-touch .side [data-i18n="op4"]::before { content: "▼  "; }
+body.is-touch .side [data-i18n="pauseKw"]::before { content: "⏸  "; }
+.lvl-btn.active .gems { color: #096470; }

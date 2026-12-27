@@ -107,3 +107,37 @@ details.seo-about p + p { font-size: 12px; opacity: .85; }
 @media (max-width: 900px) { .kr-info { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .kr-page { padding-left: 8px; padding-right: 8px; } }
 @media (hover: none) and (pointer: coarse) { .kr-screen [data-mode="2"] { display: none; } }   /* 手机没有第二套键位 */
+
+.kr-screen button[data-trial] { background: #147879; border-color: #094647; }
+.kr-frame.trial :is(.item, .rank, [data-k="it"]) { display: none; }
+.kr-frame.trial .tag { display: block; left: 12px; }
+.kr-frame .meter {
+  bottom: 5%; left: 50%; transform: translateX(-50%) skew(-9deg);
+  width: clamp(95px, 22cqw, 245px); background: #081126c9;
+  border-radius: 5px; font: italic 900 clamp(10px, 2.3cqh, 16px) system-ui;
+  text-align: center; letter-spacing: 1px; overflow: hidden;
+}
+.kr-frame .meter:empty { display: none; }
+.kr-frame .meter b { display: block; padding: 2px; }
+.kr-frame .meter i { display: block; height: 5px; background: currentColor; }
+body.is-touch .kr-frame .meter { bottom: 54px; }
+@container (max-width: 490px) {
+  .kr-frame .kr-row { gap: 7px; }
+  .kr-frame .kr-row button { padding: 8px 12px; }
+  .kr-frame .lap, .kr-frame.trial .tag { font-size: 12px; padding: 5px 7px; }
+  .kr-frame .lap { right: 10px; }
+  .kr-frame #touch .tl, .kr-frame #touch .tr { gap: 5px; }
+}
+@container (max-width: 560px) {
+  .kr-frame .kr-title { font-size: min(11cqw, 49px); letter-spacing: 1px; }
+  .kr-frame .kr-sub { font-size: 12px; letter-spacing: 1px; }
+  #count { font-size: min(17cqh, 22cqw); -webkit-text-stroke-width: 3px; align-items: flex-start; padding-top: 37cqh; }
+  body.is-touch .kr-frame .spd {
+    bottom: 94px; right: auto; transform: none; left: 16px;
+    font-size: 23px; padding: 3px 8px; background: #0811269e; border-radius: 8px;
+  }
+  body.is-touch .kr-frame .meter { bottom: 136px; left: 16px; transform: skew(-9deg); }
+  body.is-touch .kr-frame .tbtn { max-width: 18cqw; max-height: 18cqw; }
+  body.is-touch .kr-frame .tbtn.dir, body.is-touch .kr-frame .tbtn.big { max-width: 17cqw; max-height: 17cqw; }
+  body.is-touch #mini { width: 25cqw; height: 25cqw; }
+}
