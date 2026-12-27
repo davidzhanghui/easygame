@@ -55,8 +55,20 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
         <sub><strong>Sky Farm 3D</strong> — Three.js isometric voxel island with day-night &amp; weather</sub>
       </td>
     </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/game-sky-talon.png" width="480" alt="Sky Talon" /><br />
+        <sub><strong>Sky Talon</strong> — Roll past incoming fire and lock on with missiles</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/game-kart-racer.png" width="480" alt="Turbo Drift Kart" /><br />
+        <sub><strong>Turbo Drift Kart</strong> — Race six karts and turn drifts into boosts</sub>
+      </td>
+    </tr>
   </table>
 </div>
+
+[More gameplay screenshots](docs/screenshots/) · Promo covers [16∶9](docs/assets/covers/cover-16x9.png) · [4∶3](docs/assets/covers/cover-4x3.png) · [3∶4](docs/assets/covers/cover-3x4.png)
 
 > **45s Product Film & Live Arcade**: Visit **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** to play all 24 games right away and watch the embedded 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)).
 

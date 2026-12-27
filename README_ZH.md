@@ -42,7 +42,7 @@
       </td>
       <td align="center" width="50%">
         <img src="docs/screenshots/game-raiden.png" width="480" alt="雷电双人街机" /><br />
-        <sub><strong>雷电 RAIDEN</strong> — 六大战区、多阶段 Boss 与双人同屏联机</sub>
+        <sub><strong>雷电 RAIDEN</strong> — 六大战区、多阶段 Boss 与双人同屏合作</sub>
       </td>
     </tr>
     <tr>
@@ -55,8 +55,20 @@
         <sub><strong>浮岛农场 Sky Farm</strong> — Three.js 像素 3D 等距种田与昼夜天气</sub>
       </td>
     </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/game-sky-talon.png" width="480" alt="星隼突击" /><br />
+        <sub><strong>星隼突击</strong> — 翻滚躲避火力，锁定目标发射导弹</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/game-kart-racer.png" width="480" alt="疾风卡丁车" /><br />
+        <sub><strong>疾风卡丁车</strong> — 六车同场竞速，漂移集气加速</sub>
+      </td>
+    </tr>
   </table>
 </div>
+
+[更多游戏截图](docs/screenshots/) · 宣传封面 [16∶9](docs/assets/covers/cover-16x9.png) · [4∶3](docs/assets/covers/cover-4x3.png) · [3∶4](docs/assets/covers/cover-3x4.png)
 
 > **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 24 款游戏并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
 
