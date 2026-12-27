@@ -33,6 +33,7 @@ let cur = null, next = null, shot = null, aim = -Math.PI / 2;
 let score = 0, shots = 0, popped = 0, dropped = 0, misses = 0, missLimit = 6, streak = 0, startCount = 0, sinceRow = 0;
 let pops = [], falls = [], texts = [], bestAtStart = 0, warnShown = false;
 const keys = {};
+let guide = null, bankBonus = 0, touchAim = null;
 const parts = new KIT.Particles();
 
 // ---------------- 网格工具 ----------------
@@ -111,6 +112,8 @@ function refreshQueue() {
 
 // ---------------- 开局 ----------------
 function start(i, isEndless) {
+  guide = null; bankBonus = 0; touchAim = null; aim = -Math.PI / 2;
+  keys.left = keys.right = keys.fine = false;
   endless = !!isEndless; level = i;
   score = shots = popped = dropped = misses = streak = sinceRow = 0;
   pops = []; falls = []; texts = []; parts.clear(); shot = null; warnShown = false;
@@ -135,67 +138,78 @@ function start(i, isEndless) {
 // ---------------- 发射与吸附 ----------------
 function fire() {
   if (mode !== 'play' || shot) return;
-  shot = { x: SX, y: SY, vx: Math.cos(aim) * SPEED, vy: Math.sin(aim) * SPEED, b: cur };
+  // 压顶动画时采用最终网格位置，锁定本次发射的路径和空位。
+  const path = guidePath();
+  if (!path.end) return;
+  shot = { x: SX, y: SY, path, segment: 0, b: cur };
+  guide = null;
   cur = next; next = makeBubble();
   shots++;
   sfx.shoot();
 }
 function swap() {
   if (mode !== 'play' || shot) return;
+  guide = null;
   [cur, next] = [next, cur];
   sfx.swap();
 }
 
-function collides(x, y) {
-  if (y - R <= topY) return true;
-  const rr = Math.round((y - topY - R) / RH);
-  for (let r = Math.max(0, rr - 1); r <= Math.min(grid.length - 1, rr + 1); r++) {
-    for (let c = 0; c < cols(r); c++) {
-      if (!grid[r][c]) continue;
-      const dx = x - cx(r, c), dy = y - cy(r);
-      if (dx * dx + dy * dy < (D - 6) * (D - 6)) return true;
-    }
-  }
-  return false;
-}
-
-function snap(x, y) {
-  const rr = Math.max(0, Math.round((y - topY - R) / RH));
+function snap(x, y, ceiling) {
+  const rr = Math.max(0, Math.round((y - ceiling - R) / RH));
   let best = null, bd = Infinity;
   for (let r = Math.max(0, rr - 1); r <= rr + 1; r++) {
     for (let c = 0; c < cols(r); c++) {
       if (cell(r, c)) continue;
       const supported = r === 0 || nbrs(r, c).some(([a, b]) => cell(a, b));
       if (!supported) continue;
-      const d = Math.hypot(x - cx(r, c), y - cy(r));
+      const d = Math.hypot(x - cx(r, c), y - (ceiling + R + r * RH));
       if (d < bd) { bd = d; best = [r, c]; }
     }
   }
-  return best || [Math.max(0, rr), KIT.clamp(Math.round((x - R) / D), 0, 10)];
+  return best;
 }
 
 function updateShot(dt) {
-  const n = Math.ceil(SPEED * dt / 6);
-  for (let i = 0; i < n; i++) {
-    shot.x += shot.vx * dt / n; shot.y += shot.vy * dt / n;
-    if (shot.x < R) { shot.x = R; shot.vx = Math.abs(shot.vx); sfx.bounce(); }
-    if (shot.x > W - R) { shot.x = W - R; shot.vx = -Math.abs(shot.vx); sfx.bounce(); }
-    if (collides(shot.x, shot.y)) { land(); return; }
+  let travel = SPEED * dt;
+  while (shot && travel > 0) {
+    const [x, y] = shot.path.turns[shot.segment];
+    const dx = x - shot.x, dy = y - shot.y, len = Math.hypot(dx, dy);
+    if (travel < len) {
+      shot.x += travel * dx / len; shot.y += travel * dy / len;
+      return;
+    }
+    travel -= len; shot.x = x; shot.y = y;
+    if (++shot.segment === shot.path.turns.length) land();
+    else sfx.bounce();
   }
 }
 
+// 判定与预览共用同一消除集合。彩虹优先选择最大的相连色团。
+function matching(r, c, bubble) {
+  if (bubble.k === 'bomb') {
+    const group = [[r, c]];
+    each((o, a, b) => {
+      if (Math.hypot(cx(a, b) - cx(r, c), (a - r) * RH) < D * 2.05) group.push([a, b]);
+    });
+    return group;
+  }
+  if (bubble.k === 'rainbow') {
+    const colors = new Set(nbrs(r, c).map(([a, b]) => cell(a, b)?.c).filter(n => n != null));
+    let best = [[r, c]];
+    for (const color of colors) {
+      const group = flood(r, c, color);
+      if (group.length > best.length) best = group;
+    }
+    return best;
+  }
+  const group = flood(r, c, bubble.c);
+  return group.length >= 3 ? group : [];
+}
 function land() {
-  const [r, c] = snap(shot.x, shot.y);
+  const { end: [r, c], turns, group } = shot.path;
   ensureRow(r);
   const b = shot.b;
-  shot = null;
-  if (b.k === 'rainbow') {
-    const tally = {};
-    nbrs(r, c).forEach(([a, d]) => { const o = cell(a, d); if (o && o.k === 'n') tally[o.c] = (tally[o.c] || 0) + 1; });
-    const keysT = Object.keys(tally);
-    b.c = keysT.length ? +keysT.sort((p, q) => tally[q] - tally[p])[0] : 0;
-    b.k = 'n';
-  }
+  shot = null; guide = null;
   grid[r][c] = b;
   b.squish = 1;
 
@@ -204,16 +218,16 @@ function land() {
     sfx.bomb();
     const x0 = cx(r, c), y0 = cy(r);
     parts.burst(x0, y0, { n: 36, color: ['#f2b84b', '#e0603a', '#fff2c8'], speed: 320, size: 6, life: 0.7, gravity: 150 });
-    const hit = [];
-    each((o, a, d) => { if (Math.hypot(cx(a, d) - x0, cy(a) - y0) < D * 2.05) hit.push([a, d]); });
-    removed = popCells(hit, x0, y0);
-  } else {
-    const group = flood(r, c);
-    if (group.length >= 3) removed = popCells(group, cx(r, c), cy(r));
-    else sfx.stick();
   }
+  if (group.length) removed = popCells(group, cx(r, c), cy(r));
+  else sfx.stick();
 
   if (removed) {
+    if (turns.length > 1) {
+      const bonus = 25 * (turns.length - 1);
+      bankBonus += bonus; score += bonus;
+      floatText(cx(r, c), Math.max(100, cy(r)), '+' + bonus, '#ffe281', 19);
+    }
     streak++;
     const fell = removeFloating(false);
     if (streak >= 2) floatText(SX, SY - 120, T('combo', Math.min(streak, 5)), '#f2b84b', 22);
@@ -224,6 +238,7 @@ function land() {
     misses++;
   }
 
+  if (!count()) { checkEnd(); return; }
   if (endless) {
     sinceRow++;
     if (misses >= missLimit || sinceRow >= 9) pushRow();
@@ -237,8 +252,8 @@ function land() {
   checkEnd();
 }
 
-function flood(r, c) {
-  const color = grid[r][c].c, seen = new Set([r + ',' + c]), out = [[r, c]], q = [[r, c]];
+function flood(r, c, color) {
+  const seen = new Set([r + ',' + c]), out = [[r, c]], q = [[r, c]];
   while (q.length) {
     const [a, b] = q.pop();
     for (const [x, y] of nbrs(a, b)) {
@@ -288,7 +303,7 @@ function removeFloating(silent) {
     const pts = n * 20 * (n >= 6 ? 2 : 1);
     score += pts;
     floatText(SX, SY - 160, T('drop', pts), '#5fbf6a', 20);
-    setTimeout(sfx.drop, 150);
+    sfx.drop();
   }
   while (grid.length && grid[grid.length - 1].every(x => !x)) grid.pop();
   return n;
@@ -333,7 +348,11 @@ function checkEnd() {
       setTimeout(() => showPanel(level === LV.length - 1 ? 'win' : 'clear', stars), 900);
     } else {
       // 无尽模式清空了：直接再来 6 行
-      setTimeout(() => { for (let r = 0; r < 6; r++) randomRow(r); mode = 'play'; }, 800);
+      setTimeout(() => {
+        misses = sinceRow = 0; guide = null;
+        for (let r = 0; r < 6; r++) randomRow(r);
+        refreshQueue(); mode = 'play';
+      }, 800);
     }
     return;
   }
@@ -389,7 +408,7 @@ function getSprite(b) {
     const gr = g.createRadialGradient(-6, -7, 2, 0, 0, R);
     gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, COLORS[b.c]); gr.addColorStop(1, DARKS[b.c]);
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R - 1, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.28)'; GLYPH[b.c](g);
+    g.fillStyle = b.c === 1 ? '#995103' : 'rgba(255,255,255,.78)'; GLYPH[b.c](g);
     g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-7, -9, 5.5, 3, -0.6, 0, 7); g.fill();
   });
 }
@@ -407,18 +426,33 @@ function pal() {
     : { bg1: '#fdf7ec', bg2: '#eedfc5', grid: 'rgba(120,90,50,.06)', ink: '#3a2e24', soft: '#8a7660', hud: 'rgba(255,250,240,.78)', line: 'rgba(224,80,60,.5)', ceil: '#d9c4a2', base: '#c9a982', guide: 'rgba(90,60,30,.55)' };
 }
 
-// 瞄准线：模拟最多 3 次墙面反弹，停在第一次碰撞点
+// 逐段求射线与圆、墙、顶边的最早交点。以同一条折线播放动画，帧率不再影响反弹。
 function guidePath() {
-  let x = SX, y = SY, vx = Math.cos(aim), vy = Math.sin(aim);
-  const pts = [];
-  for (let i = 0; i < 900; i++) {
-    x += vx * 5; y += vy * 5;
-    if (x < R) { x = R; vx = Math.abs(vx); }
-    if (x > W - R) { x = W - R; vx = -Math.abs(vx); }
-    if (i % 4 === 0) pts.push([x, y]);
-    if (collides(x, y)) return { pts, end: snap(x, y) };
+  if (guide && guide.angle === aim) return guide;
+  const ceiling = HUD + ceil * RH;
+  let x = SX, y = SY, vx = Math.cos(aim);
+  const vy = Math.sin(aim), turns = [], pts = [];
+  const radius = D - 5;
+  for (let leg = 0; leg < 16; leg++) {
+    const wall = (vx > 0 ? W - R - x : R - x) / vx;
+    const roof = (ceiling + R - y) / vy;
+    let length = Math.min(wall, roof);
+    each((o, a, b) => {
+      const dx = cx(a, b) - x, dy = ceiling + R + a * RH - y;
+      const along = dx * vx + dy * vy, cross = dx * vy - dy * vx;
+      if (along <= 0 || Math.abs(cross) >= radius) return;
+      const entry = along - Math.sqrt(radius ** 2 - cross ** 2);
+      if (entry >= 0 && entry < length) length = entry;
+    });
+    for (let d = 9; d < length; d += 16) pts.push([x + d * vx, y + d * vy]);
+    x += length * vx; y += length * vy; turns.push([x, y]);
+    if (length !== wall || roof <= wall) break;
+    vx *= -1;
   }
-  return { pts, end: null };
+  const end = snap(x, y, ceiling);
+  const group = end ? matching(end[0], end[1], cur) : [];
+  guide = { angle: aim, pts, turns, end, group };
+  return guide;
 }
 
 function draw(now) {
@@ -453,17 +487,26 @@ function draw(now) {
   // 瞄准线
   if (mode === 'play' && !shot) {
     const gp = guidePath();
-    ctx.fillStyle = P.guide;
+    const tint = cur.k === 'n' ? DARKS[cur.c] : P.guide;
+    ctx.fillStyle = tint;
+    for (const [x, y] of gp.turns.slice(0, -1)) {
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+    }
     const off = (now / 40) % 4;
     gp.pts.forEach(([x, y], i) => {
       if (i < 2) return;
-      ctx.globalAlpha = Math.max(0.15, 1 - i / 90);
+      ctx.globalAlpha = Math.max(.45, .95 - i / (gp.pts.length * 2));
       ctx.beginPath(); ctx.arc(x, y, i % 2 === Math.floor(off / 2) % 2 ? 3 : 2.2, 0, 7); ctx.fill();
     });
     ctx.globalAlpha = 1;
     if (gp.end) {
       const [r, c] = gp.end;
-      ctx.strokeStyle = P.guide; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      drawBubble(cur, cx(r, c), cy(r), .94, .48);
+      for (const [a, b] of gp.group) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(cx(a, b), cy(a), R - 3, 0, 7); ctx.stroke();
+      }
+      ctx.strokeStyle = tint; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.arc(cx(r, c), cy(r), R - 2, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     }
   }
@@ -525,10 +568,12 @@ function drawHud(P) {
   ctx.fillText(endless ? '♾️' : LV_EMO[level] + ' ' + (level + 1), W / 2, 33);
   // 下压倒计时圆点
   ctx.textAlign = 'right'; ctx.fillStyle = P.soft; ctx.font = '800 10px system-ui, sans-serif';
-  ctx.fillText(T('hudDrop'), W - 54, 14);
+  ctx.fillText(T('hudDrop'), W - 72, 14);
+  ctx.fillStyle = P.ink; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('◎ ' + shots, 146, 25);
   for (let i = 0; i < missLimit; i++) {
     ctx.fillStyle = i < missLimit - misses ? '#5fbf6a' : 'rgba(224,80,60,.75)';
-    ctx.beginPath(); ctx.arc(W - 54 - i * 11, 33, 4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(W - 76 - i * 11, 33, 4, 0, 7); ctx.fill();
   }
 }
 
@@ -537,8 +582,9 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   if (mode !== 'pause') {
-    if (keys.left) aim -= 1.6 * dt;
-    if (keys.right) aim += 1.6 * dt;
+    const speed = keys.fine ? .32 : 1.6;
+    if (keys.left) aim -= speed * dt;
+    if (keys.right) aim += speed * dt;
     aim = KIT.clamp(aim, -Math.PI + 0.13, -0.13);
     if (shot && mode === 'play') updateShot(dt);
     const target = HUD + ceil * RH;
@@ -560,7 +606,7 @@ function loop(now) {
     parts.update(dt);
     if (mode === 'play' && topY === HUD + ceil * RH && lowestY() > DEADLINE) checkEnd();
   }
-  draw(now);
+  if (mode !== 'pause') draw(now);
   requestAnimationFrame(loop);
 }
 
@@ -600,7 +646,7 @@ function showPanel(kind, stars) {
   t.className = clear || win ? 'clear-title' : 'over-title';
   $('over-stars').innerHTML = stars ? [1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}" style="animation-delay:${i * 0.15}s">⭐</span>`).join('') : '';
   $('over-record').classList.toggle('hidden', !(endless && score > bestAtStart));
-  const rows = [[T('stScore'), score], [T('stShots'), shots], [T('stPopped'), popped], [T('stDropped'), dropped]];
+  const rows = [[T('stScore'), score], [T('banks'), bankBonus], [T('stShots'), shots], [T('stPopped'), popped], [T('stDropped'), dropped]];
   if (endless) rows.push([T('stBest'), Math.max(score, store.get('best', 0))]);
   else rows.push([T('stLevel'), (level + 1) + ' / ' + LV.length]);
   $('over-stats').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
@@ -610,7 +656,9 @@ function showPanel(kind, stars) {
   $('screen-over').classList.remove('hidden');
 }
 function pause(on) {
-  if (on && mode === 'play') { mode = 'pause'; $('screen-pause').classList.remove('hidden'); KIT.stopMusic(); }
+  if (on && mode === 'play') {
+    touchAim = null; keys.left = keys.right = keys.fine = false;
+    mode = 'pause'; $('screen-pause').classList.remove('hidden'); KIT.stopMusic(); }
   else if (!on && mode === 'pause') { mode = 'play'; $('screen-pause').classList.add('hidden'); KIT.music('jewel-glow'); }
 }
 
@@ -634,25 +682,36 @@ function aimAt(p) {
   aim = KIT.clamp(Math.atan2(p.y - SY, p.x - SX), -Math.PI + 0.13, -0.13);
 }
 const nearNext = p => Math.hypot(p.x - (SX + 78), p.y - (SY + 18)) < 30;
-let touchAim = false;
+
 frame.addEventListener('pointerdown', e => {
   if (e.target.closest('.screen, button') || mode !== 'play') return;
   const p = KIT.point(cv, e, W, H);
+  if (touchAim !== null) return;
   if (nearNext(p)) { swap(); return; }
+  if (p.y > SY - 8) return;
   if (e.pointerType === 'mouse') { aimAt(p); fire(); }
-  else { touchAim = true; aimAt(p); }
+  else { touchAim = e.pointerId; frame.setPointerCapture(e.pointerId); aimAt(p); }
 });
 frame.addEventListener('pointermove', e => {
   if (mode !== 'play') return;
-  if (e.pointerType === 'mouse' || touchAim) aimAt(KIT.point(cv, e, W, H));
+  if (e.pointerType === 'mouse' || touchAim === e.pointerId) aimAt(KIT.point(cv, e, W, H));
 });
 window.addEventListener('pointerup', e => {
-  if (touchAim && e.pointerType !== 'mouse') { touchAim = false; fire(); }
+  if (touchAim === e.pointerId) {
+    touchAim = null;
+    const p = KIT.point(cv, e, W, H);
+    if (p.y < SY - 8 && p.x >= 0 && p.x <= W) { aimAt(p); fire(); }
+  }
+});
+for (const ev of ['pointercancel', 'lostpointercapture']) frame.addEventListener(ev, e => {
+  if (e.pointerId === touchAim) touchAim = null;
 });
 
 document.addEventListener('keydown', e => {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const k = e.key;
+  if (e.repeat) { if (k.startsWith('Arrow') || k === ' ') e.preventDefault(); return; }
+  if (k === 'Shift') keys.fine = true;
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = true; e.preventDefault(); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = true; e.preventDefault(); }
   else if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'Enter') {
@@ -662,10 +721,12 @@ document.addEventListener('keydown', e => {
   else if (k === 'p' || k === 'P' || k === 'Escape') pause(mode !== 'pause');
 });
 document.addEventListener('keyup', e => {
+  if (e.key === 'Shift') keys.fine = false;
   const k = e.key;
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
   if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
 });
+window.addEventListener('blur', () => pause(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 
 const syncMute = KIT.mountMute($('btn-mute'));

@@ -38,7 +38,7 @@
 <title>打砖块 · 弹射街机</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
-<link rel="stylesheet" href="styles.css?v=2b3fe189" />
+<link rel="stylesheet" href="styles.css?v=737df712" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -106,6 +106,7 @@
         </div>
       </div>
       <div class="card diff"><h4 data-i18n="tipTitle">🧠 闯关秘诀</h4>
+        <p data-i18n="boostTip"></p>
         <p data-i18n="tipBody">想办法把球送进砖墙上方的空隙，它会在顶上来回弹，一口气清掉一大片！灰色钢砖打不碎，红色爆炸砖能炸开周围一圈，连续击砖不碰球拍会叠加连击倍率。</p></div>
     </aside>
   </section>
@@ -118,6 +119,7 @@
 <script>
 window.GAME_STR = {
   zh: {
+    saves: "护盾救球", boostTip: "移动球拍选择发球角度。球每击碎 12 块砖，底线就能自动救球一次。",
     title: '打砖块 · 弹射街机', name: '打砖块', subtitle: '弹射街机', intro: '接住小球，把砖墙一块块敲碎！',
     pickLevel: '选择关卡', start: '🚀 开始游戏', hintMove: '移动', hintLaunch: '发球 / 射击', pauseKw: '暂停',
     paused: '⏸ 暂停中', resume: '▶ 继续', menu: '菜单', newRecord: '新纪录！',
@@ -137,6 +139,7 @@ window.GAME_STR = {
     names: ['热身', '金字塔', '棋盘', '堡垒', '爱心', '条纹', '入侵者', '迷宫', '钻石', '终极']
   },
   en: {
+    saves: "Shield saves", boostTip: "Move the paddle to aim. Break 12 bricks with the ball to charge a one-use safety net.",
     title: 'Breakout · Arcade', name: 'Breakout', subtitle: 'Arcade Bounce', intro: 'Keep the ball alive and smash the wall brick by brick!',
     pickLevel: 'SELECT LEVEL', start: '🚀 Start Game', hintMove: 'move', hintLaunch: 'launch / fire', pauseKw: 'pause',
     paused: '⏸ Paused', resume: '▶ Resume', menu: 'Menu', newRecord: 'NEW RECORD!',
@@ -156,6 +159,7 @@ window.GAME_STR = {
     names: ['Warm-up', 'Pyramid', 'Checker', 'Fortress', 'Heart', 'Stripes', 'Invader', 'Maze', 'Diamond', 'Finale']
   },
   ja: {
+    saves: "シールド救出", boostTip: "パドルを動かして発射角を調整。ボールで12個壊すと底のシールドが一度だけ守ります。",
     title: 'ブロック崩し · アーケード', name: 'ブロック崩し', subtitle: 'アーケード', intro: 'ボールを打ち返して、ブロックを全部壊そう！',
     pickLevel: 'ステージ選択', start: '🚀 ゲームスタート', hintMove: '移動', hintLaunch: '発射 / ショット', pauseKw: '一時停止',
     paused: '⏸ 一時停止中', resume: '▶ 再開', menu: 'メニュー', newRecord: '新記録！',
@@ -175,6 +179,7 @@ window.GAME_STR = {
     names: ['ウォームアップ', 'ピラミッド', 'チェッカー', '要塞', 'ハート', 'ストライプ', 'インベーダー', '迷路', 'ダイヤ', 'フィナーレ']
   },
   ko: {
+    saves: "보호막 구조", boostTip: "패들을 움직여 발사 각도를 정하세요. 공으로 벽돌 12개를 깨면 바닥 보호막이 한 번 막아 줍니다.",
     title: '벽돌깨기 · 아케이드', name: '벽돌깨기', subtitle: '아케이드', intro: '공을 받아쳐서 벽돌을 하나씩 깨부수세요!',
     pickLevel: '스테이지 선택', start: '🚀 게임 시작', hintMove: '이동', hintLaunch: '발사 / 사격', pauseKw: '일시정지',
     paused: '⏸ 일시정지', resume: '▶ 계속', menu: '메뉴', newRecord: '신기록!',
@@ -197,6 +202,6 @@ window.GAME_STR = {
 </script>
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
-<script src="game.js?v=538398fd"></script>
+<script src="game.js?v=0c968445"></script>
 </body>
 </html>

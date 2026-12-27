@@ -1,6 +1,6 @@
 /* 俄罗斯方块 · 方块狂潮 —— 现代规则（Guideline）
  * 7-bag、SRS 旋转与踢墙、暂存、5 个预览、影子、锁定延迟、T-Spin / B2B / 连击 / 全消，
- * 马拉松 / 40 行冲刺 / 2 分钟限时三种模式。
+ * 马拉松 / 40 行冲刺 / 2 分钟限时以及挖掘计时赛。
  */
 (() => {
 'use strict';
@@ -40,10 +40,14 @@ const KICK180 = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]];
 
 // ---------------- 状态 ----------------
 let state = 'menu', prevState = 'play', mode = store.get('mode', 'marathon'), startLv = store.get('startLv', 1), feel = store.get('feel', 0);
-let grid, bag, queue, cur, hold, holdUsed, level, lines, score, combo, b2b, timeMs, pieces, stats, gravAcc, lockT, lockResets, lowestY, lastRot, kickIdx;
+let grid, queue, cur, hold, holdUsed, level, lines, score, combo, b2b, timeMs, pieces, stats, gravAcc, lockT, lockResets, lowestY, lastRot, kickIdx;
 let clearAnim = null, popups = [], countdown = 0, overAnim = 0, shake = 0, bumpY = 0, best = store.get('best', { marathon: 0, sprint: 0, ultra: 0 }), finished = null;
 const fx = new KIT.Particles();
 const ULTRA_MS = 120000, SPRINT_LINES = 40;
+const timedRace = () => mode === 'sprint' || mode === 'dig';
+const foundation = [3, 3, 7, 7, 5, 5, 1, 1, 4, 4];
+const layersLeft = () => grid ? grid.reduce((n, row) => n + Number(row.includes('G')), 0) : 0;
+const CLEAR_TIME = .18;
 const FEEL = [{ das: 167, arr: 33 }, { das: 110, arr: 0 }];
 
 // ---------------- 声音 ----------------
@@ -74,13 +78,11 @@ function fits(p, rot, x, y) {
 function refill() { const b = ['I', 'O', 'T', 'S', 'Z', 'J', 'L']; for (let i = 6; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } queue.push(...b); }
 function spawn(k) {
   if (!k) { if (queue.length < 7) refill(); k = queue.shift(); }
-  cur = { k, rot: 0, x: k === 'O' ? 3 : 3, y: 0 };
-  if (k === 'I') cur.y = 0;
+  cur = { k, rot: 0, x: 3, y: 0 };
   lockT = 0; lockResets = 0; lowestY = cur.y; lastRot = false; gravAcc = 0;
   if (!fits(cur, 0, cur.x, cur.y)) { cur.y--; if (!fits(cur, 0, cur.x, cur.y)) { gameOver(); return false; } }
   // 预先下落到可见区上沿
   if (fits(cur, 0, cur.x, cur.y + 1)) cur.y++;
-  pieces++;
   return true;
 }
 function grounded() { return !fits(cur, cur.rot, cur.x, cur.y + 1); }
@@ -94,7 +96,7 @@ function tryMove(dx) {
 function rotate(dir) {
   if (!cur || cur.k === 'O') { if (cur) { lastRot = false; } return; }
   const from = cur.rot, to = (from + dir + 4) % 4;
-  const table = dir === 2 ? KICK180.map(k => k) : (cur.k === 'I' ? KICK_I : KICK)[from + '>' + to];
+  const table = dir === 2 ? KICK180 : (cur.k === 'I' ? KICK_I : KICK)[from + '>' + to];
   for (let i = 0; i < table.length; i++) {
     const [kx, ky] = table[i];
     if (fits(cur, to, cur.x + kx, cur.y - ky)) {
@@ -135,6 +137,7 @@ function tSpinType() {
   return front === 2 || kickIdx === 4 ? 2 : 1; // 2 = T-Spin, 1 = Mini
 }
 function lock() {
+  pieces++;
   const ts = tSpinType();
   let above = true;
   for (const [cx, cy] of cells(cur)) { if (cy >= 0) grid[cy][cx] = cur.k; if (cy >= 2) above = false; }
@@ -167,30 +170,46 @@ function lock() {
   } else { if (above) { gameOver(); return; } next(); }
 }
 let lockFlash = [];
-function finishClear() {
+function finishClear(endOfTime = false) {
   const rows = clearAnim.rows; clearAnim = null;
   for (const y of rows) { grid.splice(y, 1); grid.unshift(Array(COLS).fill(null)); }
   const before = level;
   lines += rows.length;
   if (mode === 'marathon') level = Math.max(level, Math.min(20, startLv + Math.floor(lines / 10)));
   if (level > before) { SFX.level(); popup([T('levelUp', level)], true, '#7dffb0'); }
-  if (mode === 'sprint' && lines >= SPRINT_LINES) { finish(); return; }
-  next();
+  if ((mode === 'dig' && !layersLeft()) || (mode === 'sprint' && lines >= SPRINT_LINES)) { finish(); return; }
+  if (!endOfTime) next();
 }
-function next() { if (state === 'play') spawn(); }
+// 开局与消行时预输入，先换块再旋转。硬降不缓存，避免误落。
+let pendingHold = false, pendingRotation = 0;
+function next() {
+  if (state !== 'play' || !spawn()) return;
+  if (pendingHold) doHold();
+  if (pendingRotation && cur) rotate(pendingRotation);
+  pendingHold = false; pendingRotation = 0;
+}
 const gravity = () => Math.pow(0.8 - (level - 1) * 0.007, level - 1); // 秒 / 行
-function popup(lbls, big, col) { popups.push({ lines: lbls, t: 0, big, col: col || (big ? '#ffd84a' : '#ffffff') }); }
+function popup(lbls, big, col) {
+  if (popups.length && popups.at(-1).t < .05) { popups.at(-1).lines.push(...lbls); return; }
+  popups = [];
+  popups.push({ lines: lbls, t: 0, big, col: col || (big ? '#ffd84a' : '#ffffff') }); }
 
 // ---------------- 输入（DAS / ARR） ----------------
 const keys = new Set();
 const KM = {
-  left: ['ArrowLeft', 'KeyA', 'Pad_l', 'Tch_l'], right: ['ArrowRight', 'KeyD', 'Pad_r', 'Tch_r'], soft: ['ArrowDown', 'KeyS', 'Pad_d'],
+  left: ['ArrowLeft', 'KeyA', 'Pad_l', 'Tch_l'], right: ['ArrowRight', 'KeyD', 'Pad_r', 'Tch_r'], soft: ['Tch_d', 'ArrowDown', 'KeyS', 'Pad_d'],
   hard: ['Space', 'KeyW', 'Pad_hard'], cw: ['ArrowUp', 'KeyX', 'KeyK', 'Pad_cw'], ccw: ['KeyZ', 'ControlLeft', 'ControlRight', 'KeyJ', 'Pad_ccw'], r180: ['KeyQ', 'KeyE'], hold: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyL', 'Pad_hold']
 };
 const act = code => { for (const a in KM) if (KM[a].includes(code)) return a; return null; };
 let das = { dir: 0, t: 0, arrT: 0 };
 function press(a) {
-  if (state !== 'play' || countdown > 0 || !cur || clearAnim) { if (a === 'left' || a === 'right') das = { dir: a === 'left' ? -1 : 1, t: 0, arrT: 0 }; return; }
+  if (state !== 'play') return;
+  if (countdown > 0 || clearAnim || !cur) {
+    if (a === 'hold') pendingHold = true;
+    if (a === 'left' || a === 'right') das = { dir: a === 'left' ? -1 : 1, t: 0, arrT: 0 };
+    if (a === 'cw' || a === 'ccw' || a === 'r180') pendingRotation = a === 'cw' ? 1 : a === 'ccw' ? -1 : 2;
+    return;
+  }
   if (a === 'left' || a === 'right') { const d = a === 'left' ? -1 : 1; das = { dir: d, t: 0, arrT: 0 }; tryMove(d); }
   else if (a === 'hard') hardDrop();
   else if (a === 'cw') rotate(1);
@@ -202,8 +221,8 @@ document.addEventListener('keydown', e => {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const a = act(e.code);
   if (a && state === 'play') e.preventDefault();
-  if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
-  if (state === 'menu' && e.code === 'Enter') { newGame(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) togglePause(); return; }
+  if (state === 'menu' && e.code === 'Enter' && !e.target.closest?.('button')) { e.preventDefault(); newGame(); return; }
   if (e.repeat) return;
   keys.add(e.code);
   if (a) press(a);
@@ -235,7 +254,7 @@ function pollPads() {
 // 触屏手势：拖动左右移动、轻点旋转、下滑软降、快速下划硬降、上划暂存
 const tch = { on: false };
 cv.addEventListener('pointerdown', e => {
-  if (state !== 'play' || e.pointerType === 'mouse') return;
+  if (state !== 'play' || tch.on || e.pointerType === 'mouse') return;
   const r = cv.getBoundingClientRect();
   Object.assign(tch, { on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false, cell: r.width / W * CS * 0.9, accX: 0, accY: 0 });
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -255,22 +274,41 @@ cv.addEventListener('pointerup', e => {
   if (!tch.moved && dt < 260 && Math.hypot(dx, dy) < 14) { const r = cv.getBoundingClientRect(); press(e.clientX - r.left < r.width * 0.35 ? 'ccw' : 'cw'); }
 });
 cv.addEventListener('pointercancel', () => { tch.on = false; });
-document.querySelectorAll('#pad [data-a]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); KIT.audio(); if (b.dataset.a === 'pause') togglePause(); else press(b.dataset.a); }));
+function releaseInputs() {
+  keys.clear(); das.dir = 0; tch.on = false;
+  document.querySelectorAll('#pad .held').forEach(b => b.classList.remove('held'));
+}
+document.querySelectorAll('#pad [data-a]').forEach(b => {
+  const action = b.dataset.a;
+  const key = { left: 'Tch_l', right: 'Tch_r', soft: 'Tch_d' }[action];
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); KIT.audio();
+    if (action === 'pause') return togglePause();
+    if (state !== 'play') return;
+    b.setPointerCapture(e.pointerId); b.classList.add('held');
+    if (key) keys.add(key);
+    if (action === 'soft' && !countdown) softDrop();
+    else press(action);
+  });
+  const release = () => { if (key) keys.delete(key); b.classList.remove('held'); };
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, release);
+});
 
 // ---------------- 主循环 ----------------
 function tick() {
+  if (state === 'pause') return;
   if (state !== 'play') { stepFx(); if (state === 'over') overAnim += STEP; return; }
   stepFx();
   if (countdown > 0) {
     const before = Math.ceil(countdown);
     countdown -= STEP;
     if (Math.ceil(countdown) !== before) SFX.count(countdown > 0 ? 660 : 1320);
-    if (countdown <= 0) { spawn(); KIT.music('block-rush'); }
+    if (countdown <= 0) { countdown = 0; next(); KIT.music('block-rush'); }
     return;
   }
   timeMs += STEP * 1000;
-  if (mode === 'ultra' && timeMs >= ULTRA_MS) { timeMs = ULTRA_MS; finish(); return; }
-  if (clearAnim) { clearAnim.t += STEP; if (clearAnim.t > 0.28) finishClear(); return; }
+  if (mode === 'ultra' && timeMs >= ULTRA_MS) { timeMs = ULTRA_MS; if (clearAnim) finishClear(true); finish(); return; }
+  if (clearAnim) { clearAnim.t += STEP; if (clearAnim.t >= CLEAR_TIME) finishClear(); return; }
   if (!cur) return;
   // DAS / ARR
   const F = FEEL[feel];
@@ -315,10 +353,10 @@ function block(x, y, k, s = CS, alpha = 1) {
   c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x + 3, y + 3, s - 6, Math.max(2, s * 0.1));
   c.globalAlpha = 1;
 }
-function miniPiece(k, cx, cy, s) {
+function miniPiece(k, cx, cy, s, alpha = 1) {
   const sh = SHAPES[k][0], xs = sh.map(p => p[0]), ys = sh.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs) + 1, h = Math.max(...ys) - Math.min(...ys) + 1;
-  for (const [x, y] of sh) block(cx - w * s / 2 + (x - Math.min(...xs)) * s, cy - h * s / 2 + (y - Math.min(...ys)) * s, k, s);
+  for (const [x, y] of sh) block(cx - w * s / 2 + (x - Math.min(...xs)) * s, cy - h * s / 2 + (y - Math.min(...ys)) * s, k, s, alpha);
 }
 function hue() { return (200 + ((level || 1) - 1) * 23) % 360; }
 function render() {
@@ -347,7 +385,7 @@ function render() {
       block(BX + x * CS, BY + (y - 2) * CS, gray ? 'G' : k);
     }
     if (clearAnim) {
-      const k = clearAnim.t / 0.28;
+      const k = Math.min(1, clearAnim.t / CLEAR_TIME);
       for (const y of clearAnim.rows) {
         c.fillStyle = `rgba(255,255,255,${0.9 * (1 - k)})`;
         const w = COLS * CS * (1 - k * 0.6);
@@ -364,7 +402,17 @@ function render() {
     }
     if (cur && state !== 'over') {
       let gy = cur.y; while (fits(cur, cur.rot, cur.x, gy + 1)) gy++;
-      for (const [x, y] of cells(cur, cur.rot, cur.x, gy)) if (y >= 2) {
+      const landing = cells(cur, cur.rot, cur.x, gy);
+      for (const x of new Set(landing.map(p => p[0]))) {
+        const y = Math.max(2, cur.y + 2), bottom = Math.min(...landing.filter(p => p[0] === x).map(p => p[1]));
+        c.fillStyle = COLOR[cur.k] + '12';
+        if (bottom > y) c.fillRect(BX + x * CS, BY + (y - 2) * CS, CS, (bottom - y) * CS);
+      }
+      for (const y of new Set(landing.map(p => p[1]))) {
+        if (y < 2 || !grid[y].every((v, x) => v || landing.some(([a, b]) => a === x && b === y))) continue;
+        c.fillStyle = '#a6fff2'; c.fillRect(BX, BY + (y - 1) * CS - 3, CS * COLS, 3);
+      }
+      for (const [x, y] of landing) if (y >= 2) {
         c.fillStyle = COLOR[cur.k] + '30'; c.fillRect(BX + x * CS + 1, BY + (y - 2) * CS + 1, CS - 2, CS - 2);
         c.strokeStyle = COLOR[cur.k] + 'aa'; c.lineWidth = 1.5; c.strokeRect(BX + x * CS + 2, BY + (y - 2) * CS + 2, CS - 4, CS - 4);
       }
@@ -375,12 +423,13 @@ function render() {
   c.restore();
   // 侧栏
   panelBox(12, BY, 96, 84, 'HOLD');
-  if (hold) { c.globalAlpha = holdUsed ? 0.35 : 1; miniPiece(hold, 60, BY + 50, 18); c.globalAlpha = 1; }
+  if (hold) miniPiece(hold, 60, BY + 50, 18, holdUsed ? .32 : 1);
   panelBox(W - 108, BY, 96, 300, 'NEXT');
   if (queue) queue.slice(0, 5).forEach((k, i) => miniPiece(k, W - 60, BY + 52 + i * 56 - (i ? 0 : 0), i === 0 ? 20 : 15));
   // 数据
   const st = [];
-  if (mode === 'sprint') st.push(['LINES', Math.min(lines || 0, SPRINT_LINES) + '/' + SPRINT_LINES], ['TIME', fmt(timeMs || 0)]);
+  if (mode === 'dig') st.push([T('layers'), layersLeft() + ' / ' + foundation.length], ['TIME', fmt(timeMs || 0)]);
+  else if (mode === 'sprint') st.push(['LINES', Math.min(lines || 0, SPRINT_LINES) + '/' + SPRINT_LINES], ['TIME', fmt(timeMs || 0)]);
   else if (mode === 'ultra') st.push(['TIME', fmt(Math.max(0, ULTRA_MS - (timeMs || 0)))], ['LINES', lines || 0]);
   else st.push(['LEVEL', level || startLv], ['LINES', lines || 0], ['TIME', fmt(timeMs || 0)]);
   st.unshift(['SCORE', (score || 0).toLocaleString()]);
@@ -392,8 +441,23 @@ function render() {
   if (combo > 0 && state === 'play') { c.fillStyle = '#ffd84a'; c.font = 'bold 14px ' + NUMF; c.fillText(T('combo', combo), 14, BY + 104 + st.length * 58); }
   if (b2b && state === 'play') { c.fillStyle = '#7dffb0'; c.font = 'bold 13px ' + NUMF; c.fillText('B2B', 14, BY + 124 + st.length * 58); }
   // 右下：模式与最佳
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'bold 11px ' + NUMF; c.textAlign = 'left'; c.fillText(T('modeNames')[mode].toUpperCase(), W - 106, BY + 316);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'bold 11px ' + NUMF; c.textAlign = 'left'; c.fillText((mode === 'dig' ? T('dig') : T('modeNames')[mode]).toUpperCase(), W - 106, BY + 316);
   c.fillStyle = '#ffd84a'; c.font = 'bold 13px ' + NUMF; c.fillText('BEST ' + bestText(), W - 106, BY + 334);
+  if (state === 'play' && grid) {
+    const ratio = mode === 'dig' ? 1 - layersLeft() / foundation.length : mode === 'sprint' ? lines / SPRINT_LINES :
+      mode === 'ultra' ? 1 - timeMs / ULTRA_MS : (lines % 10) / 10;
+    const left = W - 106;
+    c.fillStyle = '#ffffff21'; c.fillRect(left, BY + 363, 90, 6);
+    c.fillStyle = '#74f4db'; c.fillRect(left, BY + 363, Math.min(1, ratio) * 90, 6);
+    c.font = 'bold 14px ' + NUMF;
+    c.fillText((pieces / Math.max(1, timeMs / 1000)).toFixed(2) + ' PPS', left, BY + 386);
+    if (cur && grounded()) {
+      c.fillStyle = '#ffbc58'; c.fillRect(BX, BY + VIS * CS + 8, COLS * CS * Math.max(0, 1 - lockT / .5), 4);
+    }
+    if (pendingHold || pendingRotation) {
+      c.fillStyle = '#ffde85'; c.fillText([pendingHold ? 'HOLD' : '', pendingRotation ? '↻ ' + pendingRotation * 90 + '°' : ''].join(' '), 14, BY + 430);
+    }
+  }
   fx.draw(c);
   // 弹出文字
   for (const p of popups) {
@@ -418,8 +482,11 @@ function panelBox(x, y, w, h, title) {
   c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; KIT.roundRect(c, x + 0.5, y + 0.5, w - 1, h - 1, 10); c.stroke();
   c.fillStyle = 'rgba(255,255,255,.6)'; c.font = 'bold 11px ' + NUMF; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(title, x + w / 2, y + 7);
 }
-const fmt = ms => { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
-function bestText() { const b = best[mode]; if (!b) return '—'; return mode === 'sprint' ? fmt(b) : b.toLocaleString(); }
+const fmt = ms => {
+  const ticks = Math.round(ms / 10);
+  return Math.floor(ticks / 6000) + ':' + ((ticks % 6000) / 100).toFixed(2).padStart(5, '0');
+};
+function bestText() { const b = best[mode]; if (!b) return '—'; return timedRace() ? fmt(b) : b.toLocaleString(); }
 let acc = 0, last = performance.now();
 function frame(now) {
   acc += Math.min(0.1, (now - last) / 1000); last = now;
@@ -433,7 +500,12 @@ function frame(now) {
 function newGame() {
   hideScreens(); KIT.audio(); KIT.stopMusic();
   grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-  bag = []; queue = []; refill(); refill();
+  if (mode === 'dig') foundation.forEach((hole, i) => {
+    const row = grid[ROWS - foundation.length + i];
+    row.fill('G'); row[hole] = null;
+  });
+  pendingHold = false; pendingRotation = 0; releaseInputs();
+  queue = []; refill(); refill();
   cur = null; hold = null; holdUsed = false; level = mode === 'marathon' ? startLv : 1; lines = 0; score = 0; combo = -1; b2b = false; timeMs = 0; pieces = 0;
   stats = { tetris: 0, tspins: 0, maxCombo: 0 }; gravAcc = 0; clearAnim = null; popups = []; lockFlash = []; trail = null; fx.clear(); overAnim = 0; finished = null;
   das = { dir: 0, t: 0, arrT: 0 };
@@ -451,10 +523,10 @@ function finish() {
   setTimeout(() => showResult(true), 900);
 }
 function showResult(done) {
-  const val = mode === 'sprint' ? (done ? timeMs : 0) : score;
+  const val = timedRace() ? (done ? timeMs : 0) : score;
   let rec = false;
-  if (val && (mode === 'sprint' ? (!best.sprint || val < best.sprint) : val > (best[mode] || 0))) { best[mode] = val; store.set('best', best); rec = true; }
-  $('over-title').textContent = done ? (mode === 'sprint' ? T('sprintDone') : T('timeUp')) : 'GAME OVER';
+  if (val && (timedRace() ? (!best[mode] || val < best[mode]) : val > (best[mode] || 0))) { best[mode] = val; store.set('best', best); rec = true; }
+  $('over-title').textContent = done ? (mode === 'dig' ? T('dug') : mode === 'sprint' ? T('sprintDone') : T('timeUp')) : 'GAME OVER';
   $('over-title').className = done ? 'clear-title' : 'over-title';
   $('over-emo').textContent = done ? '🏁' : '🧱';
   $('over-record').classList.toggle('hidden', !rec);
@@ -467,6 +539,7 @@ function showResult(done) {
   $('screen-over').classList.remove('hidden');
 }
 function togglePause() {
+  releaseInputs();
   if (state === 'play') { prevState = state; state = 'pause'; $('screen-pause').classList.remove('hidden'); KIT.stopMusic(); }
   else if (state === 'pause') { state = 'play'; $('screen-pause').classList.add('hidden'); if (!countdown) KIT.music('block-rush'); last = performance.now(); }
 }
@@ -477,7 +550,7 @@ function renderMenu() {
   document.querySelectorAll('#lv-seg button').forEach(b => b.classList.toggle('on', +b.dataset.l === startLv));
   document.querySelectorAll('#feel-seg button').forEach(b => b.classList.toggle('on', +b.dataset.f === feel));
   $('lv-wrap').classList.toggle('hidden', mode !== 'marathon');
-  $('mode-desc').textContent = T('modeDesc')[mode];
+  $('mode-desc').textContent = mode === 'dig' ? T('digDesc') : T('modeDesc')[mode];
   $('menu-best').textContent = T('bestLbl', bestText());
 }
 document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; store.set('mode', mode); renderMenu(); });

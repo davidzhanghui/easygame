@@ -35,7 +35,12 @@ const paddle = { x: W / 2, tx: W / 2, w: 86 };
 const fx = { E: 0, L: 0, F: 0, C: 0, S: 0, X: 0 };
 let combo = 0, maxCombo = 0, broken = 0, shake = 0, laserCd = 0, flash = 0, clearAt = 0, bestAtStart = 0;
 const keys = {};
-let fireHeld = false;
+let fireHeld = false, touch = null, beforePause = 'ready';
+let blasts = [], charge = 0, saved = 0, totalBricks = 0;
+const SHIELD_COST = 12;
+function resetInput() {
+  fireHeld = false; touch = null; keys.left = keys.right = false;
+}
 const parts = new KIT.Particles();
 
 // ---------------- 音效 ----------------
@@ -82,8 +87,11 @@ function newBall() {
 
 function startLevel(i, fresh) {
   level = i;
-  if (fresh) { score = 0; lives = 3; broken = 0; maxCombo = 0; bestAtStart = store.get('best', 0); }
+  resetInput(); blasts = []; charge = 0;
+  shake = flash = laserCd = 0; paddle.w = 86;
+  if (fresh) { saved = 0; score = 0; lives = 3; broken = 0; maxCombo = 0; bestAtStart = store.get('best', 0); }
   loadLevel(i);
+  totalBricks = bricks.filter(b => b.type !== 'm').length;
   drops = []; bolts = []; texts = []; parts.clear();
   Object.keys(fx).forEach(k => { fx[k] = 0; });
   combo = 0; lvT = 0; clearAt = 0; paddle.x = paddle.tx = W / 2;
@@ -94,12 +102,18 @@ function startLevel(i, fresh) {
   KIT.music('arcade-run');
 }
 
+// 贴拍时位置决定发球角，预览和实际发射共用同一个方向。
+function launchAngle(b) {
+  const bias = (W / 2 - paddle.x) / (W / 2 - paddle.w / 2);
+  const offset = b.off / (paddle.w / 2);
+  return KIT.clamp(14 + 48 * bias + 40 * offset, -62, 62) * Math.PI / 180;
+}
 function launch() {
+  if ((mode !== 'ready' && mode !== 'play') || clearAt) return;
   let any = false;
   for (const b of balls) {
     if (!b.stuck) continue;
-    const k = KIT.clamp(b.off / (paddle.w / 2), -1, 1);
-    const a = (k * 55 + (k === 0 ? (Math.random() - 0.5) * 20 : 0)) * Math.PI / 180;
+    const a = launchAngle(b);
     const sp = baseSpeed();
     b.vx = Math.sin(a) * sp; b.vy = -Math.cos(a) * sp; b.stuck = false;
     any = true;
@@ -120,6 +134,7 @@ function damage(b, fromBall, pierce) {
   if (b.hp > 0) { sfx.hard(); score += 10; return; }
   b.alive = false;
   broken++;
+  if (fromBall) charge = Math.min(SHIELD_COST, charge + 1);
   if (fromBall) { combo++; maxCombo = Math.max(maxCombo, combo); }
   const mult = Math.min(8, 1 + Math.floor(combo / 3));
   const base = b.type === 'h' ? 80 : b.type === 'H' ? 120 : b.type === 'x' ? 70 : 50;
@@ -137,12 +152,19 @@ function explode(b) {
   flash = 0.18;
   parts.burst(b.x + b.w / 2, b.y + b.h / 2, { n: 34, color: ['#f2b84b', '#e0603a', '#fff2c8'], speed: 300, size: 6, life: 0.7, gravity: 120 });
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  setTimeout(() => {
+  blasts.push({ cx, cy, delay: .07 });
+}
+function updateBlasts(dt) {
+  for (let i = blasts.length - 1; i >= 0; i--) {
+    const event = blasts[i];
+    if ((event.delay -= dt) > 0) continue;
+    blasts.splice(i, 1);
     for (const o of bricks) {
       if (!o.alive || o.type === 'm') continue;
-      if (Math.abs(o.x + o.w / 2 - cx) <= BW * 1.05 && Math.abs(o.y + o.h / 2 - cy) <= BH * 1.05) damage(o, false, true);
+      if (Math.abs(o.x + o.w / 2 - event.cx) <= BW * 1.05 &&
+          Math.abs(o.y + o.h / 2 - event.cy) <= BH * 1.05) damage(o, false, true);
     }
-  }, 70);
+  }
 }
 
 function spawnDrop(x, y) {
@@ -189,10 +211,14 @@ function loseLife() {
 }
 
 // ---------------- 碰撞 ----------------
-function hitRect(b, r) {
+function contact(b, r) {
   const nx = KIT.clamp(b.x, r.x, r.x + r.w), ny = KIT.clamp(b.y, r.y, r.y + r.h);
   const dx = b.x - nx, dy = b.y - ny;
-  return dx * dx + dy * dy < b.r * b.r;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= b.r * b.r || !d2) return null;
+  const d = Math.sqrt(d2), x = dx / d, y = dy / d;
+  const approach = b.vx * x + b.vy * y;
+  return { x, y, approach, depth: b.r - d };
 }
 
 function stepBall(b, dt) {
@@ -205,9 +231,14 @@ function stepBall(b, dt) {
     else if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); sfx.wall(); }
     if (b.y < HUD + b.r) { b.y = HUD + b.r; b.vy = Math.abs(b.vy); sfx.wall(); }
 
+    if (charge === SHIELD_COST && b.vy > 0 && b.y + b.r >= H - 11 && b.y <= H - 5) {
+      b.y = H - 11 - b.r; b.vy = -Math.abs(b.vy);
+      charge = 0; saved++; sfx.paddle();
+      parts.burst(b.x, b.y, { n: 18, color: ['#46d5c7', '#fff'], gravity: -50, speed: 140, life: .4 });
+    }
     // 球拍
     const hw = paddle.w / 2;
-    if (b.vy > 0 && b.y + b.r >= PY && b.y - b.r <= PY + 14 && b.x >= paddle.x - hw - b.r && b.x <= paddle.x + hw + b.r) {
+    if (b.vy > 0 && b.y + b.r >= PY && b.y <= PY + 4 && b.x >= paddle.x - hw - b.r && b.x <= paddle.x + hw + b.r) {
       const k = KIT.clamp((b.x - paddle.x) / hw, -1, 1);
       const a = k * 62 * Math.PI / 180;
       const v = baseSpeed();
@@ -216,22 +247,24 @@ function stepBall(b, dt) {
       combo = 0;
       sfx.paddle();
       parts.burst(b.x, PY, { n: 5, color: '#fff2d8', speed: 90, size: 3, life: 0.3, angle: -Math.PI / 2, spread: 2 });
-      if (fx.C > 0) { b.stuck = true; b.off = b.x - paddle.x; b.vx = b.vy = 0; return; }
+      if (fx.C > 0) { b.stuck = true; b.off = KIT.clamp(b.x - paddle.x, -hw + b.r, hw - b.r); b.trail = []; b.vx = b.vy = 0; return; }
       continue;
     }
 
-    // 砖块：每个子步最多处理一块
-    for (const r of bricks) {
-      if (!r.alive || !hitRect(b, r)) continue;
-      const pierce = fx.F > 0 && r.type !== 'm';
-      damage(r, true, pierce);
-      if (!pierce) {
-        const ox = Math.min(b.x + b.r - r.x, r.x + r.w - (b.x - b.r));
-        const oy = Math.min(b.y + b.r - r.y, r.y + r.h - (b.y - b.r));
-        if (ox < oy) { b.vx = b.x < r.x + r.w / 2 ? -Math.abs(b.vx) : Math.abs(b.vx); }
-        else { b.vy = b.y < r.y + r.h / 2 ? -Math.abs(b.vy) : Math.abs(b.vy); }
-      }
-      break;
+    // 接缝处选穿入最深的接触面，只在朝向该面的瞬间扣血，避免一撞多次。
+    let target = null, hit = null;
+    for (const brick of bricks) {
+      if (!brick.alive || Math.abs(b.y - brick.y - BH / 2) >= BH / 2 + b.r) continue;
+      const normal = contact(b, brick);
+      if (!normal) continue;
+      if (fx.F > 0 && brick.type !== 'm') { damage(brick, true, true); continue; }
+      if (normal.approach < 0 && (!hit || normal.depth > hit.depth)) { hit = normal; target = brick; }
+    }
+    if (hit) {
+      damage(target, true, false);
+      b.x += hit.x * (hit.depth + .01); b.y += hit.y * (hit.depth + .01);
+      b.vx -= 2 * hit.approach * hit.x;
+      b.vy -= 2 * hit.approach * hit.y;
     }
     // 防止近水平死循环
     if (Math.abs(b.vy) < sp * 0.18) { b.vy = (b.vy < 0 ? -1 : 1) * sp * 0.18; }
@@ -244,6 +277,7 @@ function stepBall(b, dt) {
 
 // ---------------- 主循环 ----------------
 function update(dt) {
+  if (mode === 'pause') return;
   parts.update(dt);
   for (let i = texts.length - 1; i >= 0; i--) { texts[i].age += dt; if (texts[i].age > texts[i].life) texts.splice(i, 1); }
   shake = Math.max(0, shake - dt);
@@ -251,6 +285,12 @@ function update(dt) {
   for (const b of bricks) b.hit = Math.max(0, b.hit - dt);
   if (mode !== 'ready' && mode !== 'play') return;
 
+  if (clearAt > 0) {
+    clearAt -= dt;
+    if (clearAt <= 0) levelClear();
+    return;
+  }
+  updateBlasts(dt);
   if (mode === 'play') lvT += dt;
   for (const k in fx) fx[k] = Math.max(0, fx[k] - dt);
   paddle.w += (paddleW() - paddle.w) * Math.min(1, dt * 10);
@@ -268,13 +308,13 @@ function update(dt) {
   }
 
   for (const b of balls) {
-    if (b.stuck) { b.x = paddle.x + b.off; b.y = PY - b.r; continue; }
+    if (b.stuck) { b.off = KIT.clamp(b.off, -paddle.w / 2 + b.r, paddle.w / 2 - b.r); b.x = paddle.x + b.off; b.y = PY - b.r; continue; }
     stepBall(b, dt);
     b.trail.push(b.x, b.y);
     if (b.trail.length > 16) b.trail.splice(0, 2);
   }
   balls = balls.filter(b => b.y < H + 20);
-  if (!balls.length) { loseLife(); return; }
+
 
   for (let i = bolts.length - 1; i >= 0; i--) {
     const z = bolts[i];
@@ -293,22 +333,24 @@ function update(dt) {
     else if (d.y > H + 20) drops.splice(i, 1);
   }
 
-  if (mode === 'play' && !breakable() && !clearAt) {
-    clearAt = performance.now();
-    setTimeout(levelClear, 650);
+  if (!breakable()) {
+    mode = 'play'; clearAt = .55;
+    return;
   }
+  if (!balls.length && !blasts.length) loseLife();
 }
 
 function levelClear() {
   clearAt = 0;
   if (mode !== 'play') return;
   score += 500 + lives * 100;
+  if (score > store.get('best', 0)) store.set('best', score);
   sfx.clear();
   const unlocked = store.get('unlocked', 0);
   if (level + 1 > unlocked && level + 1 < LEVELS.length) store.set('unlocked', level + 1);
-  for (let k = 0; k < 5; k++) setTimeout(() => parts.burst(KIT.rand(60, W - 60), KIT.rand(120, 300), {
+  for (let k = 0; k < 5; k++) parts.burst(KIT.rand(60, W - 60), KIT.rand(120, 300), {
     n: 24, color: ['#f2b84b', '#e0703a', '#78c06a', '#56a8e0', '#a58de8'], shape: 'square', speed: 240, life: 1.2, size: 6, gravity: 320
-  }), k * 140);
+  });
   if (level === LEVELS.length - 1) gameOver(true);
   else showPanel('clear');
 }
@@ -365,8 +407,27 @@ function drawBrick(b, P) {
   }
 }
 
+function drawGuide(b, P) {
+  const a = launchAngle(b);
+  ctx.save();
+  ctx.strokeStyle = fx.C ? '#b07aff' : P.pad1;
+  ctx.setLineDash([4, 8]); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(b.x, b.y);
+  let x = b.x, y = b.y, dx = Math.sin(a) * 4;
+  const probe = { r: b.r, vx: dx, vy: -Math.cos(a) * 4 };
+  for (let i = 0; i < 320; i++) {
+    x += dx; y -= Math.cos(a) * 4;
+    if (x <= b.r || x >= W - b.r) {
+      x = KIT.clamp(x, b.r, W - b.r); ctx.lineTo(x, y); dx = -dx;
+    }
+    probe.x = x; probe.y = y;
+    if (y < HUD + b.r || (y < BY + 230 && bricks.some(r => r.alive && Math.abs(r.y - y) < BH + b.r && contact(probe, r)))) break;
+  }
+  ctx.lineTo(x, y); ctx.stroke();
+  ctx.setLineDash([]); ctx.beginPath(); ctx.arc(x, y, b.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
 function draw() {
-  const P = pal(), now = performance.now();
+  const P = pal();
   ctx.save();
   if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 14, (Math.random() - 0.5) * shake * 14);
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -408,6 +469,7 @@ function draw() {
 
   // 球
   for (const b of balls) {
+    if (b.stuck && !clearAt) drawGuide(b, P);
     const fire = fx.F > 0;
     for (let i = 0; i < b.trail.length; i += 2) {
       const k = i / b.trail.length;
@@ -438,9 +500,20 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  if (mode === 'ready' && Math.floor(now / 500) % 2 === 0) {
+  ctx.fillStyle = P.soft; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('◆ ' + charge + ' / ' + SHIELD_COST, 12, H - 15);
+  ctx.fillStyle = 'rgba(80,120,140,.22)'; ctx.fillRect(8, H - 10, W - 16, 4);
+  ctx.fillStyle = charge === SHIELD_COST ? '#19bfaf' : '#269d9c';
+  ctx.fillRect(8, H - 10, (W - 16) * charge / SHIELD_COST, 4);
+  if (combo >= 3) {
+    ctx.textAlign = 'right'; ctx.font = 'bold 15px system-ui';
+    ctx.fillText('×' + Math.min(8, 1 + Math.floor(combo / 3)) + '  ·  ' + combo + ' HIT', W - 12, H - 15);
+  }
+  if (mode === 'ready') {
     ctx.font = '700 15px "PingFang SC", system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = P.soft; ctx.fillText(T('launch'), W / 2, PY - 60);
+    ctx.lineWidth = 5; ctx.strokeStyle = P.bg2;
+    ctx.strokeText(T('launch'), W / 2, PY - 60);
+    ctx.fillStyle = P.ink; ctx.fillText(T('launch'), W / 2, PY - 60);
   }
   ctx.restore();
 
@@ -461,7 +534,11 @@ function drawHud(P) {
   ctx.fillStyle = P.ink; ctx.font = '400 19px "AMG Display", system-ui, sans-serif';
   ctx.fillText(EMO[level] + ' ' + (level + 1), W / 2, 34);
   ctx.textAlign = 'right'; ctx.font = '14px system-ui, "Apple Color Emoji", sans-serif';
-  ctx.fillText('❤️'.repeat(Math.max(0, Math.min(lives, 6))), W - 52, 26);
+  ctx.fillText('❤️ × ' + lives, W - 76, 26);
+  const left = bricks.reduce((sum, r) => sum + Number(r.alive && r.type !== 'm'), 0);
+  ctx.fillStyle = '#26a99a'; ctx.fillRect(0, HUD - 3, W * (1 - left / Math.max(1, totalBricks)), 3);
+  ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.fillStyle = P.soft;
+  ctx.fillText('▰ ' + left, 156, 25);
   // 生效中的道具：小图标 + 剩余时间条
   let ix = 12;
   for (const k of ['E', 'X', 'L', 'F', 'C', 'S']) {
@@ -476,18 +553,22 @@ function drawHud(P) {
   }
 }
 
-let last = performance.now();
+const STEP = 1 / 120;
+let last = performance.now(), debt = 0;
 function loop(now) {
-  const dt = Math.min(0.033, (now - last) / 1000); last = now;
-  if (mode !== 'pause') update(dt);
-  draw();
+  if (mode !== 'pause') {
+    debt += KIT.clamp((now - last) / 1000, 0, .1);
+    while (debt >= STEP) { update(STEP); debt -= STEP; }
+    draw();
+  }
+  last = now;
   requestAnimationFrame(loop);
 }
 
 // ---------------- 界面 ----------------
 function hideScreens() { ['screen-menu', 'screen-pause', 'screen-over'].forEach(id => $(id).classList.add('hidden')); }
 function showMenu() {
-  mode = 'menu';
+  mode = 'menu'; resetInput(); blasts = []; charge = 0;
   KIT.stopMusic();
   hideScreens();
   loadLevel(pick); balls = []; drops = []; bolts = []; texts = [];
@@ -521,7 +602,7 @@ function showPanel(kind) {
   $('over-stats').innerHTML =
     `<span>${T('stScore')}</span><b>${score}</b><span>${T('stLevel')}</span><b>${level + 1} / ${LEVELS.length}</b>` +
     `<span>${T('stBricks')}</span><b>${broken}</b><span>${T('stCombo')}</span><b>${maxCombo}</b>` +
-    `<span>${T('stBest')}</span><b>${best}</b>`;
+    `<span>${T('saves')}</span><b>${saved}</b><span>${T('stBest')}</span><b>${best}</b>`;
   const btn = $('btn-retry');
   btn.textContent = isClear ? T('next') : win ? T('again') : T('retry');
   btn.dataset.kind = kind;
@@ -529,10 +610,10 @@ function showPanel(kind) {
   $('screen-over').classList.remove('hidden');
 }
 function pause(on) {
-  if (on && (mode === 'play' || mode === 'ready')) { mode = 'pause'; $('screen-pause').classList.remove('hidden'); KIT.stopMusic(); }
+  if (on && (mode === 'play' || mode === 'ready')) { beforePause = mode; resetInput(); mode = 'pause'; $('screen-pause').classList.remove('hidden'); KIT.stopMusic(); }
   else if (!on && mode === 'pause') {
     $('screen-pause').classList.add('hidden');
-    mode = balls.some(b => !b.stuck) ? 'play' : 'ready';
+    mode = beforePause; last = performance.now();
     KIT.music('arcade-run');
   }
 }
@@ -549,26 +630,33 @@ $('btn-quit').onclick = showMenu;
 $('btn-resume').onclick = () => pause(false);
 $('btn-pause').onclick = e => { e.stopPropagation(); pause(mode !== 'pause'); };
 
-let touch = null;
-frame.addEventListener('pointerdown', e => {
-  if (e.target.closest('.screen, button')) return;
+cv.addEventListener('pointerdown', e => {
+  if (touch || !['ready', 'play'].includes(mode)) return;
   const p = KIT.point(cv, e, W, H);
-  if (e.pointerType === 'mouse') { paddle.tx = p.x; }
-  else touch = { x: p.x, tx: paddle.tx, t: performance.now(), moved: false };
-  if (mode === 'ready' || mode === 'play') { fireHeld = true; launch(); }
+  cv.setPointerCapture(e.pointerId);
+  fireHeld = true;
+  if (e.pointerType === 'mouse') { launch(); return; }
+  touch = { id: e.pointerId, x: p.x, tx: paddle.tx, moved: false };
 });
-frame.addEventListener('pointermove', e => {
+cv.addEventListener('pointermove', e => {
+  if (!['ready', 'play'].includes(mode)) return;
   const p = KIT.point(cv, e, W, H);
   if (e.pointerType === 'mouse') paddle.tx = p.x;
-  else if (touch) {
+  else if (touch && e.pointerId === touch.id) {
     paddle.tx = touch.tx + (p.x - touch.x) * 1.25;
     if (Math.abs(p.x - touch.x) > 8) touch.moved = true;
   }
 });
-window.addEventListener('pointerup', () => { fireHeld = false; touch = null; });
+function endPointer(e) {
+  if (touch && e.pointerId !== touch.id) return;
+  if (touch && e.type === 'pointerup' && !touch.moved) launch();
+  fireHeld = false; touch = null;
+}
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(name, endPointer);
 
 document.addEventListener('keydown', e => {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.repeat) { if (['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.preventDefault(); return; }
   const k = e.key;
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = true; e.preventDefault(); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = true; e.preventDefault(); }
@@ -585,6 +673,7 @@ document.addEventListener('keyup', e => {
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
   else if (k === ' ' || k === 'ArrowUp') fireHeld = false;
 });
+window.addEventListener('blur', () => pause(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 
 const syncMute = KIT.mountMute($('btn-mute'));

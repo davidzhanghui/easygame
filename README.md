@@ -75,11 +75,11 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 | ♞ Chinese Chess | `games/chinese-chess/` | Board | Full rules, 3-level Web Worker AI, hints/undo, 12 endgame puzzles |
 | 🃏 Dou Dizhu | `games/dou-dizhu/` | Board | Bid & steal, all combos, teamwork AI, card counter, bomb/rocket effects |
 | ⚫ Gomoku | `games/gomoku/` | Board | 3-level AI, PvP, optional Renju forbidden moves, hints/undo |
-| 🧱 Tetris | `games/tetris/` | Puzzle | SRS, hold, T-Spin/B2B/Perfect Clear, Marathon / Sprint 40L / Ultra |
+| 🧱 Tetris | `games/tetris/` | Puzzle | Dig through 10 grey layers, play Marathon, sprint to 40 lines or race a two-minute clock. Queue rotations and holds during clears. |
 | 🔢 2048 | `games/game-2048/` | Puzzle | 4 board sizes, undo, auto-save |
 | 💣 Minesweeper | `games/minesweeper/` | Puzzle | 3 difficulties, safe first click, chording, hints |
-| 🎯 Breakout | `games/breakout/` | Casual | 10 levels, steel/TNT bricks, 8 power-ups |
-| 🫧 Bubble Dragon | `games/bubble-dragon/` | Puzzle | Bounce aiming, drops, 12 levels + endless |
+| 🎯 Breakout | `games/breakout/` | Casual | Aim with the paddle. Break 12 bricks with the ball for a shield. Chain explosions across 10 stages with 8 power-ups. |
+| 🫧 Bubble Dragon | `games/bubble-dragon/` | Puzzle | Preview the landing spot and matching group. Bank shots earn extra points in 12 levels and endless play. |
 | 💎 Match 3 | `games/match3/` | Puzzle | Striped/bomb/rainbow gems, 15 levels + blitz |
 | 🐤 Flappy Bird | `games/flappy-bird/` | Casual | 3 difficulties, moving pipes, ring streaks and shields |
 | ✈️ Sky Talon | `games/sky-talon/` | Shooters | 3D jet combat, six sectors, five firepower levels, homing missiles and flagship battles |
@@ -93,7 +93,7 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 | 🍬 Moe Garden | `games/pvz-moe/` | Casual | Kawaii-styled tower defense with vibrant VFX |
 | 🧽 SpongeBob vs. Zombies | `games/spongebob-vs-zombies/` | Casual | 12 Bikini Bottom defenders, 9 sea zombies, 12 stages + Endless Tide |
 | 💎 Crystal Guardians | `games/tower-defense/` | Casual | Strategy TD with tower upgrades & boss waves |
-| 🟡 Pac-Man | `games/pacman/` | Pixel | Classic maze arcade with four-ghost AI behaviors |
+| 🟡 Pac-Man | `games/pacman/` | Pixel | Chase separate records in Classic and Orbit mazes. Watch the power timer and look for the last 10 glowing dots. |
 | 🍉 Watermelon Merge | `games/suika/` | Casual | Physics-based relaxing fruit merge puzzle |
 | 🀄 Idiom Wordle | `games/idiom-guess/` | Puzzle | Daily Chinese idiom deduction with pinyin clues |
 | 🥷 Fruit Ninja | `games/fruit-ninja/` | Casual | Swipe & slice combos with juicy particle splashes |

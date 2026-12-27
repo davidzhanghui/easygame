@@ -6,6 +6,19 @@
   font-size: 15px; background: var(--ui-card); border: 1px solid var(--ui-card-border); color: var(--ui-text); opacity: .85;
 }
 .medal-big { font-size: 54px; animation: amg-bob 1.6s ease-in-out infinite; }
-.level-select { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+#frame .level-select { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
 .dex span b { font-weight: 800; }
-@media (max-width: 520px) { .level-select { max-width: 300px !important; } }
+@media (max-width: 520px) { #frame .level-select { max-width: 300px !important; } }
+#frame .pause-btn { top: 3px; right: 5px; width: clamp(28px, 8vw, 36px); height: clamp(28px, 8vw, 36px); padding: 0; }
+#frame:has(.screen:not(.hidden)) .pause-btn { visibility: hidden; }
+#game { touch-action: none; }
+.card.diff p + p { margin-top: 8px; }
+
+#frame .screen { justify-content: safe center; }
+@media (max-width: 520px) {
+  #frame #screen-menu { gap: 8px; padding: 10px; }
+  #screen-menu .hero-row, #screen-menu .hint { display: none; }
+  #screen-menu .game-title { font-size: clamp(26px, 9vw, 38px); letter-spacing: 1px; }
+  #frame .lvl-btn { padding: 5px 2px !important; }
+  #screen-menu .btn { padding: 10px 12px !important; font-size: 15px !important; }
+}

@@ -27,11 +27,11 @@ python3 -m http.server 8000
 | ♞ 中国将棋 | `games/chinese-chess/` | 完全ルール、3段階Worker AI、待った・ヒント、詰め象棋12問 |
 | 🃏 闘地主 Dou Dizhu | `games/dou-dizhu/` | コール＆奪取、全役対応、協力AI、カウンター、爆弾演出 |
 | ⚫ 五目並べ | `games/gomoku/` | 3段階AI + 2人対局、連珠の禁手ルール、待った・ヒント |
-| 🧱 テトリス | `games/tetris/` | SRS、ホールド、Tスピン/B2B/パフェ、マラソン/40ライン/2分 |
+| 🧱 テトリス | `games/tetris/` | 灰色の10層を掘る新モードやマラソン、40ライン、2分間に挑戦。消去中に回転とホールドを先行入力。 |
 | 🔢 2048 | `games/game-2048/` | 4種の盤面、戻す、自動セーブ |
 | 💣 マインスイーパ | `games/minesweeper/` | 3難易度、初手安全、一括オープン、ヒント |
-| 🎯 ブロック崩し | `games/breakout/` | 10ステージ、鋼鉄/TNT、8種アイテム |
-| 🫧 バブルドラゴン | `games/bubble-dragon/` | 反射照準＋落下、12ステージ＋エンドレス |
+| 🎯 ブロック崩し | `games/breakout/` | パドルで狙い、ボールで12個壊してシールドを獲得。全10面、8種のアイテムと連鎖爆発。 |
+| 🫧 バブルドラゴン | `games/bubble-dragon/` | 着地点と消える泡を確認し、反射ボーナスを狙おう。全12面とエンドレスモード。 |
 | 💎 マッチ3 | `games/match3/` | ストライプ/ボム/レインボー、15ステージ＋タイムアタック |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 3難易度、動く土管、連続リングとシールド |
 | ✈️ Sky Talon | `games/sky-talon/` | 3D空中戦 · 6つの戦域、5段階の火力、誘導ミサイルと旗艦戦 |
@@ -45,7 +45,7 @@ python3 -m http.server 8000
 | 🍬 Moe Garden | `games/pvz-moe/` | もえタワーディフェンス · タワーディフェンス、もえ、演出 |
 | 🧽 スポンジ・ボブ vs ゾンビ | `games/spongebob-vs-zombies/` | 海底タワーディフェンス · 12人の仲間、9種の海底ゾンビ、全12ステージ＋エンドレス |
 | 💎 Crystal Guardians | `games/tower-defense/` | 戦略タワーディフェンス · TD、強化、ボス |
-| 🟡 Pac-Man | `games/pacman/` | 迷路アーケード · 迷路、ゴーストAI、アーケード |
+| 🟡 Pac-Man | `games/pacman/` | クラシックと星の環で別々の記録に挑戦。パワー残り時間を確認し、最後の10粒は光を目印に集めよう。 |
 | 🍉 Watermelon Merge | `games/suika/` | 物理合体 · 合体、物理、癒し |
 | 🀄 Idiom Wordle | `games/idiom-guess/` | ことばパズル · 成語、デイリー、ピンイン |
 | 🥷 Fruit Ninja | `games/fruit-ninja/` | スワイプ斬り · 斬る、コンボ、爽快 |
