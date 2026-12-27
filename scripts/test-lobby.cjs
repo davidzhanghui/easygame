@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
 
 async function test() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
   try {
     const errors = [];
     const p = await browser.newPage({hasTouch:true});
