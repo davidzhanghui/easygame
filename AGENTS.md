@@ -35,6 +35,22 @@ games/<name>/  # 所有游戏，一款一个目录（index.html + game.js + styl
 - 不用 Docker；Python 必须用 `.venv`（已存在）。
 - 本地预览前检查端口：`lsof -iTCP:8000 -sTCP:LISTEN`，有则先 kill。
 
+## 质量门禁（三层校验）
+
+克隆仓库后执行一次即可启用本地 Git Hooks：
+
+```bash
+git config core.hooksPath .githooks
+```
+
+| 层级 | 文件 | 职责 |
+|---|---|---|
+| `pre-commit` | `.githooks/pre-commit` | 秒级：仅检查暂存区（`scripts/static-check.py --staged`）；改动 `assets/` 或 `games/` 下的 `.js`/`.css` 时全量校验 HTML `?v=` hash |
+| `pre-push` | `.githooks/pre-push` | 全量静态检查 + 按变更路径增量执行单测与浏览器测试（随机端口启停预览服务；`test-sky-talon.cjs` 默认跳过，设 `RUN_SLOW_TESTS=1` 强制运行） |
+| GitHub Actions CI | `.github/workflows/ci.yml` | 推送/PR 到 `main` 时全量执行静态检查、单元测试与 4 分片并行 Playwright 浏览器回归（含 `test-sky-talon.cjs`） |
+
+手动运行全量静态检查：`.venv/bin/python scripts/static-check.py --all`。
+
 ## UI 设计系统
 
 - 共享样式 `assets/ui.css` + 主题脚本 `assets/theme.js`（暖色「游戏大厅」主题，明/暖黑两套变量）。

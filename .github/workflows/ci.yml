@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-and-unit:
+    name: Static Check & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full static check
+        run: python3 scripts/static-check.py --all
+
+      - name: Run tank engine unit test
+        run: node scripts/test-tank-engine.cjs
+
+  browser-tests:
+    name: Browser (${{ matrix.shard }})
+    needs: static-and-unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: lobby-arcade
+            scripts: test-lobby.cjs test-arcade.cjs
+          - shard: puzzle-racing
+            scripts: test-puzzle-arcade.cjs test-racing-arcade.cjs
+          - shard: worlds-tank
+            scripts: test-mengmeng.cjs test-sky-farm.cjs test-tank-browser.cjs
+          - shard: sky-talon
+            scripts: test-sky-talon.cjs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright into /tmp/pw
+        run: |
+          mkdir -p /tmp/pw
+          npm --prefix /tmp/pw install --no-save playwright
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+
+      - name: Start server and run shard tests
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+          BASE_URL: http://127.0.0.1:8000
+          SHARD_SCRIPTS: ${{ matrix.scripts }}
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          SRV_PID=$!
+          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+
+          python3 - <<'PYEOF'
+          import sys, time, urllib.request
+          for _ in range(50):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8000/index.html", timeout=1) as resp:
+                      if resp.status == 200:
+                          sys.exit(0)
+              except Exception:
+                  time.sleep(0.1)
+          sys.exit("HTTP server failed to start")
+          PYEOF
+
+          for script in $SHARD_SCRIPTS; do
+            echo "::group::Running scripts/$script"
+            case "$script" in
+              test-mengmeng.cjs)
+                GAME_URL="$BASE_URL/games/mengmeng-rpg/?lang=zh" node "scripts/$script"
+                ;;
+              test-sky-talon.cjs)
+                GAME_URL="$BASE_URL/games/sky-talon/?lang=zh" node "scripts/$script"
+                ;;
+              *)
+                node "scripts/$script"
+                ;;
+            esac
+            echo "::endgroup::"
+          done

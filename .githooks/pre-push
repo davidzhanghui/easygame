@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+if [[ -x "$ROOT/.venv/bin/python" ]]; then
+  PY="$ROOT/.venv/bin/python"
+else
+  PY="python3"
+fi
+
+echo "==> [pre-push] 1/2 全量静态检查"
+"$PY" "$ROOT/scripts/static-check.py" --all
+
+# 收集待推送的变更文件（支持 PRE_PUSH_FILES 环境变量用于本地自测）
+CHANGED_RAW=""
+if [[ "${PRE_PUSH_FILES+x}" == "x" ]]; then
+  CHANGED_RAW="$PRE_PUSH_FILES"
+else
+  ZERO_SHA="0000000000000000000000000000000000000000"
+  while read -r local_ref local_sha remote_ref remote_sha; do
+    [[ -z "${local_sha:-}" ]] && continue
+    # 跳过删除远程分支
+    [[ "$local_sha" == "$ZERO_SHA" ]] && continue
+    if [[ "${remote_sha:-$ZERO_SHA}" == "$ZERO_SHA" ]]; then
+      if git rev-parse --verify origin/main >/dev/null 2>&1; then
+        BASE="$(git merge-base origin/main "$local_sha" 2>/dev/null || true)"
+        if [[ -n "$BASE" ]]; then
+          CHANGED_RAW+=$'\n'"$(git diff --name-only "$BASE" "$local_sha")"
+          continue
+        fi
+      fi
+      CHANGED_RAW+=$'\n'"$(git show --pretty="" --name-only "$local_sha")"
+    else
+      CHANGED_RAW+=$'\n'"$(git diff --name-only "$remote_sha" "$local_sha")"
+    fi
+  done
+fi
+
+CHANGED="$(printf '%s\n' "$CHANGED_RAW" | tr ' ' '\n' | sed '/^$/d' | sort -u)"
+
+if [[ -z "$CHANGED" ]]; then
+  echo "==> [pre-push] 2/2 未检测到变更文件，跳过回归测试"
+  exit 0
+fi
+
+# 判断是否影响代码或测试脚本
+if ! printf '%s\n' "$CHANGED" | grep -Eq '^(index\.html|assets/|games/|scripts/test-)'; then
+  echo "==> [pre-push] 2/2 仅文档/配置变更，跳过回归测试"
+  exit 0
+fi
+
+RUN_UNIT_TANK=0
+BROWSER_TESTS=()
+SKIPPED_SLOW=0
+
+has_match() {
+  printf '%s\n' "$CHANGED" | grep -Eq "$1"
+}
+
+if has_match '^(games/tank-battle/|scripts/test-tank-engine\.cjs$)'; then
+  RUN_UNIT_TANK=1
+fi
+
+if has_match '^(index\.html|assets/|scripts/test-lobby\.cjs$)'; then
+  BROWSER_TESTS+=("test-lobby.cjs")
+fi
+if has_match '^(assets/|games/(snake|raiden|talking-cat|flappy-bird)/|scripts/test-arcade\.cjs$)'; then
+  BROWSER_TESTS+=("test-arcade.cjs")
+fi
+if has_match '^(assets/|games/(tetris|breakout|bubble-dragon|pacman)/|scripts/test-puzzle-arcade\.cjs$)'; then
+  BROWSER_TESTS+=("test-puzzle-arcade.cjs")
+fi
+if has_match '^(games/(super-mario-bros|galaga|kart-racer)/|scripts/test-racing-arcade\.cjs$)'; then
+  BROWSER_TESTS+=("test-racing-arcade.cjs")
+fi
+if has_match '^(games/mengmeng-rpg/|scripts/test-mengmeng\.cjs$)'; then
+  BROWSER_TESTS+=("test-mengmeng.cjs")
+fi
+if has_match '^(games/sky-farm/|scripts/test-sky-farm\.cjs$)'; then
+  BROWSER_TESTS+=("test-sky-farm.cjs")
+fi
+if has_match '^(games/tank-battle/|scripts/test-tank-browser\.cjs$)'; then
+  BROWSER_TESTS+=("test-tank-browser.cjs")
+fi
+if has_match '^(games/sky-talon/|scripts/test-sky-talon\.cjs$)'; then
+  if [[ "${RUN_SLOW_TESTS:-0}" == "1" ]]; then
+    BROWSER_TESTS+=("test-sky-talon.cjs")
+  else
+    SKIPPED_SLOW=1
+  fi
+fi
+
+echo "==> [pre-push] 2/2 增量回归测试"
+
+if [[ "$RUN_UNIT_TANK" == "1" ]]; then
+  echo "  -> 运行单元测试: scripts/test-tank-engine.cjs"
+  node "$ROOT/scripts/test-tank-engine.cjs"
+fi
+
+if [[ "$SKIPPED_SLOW" == "1" ]]; then
+  echo "  -> 跳过耗时测试 test-sky-talon.cjs（约 4 分钟，CI 会完整执行；本地可设 RUN_SLOW_TESTS=1 强制运行）"
+fi
+
+if [[ "${#BROWSER_TESTS[@]}" -eq 0 ]]; then
+  exit 0
+fi
+
+PW_NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null || true)}"
+if ! NODE_PATH="$PW_NODE_PATH" node -e "require('playwright')" >/dev/null 2>&1; then
+  echo "✗ 未检测到 Playwright 模块（NODE_PATH=$PW_NODE_PATH），无法执行浏览器回归测试。" >&2
+  echo "  请安装全局 Playwright 或设置 NODE_PATH 后重试（紧急跳过: git push --no-verify）。" >&2
+  exit 1
+fi
+
+PORT="$("$PY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
+BASE_URL="http://127.0.0.1:$PORT"
+SRV_PID=""
+
+cleanup() {
+  if [[ -n "$SRV_PID" ]]; then
+    kill "$SRV_PID" 2>/dev/null || true
+    wait "$SRV_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+"$PY" -m http.server "$PORT" --bind 127.0.0.1 --directory "$ROOT" >/dev/null 2>&1 &
+SRV_PID=$!
+
+"$PY" - "$BASE_URL" <<'PYEOF'
+import sys, time, urllib.request
+url = sys.argv[1] + "/index.html"
+for _ in range(50):
+    try:
+        with urllib.request.urlopen(url, timeout=1) as resp:
+            if resp.status == 200:
+                sys.exit(0)
+    except Exception:
+        time.sleep(0.1)
+sys.stderr.write(f"本地预览服务启动超时: {url}\n")
+sys.exit(1)
+PYEOF
+
+for script in "${BROWSER_TESTS[@]}"; do
+  echo "  -> 运行浏览器测试: scripts/$script ($BASE_URL)"
+  case "$script" in
+    test-mengmeng.cjs)
+      NODE_PATH="$PW_NODE_PATH" GAME_URL="$BASE_URL/games/mengmeng-rpg/?lang=zh" node "$ROOT/scripts/$script"
+      ;;
+    test-sky-talon.cjs)
+      NODE_PATH="$PW_NODE_PATH" GAME_URL="$BASE_URL/games/sky-talon/?lang=zh" node "$ROOT/scripts/$script"
+      ;;
+    *)
+      NODE_PATH="$PW_NODE_PATH" BASE_URL="$BASE_URL" node "$ROOT/scripts/$script"
+      ;;
+  esac
+done
+
+echo "✓ [pre-push] 所有选中检查已通过"

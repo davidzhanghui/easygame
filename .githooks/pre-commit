@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+if [[ -x "$ROOT/.venv/bin/python" ]]; then
+  PY="$ROOT/.venv/bin/python"
+else
+  PY="python3"
+fi
+
+if ! "$PY" "$ROOT/scripts/static-check.py" --staged; then
+  echo "" >&2
+  echo "提示：" >&2
+  echo "  • 若提示 ?v= 缓存版本不一致，请先运行: $PY scripts/bump-versions.py 并重新 git add" >&2
+  echo "  • 紧急情况可临时跳过（不推荐）: git commit --no-verify" >&2
+  exit 1
+fi
