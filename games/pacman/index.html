@@ -37,7 +37,7 @@
 <link rel="icon" href="/favicon.svg" />
 <title>吃豆人 · 迷宫街机</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=a7080dce" />
+<link rel="stylesheet" href="styles.css?v=1bb7837e" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -57,10 +57,25 @@
   <section class="cabinet">
     <div class="game-frame">
       <canvas id="game" width="480" height="620"></canvas>
+      <button id="pause-game" class="hidden" aria-label="Pause">⏸</button>
+      <div id="screen-pause" class="screen dim hidden">
+        <div class="panel pop">
+          <h3 data-i18n="paused">暂停</h3>
+          <div class="row">
+            <button class="btn primary" id="btn-resume" data-i18n="resume">继续</button>
+            <button class="btn ghost" id="btn-restart" data-i18n="restartKw">重开</button>
+            <button class="btn ghost" id="btn-quit" data-i18n="menu">菜单</button>
+          </div>
+        </div>
+      </div>
       <div id="screen-menu" class="screen">
         <div class="title-badge">PAC-MAN</div>
         <h2 class="game-title" data-i18n="menuTitle">吃豆人</h2>
         <div class="hero-row"><span class="hero">🟡</span><span class="hero f">👻</span><span class="hero">🍒</span></div>
+        <div class="map-picker">
+          <button data-map="classic" data-i18n="classic">经典迷宫</button>
+          <button data-map="orbit" data-i18n="orbit">星环迷宫</button>
+        </div>
         <button id="btn-start" class="btn primary" data-i18n="start">🚀 开始游戏</button>
         <p class="hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> <span data-i18n="hintTurn">移动 · P 暂停</span></p>
         <div id="menu-best" class="mini-board">🏆 历史最高：0</div>
@@ -75,7 +90,7 @@
     </div>
     <aside class="side">
       <div class="card"><h4 data-i18n="opTitle">🎮 操作</h4><ul>
-        <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> <span data-i18n="op1">移动（可提前按下预转弯）</span></li><li data-i18n="op2">触屏在迷宫上滑动转向</li><li><kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span> · <kbd>R</kbd> <span data-i18n="restartKw">重开</span></li></ul></div>
+        <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <kbd>WASD</kbd> <span data-i18n="op1">移动（可提前按下预转弯）</span></li><li data-i18n="op2">触屏在迷宫上滑动转向</li><li><kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span> · <kbd>R</kbd> <span data-i18n="restartKw">重开</span></li></ul></div>
       <div class="card"><h4 data-i18n="goalTitle">👻 幽灵图鉴</h4><ul class="medals">
         <li data-i18n="g1">🔴 红影：紧追不舍，豆子越少越快</li><li data-i18n="g2">🩷 粉影：埋伏在你前方 4 格</li><li data-i18n="g3">🩵 青影：和红影一起包抄夹击</li><li data-i18n="g4">🟠 橙影：靠近时会胆怯地逃回角落</li></ul></div>
       <div class="card diff"><h4 data-i18n="tipTitle">🍒 吃豆秘诀</h4>
@@ -90,6 +105,7 @@
 <script>
 window.GAME_STR = {
   zh: {
+    classic: "经典迷宫", orbit: "星环迷宫", resume: "继续", chase: "追击", scatter: "分散",
     title: '吃豆人 · 迷宫街机', name: '吃豆人', subtitle: '迷宫街机', menuTitle: '吃豆人',
     intro: '吃光豆子，躲开幽灵，吃下能量豆反杀！',
     start: '🚀 开始游戏', hintTurn: '移动 · P 暂停',
@@ -106,6 +122,7 @@ window.GAME_STR = {
     aboutBody: '经典街机吃豆人网页版：吃光迷宫里的豆子，躲开四只性格各异的幽灵，吃下能量豆反杀。浏览器打开即玩，支持键盘和触屏，无需下载安装，完全免费。',
   },
   en: {
+    classic: "Classic", orbit: "Orbit", resume: "Resume", chase: "CHASE", scatter: "SCATTER",
     title: 'Pac-Man · Maze Arcade', name: 'Pac-Man', subtitle: 'Maze Arcade', menuTitle: 'PAC-MAN',
     intro: 'Clear the dots, dodge the ghosts, eat a power pellet and strike back!',
     start: '🚀 Start Game', hintTurn: 'move · P pause',
@@ -122,6 +139,7 @@ window.GAME_STR = {
     aboutBody: 'Classic arcade Pac-Man in your browser: clear the maze, dodge four ghosts with unique personalities and turn the tables with power pellets. Keyboard and touch supported, no download needed, completely free.',
   },
   ja: {
+    classic: "クラシック", orbit: "星の環", resume: "再開", chase: "追跡", scatter: "分散",
     title: 'パックマン · 迷路アーケード', name: 'パックマン', subtitle: '迷路アーケード', menuTitle: 'パックマン',
     intro: 'ドットを食べつくし、ゴーストをかわし、パワーエサで逆襲！',
     start: '🚀 ゲームスタート', hintTurn: '移動 · P 一時停止',
@@ -138,6 +156,7 @@ window.GAME_STR = {
     aboutBody: '名作アーケード「パックマン」のブラウザ版。迷路のドットを食べつくし、個性豊かな4匹のゴーストをかわし、パワーエサで逆襲しよう。キーボード・タッチ操作対応、ダウンロード不要・完全無料。',
   },
   ko: {
+    classic: "클래식", orbit: "별의 고리", resume: "계속", chase: "추격", scatter: "분산",
     title: '팩맨 · 미로 아케이드', name: '팩맨', subtitle: '미로 아케이드', menuTitle: '팩맨',
     intro: '점을 모두 먹고, 유령을 피하고, 파워 펠릿으로 반격하자!',
     start: '🚀 게임 시작', hintTurn: '이동 · P 일시정지',
@@ -155,6 +174,6 @@ window.GAME_STR = {
   }
 };
 </script>
-<script src="game.js?v=1d5d3fc6"></script>
+<script src="game.js?v=903914af"></script>
 </body>
 </html>

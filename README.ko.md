@@ -27,11 +27,11 @@ python3 -m http.server 8000
 | ♞ 중국 장기 | `games/chinese-chess/` | 완전한 규칙, 3단계 Worker AI, 무르기·힌트, 박보 12문제 |
 | 🃏 도우 디주 Dou Dizhu | `games/dou-dizhu/` | 지주 선언·빼앗기, 전 족보, 협력 AI, 카드 카운터, 폭탄 연출 |
 | ⚫ 오목 | `games/gomoku/` | 3단계 AI + 2인 대국, 렌주 금수 규칙, 무르기·힌트 |
-| 🧱 테트리스 | `games/tetris/` | SRS, 홀드, T-스핀/B2B/퍼펙트 클리어, 마라톤/40줄/2분 |
+| 🧱 테트리스 | `games/tetris/` | 회색 10층 굴착, 마라톤, 40줄, 2분 모드에 도전하세요. 줄 삭제 중 홀드와 회전을 예약할 수 있어요. |
 | 🔢 2048 | `games/game-2048/` | 4가지 보드, 되돌리기, 자동 저장 |
 | 💣 지뢰찾기 | `games/minesweeper/` | 3단계 난이도, 첫 클릭 안전, 일괄 열기, 힌트 |
-| 🎯 벽돌깨기 | `games/breakout/` | 10 스테이지, 강철/TNT, 8가지 아이템 |
-| 🫧 버블 드래곤 | `games/bubble-dragon/` | 반사 조준 + 낙하, 12스테이지 + 무한 |
+| 🎯 벽돌깨기 | `games/breakout/` | 패들로 조준하고 벽돌 12개를 깨면 보호막을 얻어요. 10개 스테이지와 8종 아이템, 연쇄 폭발. |
+| 🫧 버블 드래곤 | `games/bubble-dragon/` | 착지점과 터질 버블을 미리 보고 반사 보너스를 노려 보세요. 12개 스테이지와 무한 모드. |
 | 💎 매치3 | `games/match3/` | 줄무늬/폭탄/무지개 보석, 15스테이지 + 타임어택 |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 3단계 난이도, 움직이는 파이프, 연속 통과와 보호막 |
 | ✈️ Sky Talon | `games/sky-talon/` | 3D 공중전 · 6개 지역, 5단계 화력, 유도 미사일과 기함 전투 |
@@ -45,7 +45,7 @@ python3 -m http.server 8000
 | 🍬 Moe Garden | `games/pvz-moe/` | 모에 타워 디펜스 · 디펜스, 모에, 이펙트 |
 | 🧽 스폰지밥 vs 좀비 | `games/spongebob-vs-zombies/` | 해저 타워 디펜스 · 12명 친구들, 9종 해저 좀비, 12스테이지 + 무한 조류 |
 | 💎 Crystal Guardians | `games/tower-defense/` | 전략 타워 디펜스 · TD, 강화, 보스 |
-| 🟡 Pac-Man | `games/pacman/` | 미로 아케이드 · 미로, 유령 AI, 아케이드 |
+| 🟡 Pac-Man | `games/pacman/` | 클래식과 별의 고리에서 각자 최고 기록에 도전하세요. 파워 남은 시간과 마지막 10개 점이 표시됩니다. |
 | 🍉 Watermelon Merge | `games/suika/` | 물리 합성 · 합성, 물리, 힐링 |
 | 🀄 Idiom Wordle | `games/idiom-guess/` | 단어 퍼즐 · 성어, 데일리, 병음 |
 | 🥷 Fruit Ninja | `games/fruit-ninja/` | 스와이프 베기 · 베기, 콤보, 시원함 |

@@ -54,3 +54,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 
 /* ---------- 吃豆人 ---------- */
 .game-frame{background:#05061a}
+
+#pause-game { position:absolute; top:2%; right:20%; width:34px; height:34px; padding:0; border-radius:11px; cursor:pointer; background:#233372; color:#fff; border:1px solid #637dc5; }
+.map-picker { display:flex; gap:5px; border-radius:14px; background:var(--ui-primary-soft); padding:4px; }
+.map-picker button { cursor:pointer; color:var(--ui-text); font:700 14px system-ui; background:transparent; border:none; border-radius:10px; padding:9px 15px; }
+.map-picker button[aria-pressed=true] { background:#197872; color:#fff; }
+#screen-pause .row { margin-top:16px; flex-wrap:wrap; }
+#screen-menu { overflow:auto; justify-content:safe center; }
+@media(max-width:480px) {
+  #screen-menu .hero-row, #screen-menu .hint { display:none; }
+  #screen-menu { gap:10px; padding:12px; }
+  #screen-menu .game-title { font-size:clamp(30px, 11vw, 46px); letter-spacing:2px; }
+}

@@ -55,13 +55,35 @@ const GHOST_DEF = [
 const FRUITS = [['🍒', 100], ['🍓', 300], ['🍊', 500], ['🍊', 500], ['🍎', 700], ['🍎', 700], ['🍈', 1000], ['🍈', 1000], ['🔔', 2000], ['🔑', 5000]];
 const MODES = [7, 20, 7, 20, 5, 20, 5, Infinity]; // 偶数下标 scatter，奇数 chase
 
+// 星环地图由三组回廊和横向隧道连接，保留出生点、回巢入口与水果坐标。
+function buildOrbit() {
+  const map = Array.from({ length: ROWS }, () => Array(COLS).fill('#'));
+  const path = (x, y, x2, y2, ch = '.') => {
+    for (let row = y; row <= y2; row++) for (let col = x; col <= x2; col++) map[row][col] = ch;
+  };
+  for (const y of [1, 4, 8, 20, 29]) path(1, y, 26, y);
+  for (const x of [1, 26]) path(x, 1, x, 29);
+  for (const x of [5, 22]) path(x, 1, x, 29);
+  for (const x of [9, 18]) { path(x, 4, x, 17); path(x, 23, x, 29); }
+  for (const x of [12, 15]) { path(x, 1, x, 4); path(x, 17, x, 20); path(x, 23, x, 26); }
+  path(5, 11, 22, 11);
+  path(0, 14, 9, 14); path(18, 14, 27, 14);
+  path(5, 17, 22, 17); path(13, 17, 14, 17, ' ');
+  path(11, 13, 16, 15, ' '); path(13, 12, 14, 12, '-');
+  path(5, 23, 22, 23); path(13, 23, 14, 23, ' ');
+  path(1, 26, 12, 26); path(15, 26, 26, 26);
+  for (const y of [4, 26]) for (const x of [1, 26]) map[y][x] = 'o';
+  return map;
+}
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
+let orbit = LS.get('pac-board', '') === 'orbit';
+const bestKey = () => orbit ? 'pac-orbit-best' : 'pac-best';
 const store = {
-  get best() { return +(LS.get('pac-best', 0)); },
-  set best(v) { LS.set('pac-best', v); },
+  get best() { return +(LS.get(bestKey(), 0)); },
+  set best(v) { LS.set(bestKey(), v); },
   get muted() { return LS.get('pac-muted', '') === '1'; },
   set muted(v) { LS.set('pac-muted', v ? '1' : '0'); }
 };
@@ -113,14 +135,32 @@ function tileAt(x, y) {
 }
 const open = (x, y) => { const c = tileAt(x, y); return c !== '#' && c !== '-'; };
 
+// 从两处入口广度优先计算回巢距离，避免在环路中打转。
+let homeDist, mazeLayers = [];
+function distanceField() {
+  const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(Infinity));
+  const q = [[13, 11], [14, 11]];
+  dist[11][13] = dist[11][14] = 0;
+  for (let i = 0; i < q.length; i++) {
+    const [x, y] = q[i];
+    for (const dir of DIRS) {
+      const a = (x + dir.x + COLS) % COLS, b = y + dir.y;
+      if (!open(a, b) || dist[b][a] !== Infinity) continue;
+      dist[b][a] = dist[y][x] + 1;
+      q.push([a, b]);
+    }
+  }
+  return dist;
+}
 function newLevel() {
-  G.grid = MAP.map(r => r.split(''));
+  G.grid = orbit ? buildOrbit() : MAP.map(r => r.split(''));
+  homeDist = distanceField(); mazeLayers = []; G.flash = 0;
   G.dots = 0; G.eaten = 0; G.fruitsShown = 0; G.fruit = null;
   for (const r of G.grid) for (const c of r) if (c === '.' || c === 'o') G.dots++;
 }
 function resetRound() {
   G.pac = { x: 13.5, y: 23, dir: 0, moving: true, mouth: 0, dieT: 0 };
-  G.want = -1;
+  G.want = -1; G.pops = []; G.fruit = null; G.frightChain = 0;
   const k = Math.max(.3, 1 - (G.level - 1) * .15);
   G.ghosts = GHOST_DEF.map((d, i) => ({
     id: i, ...d,
@@ -129,10 +169,10 @@ function resetRound() {
     state: i === 0 ? 'active' : 'house', releaseT: d.release * k, fright: false
   }));
   G.modeIdx = 0; G.modeT = MODES[0]; G.frightT = 0; G.freeze = 0;
-  G.state = 'ready'; G.timer = 2;
+  G.state = 'ready'; G.timer = 1.35;
 }
 function startGame() {
-  G.level = 1; G.score = 0; G.lives = 3; G.extraGiven = false; G.pops = [];
+  G.level = 1; G.score = 0; G.ghostCount = 0; G.totalDots = 0; G.lives = 3; G.extraGiven = false; G.pops = [];
   newLevel(); resetRound();
   showScreen(null);
   sfx.start();
@@ -167,7 +207,7 @@ function eatAt(x, y) {
   const c = G.grid[y][x];
   if (c !== '.' && c !== 'o') return;
   G.grid[y][x] = ' ';
-  G.dots--; G.eaten++;
+  G.dots--; G.eaten++; G.totalDots++;
   if (c === '.') { addScore(10); sfx.dot(); }
   else {
     addScore(50); sfx.power();
@@ -193,7 +233,9 @@ function addScore(n) {
 function pacCenter(p) {
   eatAt(p.x, p.y);
   if (G.state !== 'play') return true;
-  if (G.want >= 0 && open(p.x + DIRS[G.want].x, p.y + DIRS[G.want].y)) p.dir = G.want;
+  if (G.want >= 0 && open(p.x + DIRS[G.want].x, p.y + DIRS[G.want].y)) {
+    p.dir = G.want; G.want = -1;
+  }
   if (!open(p.x + DIRS[p.dir].x, p.y + DIRS[p.dir].y)) { p.moving = false; return true; }
   p.moving = true;
   return false;
@@ -201,10 +243,15 @@ function pacCenter(p) {
 function updatePac(dt) {
   const p = G.pac;
   if (G.want >= 0) {
-    // 行进中随时可掉头（来路必然可通行）；停在墙前时只能转向可通行的方向
-    if (p.moving && G.want === (p.dir + 2) % 4) p.dir = G.want;
-    else if (!p.moving && Number.isInteger(p.x) && Number.isInteger(p.y) &&
-             open(p.x + DIRS[G.want].x, p.y + DIRS[G.want].y)) { p.dir = G.want; p.moving = true; }
+    const d = DIRS[G.want], x = Math.round(p.x), y = Math.round(p.y);
+    if (p.moving && G.want === (p.dir + 2) % 4) {
+      p.dir = G.want; G.want = -1;
+    } else if (Math.abs(p.x - x) + Math.abs(p.y - y) <= .31 &&
+               (!p.moving || p.dir % 2 !== G.want % 2) && open(x + d.x, y + d.y)) {
+      // 路口前后三分之一格内吸附转向，提前转弯也结算路口的豆子。
+      p.x = x; p.y = y;
+      if (pacCenter(p)) return;
+    }
   }
   if (!p.moving) return;
   const sp = 7.6 * lvMul() * (G.frightT > 0 ? 1.1 : 1);
@@ -225,9 +272,10 @@ function targetOf(g) {
   return Math.hypot(g.x - p.x, g.y - p.y) > 8 ? p : g.corner;
 }
 function ghostDecide(g) {
+  if (g.x < 0 || g.x >= COLS) return;
   const opts = [];
   for (const d of [1, 0, 3, 2]) {
-    if (d === (g.dir + 2) % 4) continue;
+    if (g.state !== 'eyes' && d === (g.dir + 2) % 4) continue;
     if (open(g.x + DIRS[d].x, g.y + DIRS[d].y)) opts.push(d);
   }
   if (!opts.length) { g.dir = (g.dir + 2) % 4; return; }
@@ -235,7 +283,8 @@ function ghostDecide(g) {
   const t = g.state === 'eyes' ? { x: 13, y: 11 } : targetOf(g);
   let best = opts[0], bd = Infinity;
   for (const d of opts) {
-    const dd = (g.x + DIRS[d].x - t.x) ** 2 + (g.y + DIRS[d].y - t.y) ** 2;
+    const x = g.x + DIRS[d].x, y = g.y + DIRS[d].y;
+    const dd = g.state === 'eyes' ? homeDist[y][(x + COLS) % COLS] : (x - t.x) ** 2 + (y - t.y) ** 2;
     if (dd < bd) { bd = dd; best = d; }
   }
   g.dir = best;
@@ -289,7 +338,7 @@ function checkCollide() {
     if (dx + Math.abs(g.y - p.y) > .75) continue;
     if (g.fright) {
       const pts = 200 * 2 ** G.frightChain++;
-      addScore(pts);
+      addScore(pts); G.ghostCount++;
       g.state = 'eyes'; g.fright = false;
       G.pops.push({ x: g.x, y: g.y, txt: pts, t: 1, c: '#7dd3fc' });
       G.freeze = .55; sfx.ghost();
@@ -352,16 +401,21 @@ function update(dt) {
 function gameOver() {
   G.state = 'over';
   $('over-title').textContent = T('overTitle');
-  $('over-sub').textContent = T('overSub', G.score, G.level);
+  $('over-sub').textContent = T('overSub', G.score, G.level) + ' · ● ' + G.totalDots + ' · 👻 ' + G.ghostCount;
   showScreen('over');
 }
 function showScreen(name) {
-  for (const k of ['screen-menu', 'screen-over'])
+  $('pause-game').classList.toggle('hidden', !!name);
+  for (const k of ['screen-menu', 'screen-over', 'screen-pause'])
     $(k).classList.toggle('hidden', k !== 'screen-' + name);
 }
 function togglePause() {
   if (G.state === 'play' || G.state === 'ready') { G.prev = G.state; G.state = 'pause'; }
   else if (G.state === 'pause') G.state = G.prev || 'play';
+  else return;
+  touchS = null;
+  showScreen(G.state === 'pause' ? 'pause' : null);
+  last = performance.now();
 }
 function setWant(d) {
   if (G.state === 'play' || G.state === 'ready') G.want = d;
@@ -369,28 +423,57 @@ function setWant(d) {
 
 const KEYS = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowRight: 2, KeyD: 2, ArrowDown: 3, KeyS: 3 };
 window.addEventListener('keydown', e => {
+  if (e.target.closest?.('input,select,textarea')) return;
+  if (e.repeat) { if (e.code in KEYS) e.preventDefault(); return; }
   if (e.code in KEYS) { e.preventDefault(); setWant(KEYS[e.code]); }
   else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyP') togglePause();
   else if (e.code === 'KeyR' || e.code === 'Enter' || e.code === 'Space') {
     e.preventDefault();
-    if (G.state === 'over' || G.state === 'menu') startGame();
+    if (G.state === 'over' || G.state === 'menu' || (G.state === 'pause' && e.code === 'KeyR')) startGame();
+    else if (G.state === 'pause') togglePause();
   } else if (e.code === 'Escape') togglePause();
 });
 // 触屏：按住滑动即转向（无需抬手）
 let touchS = null;
-canvas.addEventListener('pointerdown', e => { touchS = [e.clientX, e.clientY]; });
-canvas.addEventListener('pointermove', e => {
-  if (!touchS) return;
-  const dx = e.clientX - touchS[0], dy = e.clientY - touchS[1];
-  if (Math.hypot(dx, dy) < 18) return;
-  setWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
-  touchS = [e.clientX, e.clientY];
+canvas.addEventListener('pointerdown', e => {
+  if (touchS) return;
+  canvas.setPointerCapture(e.pointerId);
+  touchS = [e.clientX, e.clientY, e.pointerId];
 });
-window.addEventListener('pointerup', () => { touchS = null; });
+canvas.addEventListener('pointermove', e => {
+  if (!touchS || e.pointerId !== touchS[2]) return;
+  const dx = e.clientX - touchS[0], dy = e.clientY - touchS[1];
+  if (Math.hypot(dx, dy) < 12) return;
+  setWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
+  touchS = [e.clientX, e.clientY, e.pointerId];
+});
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(ev, e => {
+  if (touchS && touchS[2] === e.pointerId) touchS = null;
+});
+function autoPause() {
+  if (G.state === 'play' || G.state === 'ready') togglePause();
+}
+window.addEventListener('blur', autoPause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+$('pause-game').onclick = $('btn-resume').onclick = togglePause;
+$('btn-restart').onclick = startGame;
+function refreshMap() {
+  document.querySelectorAll('[data-map]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.map === 'orbit') === orbit)));
+  $('menu-best').textContent = T('best', store.best);
+}
+document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => {
+  orbit = b.dataset.map === 'orbit';
+  LS.set('pac-board', b.dataset.map);
+  newLevel(); refreshMap();
+});
+refreshMap();
 $('btn-start').onclick = startGame;
 $('btn-retry').onclick = startGame;
-$('btn-menu').onclick = () => { G.state = 'menu'; showScreen('menu'); $('menu-best').textContent = T('best', store.best); };
+$('btn-quit').onclick = $('btn-menu').onclick = () => {
+  G.state = 'menu'; G.pops = []; G.fruit = null;
+  newLevel(); showScreen('menu'); refreshMap();
+};
 function toggleMute() {
   muted = !muted; store.muted = muted;
   $('btn-mute').textContent = muted ? '🔇' : '🔊';
@@ -408,10 +491,21 @@ window.__refreshLang();
 // ---------- 渲染 ----------
 const cx = x => OX + x * TS + TS / 2, cy = y => OY + y * TS + TS / 2;
 function drawMaze(flashWhite) {
+  const i = Number(flashWhite);
+  if (!mazeLayers[i]) {
+    const layer = document.createElement('canvas');
+    layer.width = canvas.width; layer.height = canvas.height;
+    const g = layer.getContext('2d'); g.scale(dpr, dpr);
+    paintWalls(g, flashWhite);
+    mazeLayers[i] = layer;
+  }
+  ctx.drawImage(mazeLayers[i], 0, 0, W, H);
+}
+function paintWalls(ctx, flashWhite) {
   ctx.fillStyle = '#05061a'; ctx.fillRect(OX, OY, COLS * TS, ROWS * TS);
   const isWall = (x, y) => x >= 0 && x < COLS && G.grid[y][x] === '#';
-  const edge = flashWhite ? '#f8fafc' : '#4f7dff';
-  ctx.fillStyle = flashWhite ? '#334155' : '#0e1a5c';
+  const edge = flashWhite ? '#f8fafc' : orbit ? '#33dcc7' : '#578bff';
+  ctx.fillStyle = flashWhite ? '#334155' : orbit ? '#0b3648' : '#0e1a5c';
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++)
     if (G.grid[y][x] === '#') ctx.fillRect(OX + x * TS, OY + y * TS, TS, TS);
   ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.lineCap = 'round';
@@ -424,19 +518,24 @@ function drawMaze(flashWhite) {
     if (x > 0 && !isWall(x - 1, y)) { ctx.moveTo(px + 1, py); ctx.lineTo(px + 1, py + TS); }
     if (x < COLS - 1 && !isWall(x + 1, y)) { ctx.moveTo(px + TS - 1, py); ctx.lineTo(px + TS - 1, py + TS); }
   }
-  ctx.stroke();
+  ctx.shadowColor = edge; ctx.shadowBlur = 4 * dpr;
+  ctx.stroke(); ctx.shadowBlur = 0;
   // 幽灵屋门
   ctx.fillStyle = '#fda4d4';
   ctx.fillRect(OX + 13 * TS, OY + 12 * TS + 6, TS * 2, 4);
 }
 function drawDots() {
-  const blink = Math.sin(G.t * 10) > -.3;
+  const pulse = Math.sin(G.t * 7);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const c = G.grid[y][x];
     if (c === '.') { ctx.fillStyle = '#ffd8b0'; ctx.fillRect(cx(x) - 2, cy(y) - 2, 4, 4); }
-    else if (c === 'o' && (blink || G.state !== 'play')) {
+    if ((c === '.' || c === 'o') && G.dots <= 10) {
+      ctx.strokeStyle = '#ffdd72'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(cx(x), cy(y), 6 + pulse * 1.5, 0, 7); ctx.stroke();
+    }
+    if (c === 'o') {
       ctx.fillStyle = '#ffe2c4';
-      ctx.beginPath(); ctx.arc(cx(x), cy(y), 6, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx(x), cy(y), 5.5 + pulse, 0, 7); ctx.fill();
     }
   }
 }
@@ -534,20 +633,29 @@ function render() {
   const fl = FRUITS.slice(0, Math.min(G.level, 7));
   fl.forEach((f, i) => ctx.fillText(f[0], W - 18 - i * 22, 602));
   ctx.textBaseline = 'alphabetic';
-  if (G.state === 'pause') {
-    ctx.fillStyle = 'rgba(5,6,26,.7)'; ctx.fillRect(OX, OY, COLS * TS, ROWS * TS);
-    ctx.fillStyle = '#fff'; ctx.font = '900 30px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(T('paused'), W / 2, OY + ROWS * TS / 2);
-  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 14px system-ui';
+  ctx.fillStyle = '#ffdb92'; ctx.fillText('● ' + G.dots, 120, 602);
+  const powered = G.frightT > 0;
+  ctx.fillStyle = powered ? '#7de8ff' : isChase() ? '#ff926c' : '#8daaff';
+  ctx.fillText(powered ? '⚡ ' + G.frightT.toFixed(1) + 's' : T(isChase() ? 'chase' : 'scatter'), 230, 602);
+  if (powered) ctx.fillRect(OX, OY - 7, COLS * TS * G.frightT / frightDur(), 4);
+  if (G.want >= 0) ctx.fillText(['←', '↑', '→', '↓'][G.want], 297, 602);
+  ctx.textBaseline = 'alphabetic';
 }
 
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min((now - last) / 1000, .05);
+  let dt = Math.max(0, Math.min((now - last) / 1000, .1));
   last = now;
-  if (G.state !== 'pause' && G.state !== 'menu' && G.state !== 'over') update(dt);
-  else G.t += dt;
-  render();
+  if (G.state !== 'pause') {
+    if (G.state !== 'menu' && G.state !== 'over') {
+      while (dt > 0) {
+        const slice = Math.min(dt, 1 / 90);
+        update(slice); dt -= slice;
+      }
+    }
+    render();
+  }
   requestAnimationFrame(loop);
 }
 newLevel();
@@ -557,4 +665,3 @@ window.__gameApi = { startGame, update, open, MAP };
 window.__gameErrors = [];
 window.addEventListener('error', e => window.__gameErrors.push(String(e.message)));
 })();
-document.addEventListener('visibilitychange', () => { if (document.hidden && (G.state === 'play' || G.state === 'ready')) togglePause(); });
