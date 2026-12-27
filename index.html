@@ -48,190 +48,8 @@ try{
 </script>
 <link rel="preload" href="assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/ui.css?v=af398126">
-<style>
-  /* ===== 落地页 · 暖色系（token 见 assets/ui.css） ===== */
-  :root{
-    --line:var(--ui-card-border);
-    --text:var(--ui-text);
-    --muted:var(--ui-muted-text);
-    --desc:var(--ui-text-soft);
-    --radius:20px;
-    --shadow-hover:0 20px 45px rgba(74,54,32,.16),0 0 0 1px rgba(208,128,57,.2);
-  }
-  [data-theme="dark"]{ --shadow-hover:0 20px 45px rgba(0,0,0,.45),0 0 0 1px rgba(224,143,74,.25); }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:-apple-system,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
-    color:var(--text);
-    min-height:100vh;
-    overflow-x:hidden;
-    line-height:1.7;
-    transition:background .3s,color .3s;
-  }
-  /* 背景暖色光斑 */
-  .glow{position:fixed;border-radius:50%;filter:blur(120px);z-index:0;pointer-events:none;opacity:.55}
-  .glow-a{width:560px;height:560px;left:-160px;top:-160px;background:radial-gradient(circle,var(--ui-orb-1),transparent 65%)}
-  .glow-b{width:620px;height:620px;right:-200px;top:20%;background:radial-gradient(circle,var(--ui-orb-2),transparent 65%)}
-  .glow-c{width:520px;height:520px;left:30%;bottom:-260px;background:radial-gradient(circle,var(--ui-orb-3),transparent 65%)}
-  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 24px}
+<link rel="stylesheet" href="assets/lobby.css?v=7552bafd">
 
-  /* 顶栏 */
-  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--ui-bg) 78%,transparent);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:14px 24px}
-  .logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text)}
-  .logo img{width:36px;height:36px;border-radius:10px;box-shadow:0 4px 18px rgba(208,128,57,.4)}
-  .logo b{font-size:17px;letter-spacing:.5px;font-family:"AMG Display","PingFang SC",system-ui,sans-serif;font-weight:400}
-  .logo small{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:2px}
-  .nav-links{margin-left:auto;display:flex;gap:6px;align-items:center}
-  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;transition:.2s}
-  .nav-links a:hover{color:var(--text);background:var(--ui-chip)}
-  .btn-play-top{background:var(--ui-primary);color:var(--ui-primary-fg) !important;font-weight:700;box-shadow:0 4px 14px rgba(208,128,57,.35);white-space:nowrap}
-  .btn-play-top:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  @media(max-width:760px){.nav-links a.hide-m{display:none}}
-
-  /* 切换控件 */
-  .ctl-group{display:flex;gap:8px;align-items:center;margin-left:4px}
-  .seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--ui-card)}
-  .seg button{border:none;background:none;color:var(--muted);font-size:14px;line-height:1;padding:7px 10px;border-radius:999px;cursor:pointer;transition:.2s;font-family:inherit}
-  .seg button:hover{color:var(--text)}
-  .seg button.active{background:var(--ui-primary);color:var(--ui-primary-fg);font-weight:700}
-  .lang-btn{border:1px solid var(--line);background:var(--ui-card);color:var(--muted);font-size:13px;font-weight:700;
-    min-width:44px;padding:8px 10px;border-radius:999px;cursor:pointer;transition:.2s;font-family:inherit}
-  .lang-btn:hover{color:var(--text);border-color:var(--ui-primary)}
-  .lang-btn option{background:var(--ui-card);color:var(--text)}
-  .gh-btn{border:1px solid var(--line);background:var(--ui-card);color:var(--muted);
-    width:37px;height:37px;display:inline-flex;align-items:center;justify-content:center;
-    border-radius:999px;transition:.2s;padding:0}
-  .gh-btn:hover{color:var(--ui-primary);border-color:var(--ui-primary)}
-  .gh-btn svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}
-  /* 小屏：压缩顶栏，避免 390px 左右溢出（置于基础规则之后，保证优先级） */
-  @media(max-width:560px){
-    .nav{padding:10px 14px;gap:8px}
-    .logo{gap:8px}
-    .logo img{width:30px;height:30px}
-    .logo b{font-size:15px}
-    .logo small{display:none}
-    .nav-links{gap:4px}
-    .nav-links a{padding:7px 10px;font-size:13px}
-    .seg button{padding:6px 8px;font-size:13px}
-    .lang-btn{min-width:40px;padding:7px 8px;font-size:12px}
-    .btn-play-top{display:none}
-  }
-  @media(max-width:480px){.gh-btn{display:none}}
-
-  /* Hero */
-  .hero{text-align:center;padding:84px 0 30px}
-  .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ui-primary);
-    border:1px solid var(--ui-inner-border);background:var(--ui-primary-soft);
-    padding:7px 16px;border-radius:999px;letter-spacing:1px}
-  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ui-secondary);box-shadow:0 0 10px var(--ui-secondary);animation:blink 1.6s infinite;flex:none}
-  @keyframes blink{50%{opacity:.35}}
-  h1{font-size:clamp(38px,6vw,66px);line-height:1.15;margin:26px 0 8px;letter-spacing:1px;text-wrap:pretty;
-    font-family:"AMG Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-weight:400}
-  h1 .grad{background:linear-gradient(100deg,#e8a763 10%,var(--ui-primary) 45%,#b05a18 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .subtitle{color:var(--desc);font-size:clamp(14px,2vw,18px);max-width:640px;margin:0 auto}
-  .stats{display:flex;gap:14px;justify-content:center;margin:34px 0 8px;flex-wrap:wrap}
-  .stat{background:var(--ui-card);border:1px solid var(--line);border-radius:16px;padding:14px 26px;min-width:140px;box-shadow:var(--ui-shadow-card)}
-  .stat b{font-size:26px;display:block;line-height:1.2;font-family:"AMG Display","PingFang SC",system-ui,sans-serif;font-weight:400;color:var(--ui-primary)}
-  .stat span{font-size:12.5px;color:var(--muted);letter-spacing:1px}
-  .hero-cta{margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px;
-    padding:13px 30px;border-radius:14px;transition:.22s;border:1px solid transparent;cursor:pointer}
-  .btn-primary{background:var(--ui-primary);color:var(--ui-primary-fg);box-shadow:0 4px 0 var(--ui-primary-edge),0 10px 26px rgba(208,128,57,.32)}
-  .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
-  .btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ui-primary-edge)}
-  .btn-ghost{border-color:var(--line);color:var(--text);background:var(--ui-card)}
-  .btn-ghost:hover{border-color:var(--ui-primary);background:var(--ui-primary-soft)}
-  .keys-hint{margin-top:16px;font-size:12.5px;color:var(--muted)}
-  .keys-hint kbd{background:var(--ui-kbd-bg);border:1px solid var(--ui-kbd-border);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12px;color:var(--desc)}
-
-  /* 工具条 */
-  .toolbar{margin:44px 0 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--ui-card);
-    border:1px solid var(--line);border-radius:14px;padding:12px 16px;transition:.2s;box-shadow:var(--ui-shadow-card)}
-  .search:focus-within{border-color:var(--ui-primary);box-shadow:0 0 0 4px rgba(208,128,57,.14)}
-  .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;font-family:inherit}
-  .search input::placeholder{color:var(--muted)}
-  .filters{display:flex;gap:8px;flex-wrap:wrap}
-  .pill{border:none;background:var(--ui-chip);color:var(--ui-chip-text);font-size:13.5px;
-    padding:9px 18px;border-radius:999px;cursor:pointer;transition:.2s;font-family:inherit}
-  .pill:hover{color:var(--text);background:var(--ui-inner-border)}
-  .pill.active{background:var(--ui-primary);color:var(--ui-primary-fg)}
-  .count-line{font-size:13px;color:var(--muted);margin:2px 2px 0}
-  .count-line b{color:var(--ui-primary)}
-
-  /* 卡片网格 */
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0 70px}
-  @media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
-  @media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.grid{grid-template-columns:1fr}}
-  .fallback-list{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 0}
-  .fallback-list a{color:var(--ui-primary)}
-  .card{background:var(--ui-card);
-    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-    box-shadow:var(--ui-shadow-card);
-    transition:transform .25s,box-shadow .25s,border-color .25s;display:flex;flex-direction:column}
-  .card:hover{transform:translateY(-6px);border-color:var(--ui-primary);box-shadow:var(--shadow-hover)}
-  .cover{height:104px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .cover .icon{font-size:46px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));transition:transform .25s}
-  .card:hover .cover .icon{transform:scale(1.15) rotate(-4deg)}
-  .cover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(0,0,0,.3),transparent 60%)}
-  .cover .tag{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;padding:3px 10px;border-radius:999px;
-    background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);color:#4a3a26;letter-spacing:.5px}
-  .cover .flag{position:absolute;top:10px;right:10px;z-index:2;font-size:11px;padding:3px 10px;border-radius:999px;
-    background:linear-gradient(135deg,#e08f4a,#c25705);color:#fff;font-weight:700}
-  .cover .pixels{position:absolute;font-size:12px;opacity:.35;user-select:none;color:#fff}
-  .body{padding:14px 16px 14px;display:flex;flex-direction:column;gap:7px;flex:1;
-    border-top:1px solid var(--line)}
-  .body h3{font-size:16.5px;letter-spacing:.5px;font-family:"AMG Display","PingFang SC",system-ui,sans-serif;font-weight:400}
-  .body h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px;font-family:-apple-system,"PingFang SC",system-ui,sans-serif}
-  .desc{font-size:12.5px;color:var(--desc);min-height:36px;line-height:1.5}
-  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
-  .meta span{font-size:11px;color:var(--ui-chip-text);background:var(--ui-chip);padding:2px 9px;border-radius:999px}
-  .play{margin-top:auto;padding-top:8px;display:flex;gap:10px}
-  .play a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:13.5px;padding:9px;border-radius:10px;
-    background:var(--ui-primary-soft);color:var(--ui-primary);transition:.2s}
-  .play a:hover{background:var(--ui-primary);color:var(--ui-primary-fg);box-shadow:0 6px 22px rgba(208,128,57,.35)}
-  .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);background:var(--ui-card)}
-  .empty b{color:var(--text);font-size:18px;display:block;margin-bottom:6px}
-
-  /* 特性 */
-  .section-title{text-align:center;margin:10px 0 8px}
-  .section-title h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:1px;font-family:"AMG Display","PingFang SC",system-ui,sans-serif;font-weight:400}
-  .section-title p{color:var(--muted);font-size:14.5px}
-  .features{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0 80px}
-  @media(max-width:960px){.features{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.features{grid-template-columns:1fr}}
-  .feat{background:var(--ui-card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;text-align:center;transition:.2s;box-shadow:var(--ui-shadow-card)}
-  .feat:hover{border-color:var(--ui-primary);transform:translateY(-3px)}
-  .feat .e{font-size:34px}
-  .feat b{display:block;margin:10px 0 4px;font-size:15.5px}
-  .feat p{font-size:13px;color:var(--muted)}
-
-  /* 页脚 */
-  footer{border-top:1px solid var(--line);padding:34px 0 44px;text-align:center;color:var(--muted);font-size:13.5px}
-  footer .f-logo{font-size:15px;color:var(--text);font-weight:700}
-  footer a{color:var(--ui-primary);text-decoration:none}
-  .to-top{position:fixed;right:22px;bottom:22px;z-index:60;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);
-    background:var(--ui-card);color:var(--text);font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--ui-shadow-card)}
-  .to-top.show{opacity:1;pointer-events:auto}
-  .to-top:hover{border-color:var(--ui-primary);color:var(--ui-primary)}
-
-  /* 合并落地页：45s 宣传片 & 桌面版下载（Tauri 桌面壳自动隐藏） */
-  html[data-desktop="1"] .web-only{display:none !important}
-  #film, #desktop{margin:0 0 72px}
-  .film-card{background:var(--ui-card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--ui-shadow-card);max-width:960px;margin:22px auto 0}
-  .film-video{width:100%;aspect-ratio:16/9;display:block;border-radius:14px;background:#120f0c;object-fit:cover}
-  .desktop-card{background:var(--ui-card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--ui-shadow-card);margin:22px auto 0}
-  .desktop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  @media(max-width:780px){.desktop-grid{grid-template-columns:1fr}}
-  .desktop-item{background:var(--ui-primary-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:left}
-  .desktop-item b{display:block;font-size:15px;color:var(--text);margin-bottom:4px}
-  .desktop-item span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
-  .desktop-actions{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  footer .f-links{margin-top:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-</style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "ItemList",
@@ -723,73 +541,55 @@ try{
 </head>
 <body>
 
-<div class="glow glow-a"></div>
-<div class="glow glow-b"></div>
-<div class="glow glow-c"></div>
-
 <header>
-  <nav class="nav">
-    <a class="logo" href="./">
-      <img src="favicon.svg" alt="logo">
-      <span><b>EasyGame · 轻游</b><small>CLASSIC ARCADE</small></span>
-    </a>
-    <div class="nav-links">
-      <a class="hide-m" href="#games" data-i18n="nav.games">游戏库</a>
-      <a class="hide-m web-only" href="#film" data-i18n="nav.film">宣传片</a>
-      <a class="hide-m" href="#features" data-i18n="nav.features">特性</a>
-      <a class="hide-m web-only" href="#desktop" data-i18n="nav.desktop">桌面版</a>
-      <a class="hide-m web-only" href="https://easy-series.zkf15138.workers.dev/" target="_blank" rel="noopener" data-i18n="nav.series">轻系列 ↗</a>
-      <a class="btn-play-top" href="#games" data-i18n="nav.play">开始玩 ▶</a>
-      <div class="ctl-group">
-        <div class="seg" id="themeSeg">
-          <button data-theme-set="system" title="跟随系统">🖥️</button>
-          <button data-theme-set="dark" title="夜间">🌙</button>
-          <button data-theme-set="light" title="白天">☀️</button>
-        </div>
-        <select class="lang-btn" id="langBtn" title="Switch language">
-          <option value="zh">中文</option>
-          <option value="en" selected>EN</option>
-          <option value="ja">日本語</option>
-          <option value="ko">한국어</option>
-        </select>
-        <a class="gh-btn" href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener" id="ghLink" title="GitHub 仓库"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+  <nav class="wrap nav">
+    <a class="wordmark" href="./"><img src="favicon.svg" alt="" width="36" height="36">EasyGame<span>轻游</span></a>
+    <div id="shelves">
+      <a href="#games" data-shelf="games"><i data-icon="game"></i><span data-i18n="nav.games">游戏库</span></a>
+      <a href="#games" data-shelf="favorites"><i data-icon="heart"></i><span data-i18n="favorites">我的收藏</span></a>
+      <a href="#games" data-shelf="recent"><i data-icon="clock"></i><span data-i18n="recent">最近玩过</span></a>
+    </div>
+    <div class="tools">
+      <a class="download web-only" href="#desktop"><i data-icon="download"></i><span data-i18n="nav.desktop">桌面版</span></a>
+      <div id="themeSeg">
+        <button data-theme-set="system" data-icon="monitor" title="跟随系统"></button>
+        <button data-theme-set="dark" data-icon="moon" title="夜间"></button>
+        <button data-theme-set="light" data-icon="sun" title="白天"></button>
       </div>
+      <select id="langBtn" aria-label="Language">
+        <option value="zh">中文</option><option value="en">EN</option>
+        <option value="ja">日本語</option><option value="ko">한국어</option>
+      </select>
+      <a class="gh-btn" href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener" id="ghLink" title="GitHub 仓库"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
     </div>
   </nav>
 </header>
 
-<div class="wrap">
+<main class="wrap">
   <section class="hero">
-    <span class="badge"><span class="dot"></span><span data-i18n="hero.badge">全部开源 · 纯原生 JS · 双击即玩</span></span>
-    <h1 data-i18n-html="hero.title">把整间<span class="grad">街机厅</span><br>装进一个网页</h1>
-    <p class="subtitle" data-i18n="hero.subtitle">30 款经典小游戏与 3D 冒险合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。</p>
-    <div class="stats">
-      <div class="stat"><b id="stat-games">30</b><span data-i18n="stats.games">款经典游戏</span></div>
-      <div class="stat"><b>0</b><span data-i18n="stats.free">依赖 · 原生 JS</span></div>
-      <div class="stat"><b>6</b><span data-i18n="stats.cats">大游戏品类</span></div>
+    <div class="lives" aria-hidden="true"><i></i><i></i><i></i> PLAYER 01</div>
+    <h1 data-i18n="heading">轻游街机厅</h1>
+    <p id="summary"></p>
+    <div class="actions">
+      <button id="random"><i data-icon="dice"></i><span data-i18n="random">随机开玩</span></button>
+      <a id="hotLink" href="games/raiden/index.html?lang=zh"><i data-icon="play"></i><span></span></a>
     </div>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#games" data-i18n="cta.browse">🎮 进入游戏库</a>
-      <a class="btn btn-ghost" id="hotLink" href="games/raiden/index.html?lang=zh" data-i18n="cta.hot">🔥 双人雷电 · 最受欢迎</a>
-      <a class="btn btn-ghost web-only" href="#desktop" data-i18n="cta.desktop">⬇ 桌面版 v0.1.18</a>
-    </div>
-    <p class="keys-hint" data-i18n-html="hero.hint">按 <kbd>/</kbd> 快速搜索 · 点击「开始游戏」直接开玩</p>
   </section>
-
   <section id="games">
     <div class="toolbar">
-      <label class="search">🔍 <input id="q" type="text" data-i18n-ph="search.ph" placeholder="搜索游戏：方块 / 雷电 / 象棋 / 马里奥…" autocomplete="off"></label>
-      <div class="filters" id="filters">
-        <button class="pill active" data-cat="all" data-i18n="filter.all">全部</button>
-        <button class="pill" data-cat="puzzle" data-i18n="filter.puzzle">益智解谜</button>
-        <button class="pill" data-cat="board" data-i18n="filter.board">棋牌桌游</button>
-        <button class="pill" data-cat="shooter" data-i18n="filter.shooter">射击街机</button>
-        <button class="pill" data-cat="pixel" data-i18n="filter.pixel">像素冒险</button>
-        <button class="pill" data-cat="casual" data-i18n="filter.casual">敏捷休闲</button>
-        <button class="pill" data-cat="rpg" data-i18n="filter.rpg">动作角色扮演</button>
-      </div>
+      <h2 id="shelfTitle">游戏库</h2>
+      <span id="countLine" role="status"></span>
+      <label class="search"><i data-icon="search"></i><input id="q" type="search" placeholder="搜索游戏" autocomplete="off" maxlength="100"><kbd>/</kbd></label>
     </div>
-    <p class="count-line" id="countLine"></p>
+    <div class="filters" id="filters">
+      <button class="pill" data-cat="all" data-i18n="filter.all"></button>
+      <button class="pill" data-cat="puzzle" data-i18n="filter.puzzle"></button>
+      <button class="pill" data-cat="board" data-i18n="filter.board"></button>
+      <button class="pill" data-cat="shooter" data-i18n="filter.shooter"></button>
+      <button class="pill" data-cat="pixel" data-i18n="filter.pixel"></button>
+      <button class="pill" data-cat="casual" data-i18n="filter.casual"></button>
+      <button class="pill" data-cat="rpg" data-i18n="filter.rpg"></button>
+    </div>
     <div class="grid" id="grid">
     <nav class="fallback-list" aria-label="Games">
       <a href="games/sky-talon/index.html">星隼突击</a>
@@ -832,9 +632,9 @@ try{
       <p data-i18n="film.sub">1080p 实机演示 —— 街机射击、塔防与 3D 体素农场一键直达</p>
     </div>
     <div class="film-card">
-      <video class="film-video" controls playsinline preload="metadata" poster="docs/assets/promo-poster.png">
+      <template id="filmSource"><video class="film-video" controls playsinline preload="metadata" poster="docs/assets/promo-poster.png">
         <source src="docs/assets/easygame-promo.mp4" type="video/mp4">
-      </video>
+      </video></template>
     </div>
   </section>
 
@@ -872,16 +672,21 @@ try{
         </div>
       </div>
       <div class="desktop-actions">
-        <a class="btn btn-primary" href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener" data-i18n="desk.dl">下载最新桌面版 v0.1.18</a>
+        <a class="btn btn-primary" href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener" data-i18n="desk.dl">下载最新桌面版 v0.1.19</a>
         <a class="btn btn-ghost" href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener" data-i18n="desk.repo">查看 GitHub 源码</a>
       </div>
     </div>
   </section>
-</div>
+</main>
 
+<dialog id="details" aria-labelledby="gameName">
+  <form method="dialog"><button data-icon="close" id="closeInfo"></button></form>
+  <div id="info"></div>
+</dialog>
 <footer>
+  <p class="f-links"><a href="#film" class="web-only" data-i18n="nav.film">宣传片</a><a href="#features" data-i18n="nav.features">特性</a><a href="#desktop" class="web-only" data-i18n="nav.desktop">桌面版</a></p>
   <div class="f-logo">🎮 EasyGame · 轻游</div>
-  <p><span data-i18n="footer.text">经典重制 · 原生 JavaScript · 仅供学习交流 · </span><a href="./" data-i18n="footer.back">回到顶部</a></p>
+  <p><span data-i18n="footer.text">经典重制 · 原生 JavaScript · 仅供学习交流 · </span><a href="#" data-i18n="footer.back">回到顶部</a></p>
   <p class="f-links">
     <a href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener">GitHub</a>
     <a href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener">Releases</a>
@@ -1090,24 +895,32 @@ var GAMES = [
    tags:["推箱", "关卡", "撤销"], tagsEn:["Push", "Levels", "Undo"], tagsJa:["倉庫番", "ステージ", "アンドゥ"], tagsKo:["밀기", "스테이지", "되돌리기"]}
 ];
 
-/* ---------- 双语字典 ---------- */
+/* ---------- 四语字典 ---------- */
 var I18N = {
   zh: {
+    "heading": "轻游街机厅",
+    "summary": "{n} 款游戏，随时开玩",
+    "favorites": "我的收藏",
+    "recent": "最近玩过",
+    "random": "随机开玩",
+    "hot": "双人雷电",
+    "replay": "再玩",
+    "search": "搜索游戏或玩法",
+    "reset": "查看全部游戏",
+    "favorite": "收藏",
+    "unfavorite": "取消收藏",
+    "noFav": "点游戏旁的爱心，收藏喜欢的游戏",
+    "noRecent": "玩过的游戏会出现在这里",
+    "details": "游戏介绍",
+    "close": "关闭",
+    "count": "{n} 款",
     "doc.title": "EasyGame · 轻游 · 经典小游戏合集",
     "doc.desc": "30 款纯原生 JS 游戏合集：俄罗斯方块、贪吃蛇、2048、扫雷、雷电、坦克大战、马里奥、中国象棋、斗地主……开箱即玩。",
-    "nav.games": "游戏库", "nav.film": "宣传片", "nav.features": "特性", "nav.desktop": "桌面版", "nav.series": "轻系列 ↗", "nav.play": "开始玩 ▶",
-    "hero.badge": "全部开源 · 纯原生 JS · 双击即玩",
-    "hero.title": '把整间<span class="grad">街机厅</span><br>装进一个网页',
-    "hero.subtitle": "30 款经典小游戏与 3D 冒险合集 —— 俄罗斯方块、贪吃蛇、雷电、坦克大战、马里奥、中国象棋、斗地主……无需安装，点开就能玩，顺便看看源码是怎么写的。",
-    "stats.games": "款经典游戏", "stats.free": "依赖 · 原生 JS", "stats.cats": "大游戏品类",
-    "cta.browse": "🎮 进入游戏库", "cta.hot": "🔥 双人雷电 · 最受欢迎", "cta.desktop": "⬇ 桌面版 v0.1.18",
-    "hero.hint": "按 <kbd>/</kbd> 快速搜索 · 点击「开始游戏」直接开玩",
-    "search.ph": "搜索游戏：方块 / 雷电 / 象棋 / 马里奥…",
+    "nav.games": "游戏库", "nav.film": "宣传片", "nav.features": "特性", "nav.desktop": "桌面版", "nav.series": "轻系列 ↗",
     "filter.all": "全部", "filter.puzzle": "益智解谜", "filter.board": "棋牌桌游",
     "filter.shooter": "射击街机", "filter.pixel": "像素冒险", "filter.casual": "敏捷休闲", "filter.rpg": "动作角色扮演",
     "card.play": "▶ 开始游戏",
-    "empty.t": "没有找到相关游戏 😢",
-    "empty.d": "换个关键词试试，比如「方块」「雷电」「象棋」",
+    "empty.t": "没有找到相关游戏",
     "film.title": "45 秒产品宣传片", "film.sub": "1080p 实机演示 —— 街机射击、塔防与 3D 体素农场一键直达",
     "feat.title": "为什么好玩？", "feat.sub": "每一款都是可运行、可阅读、可魔改的原生实现",
     "feat.1t": "零依赖开箱即玩", "feat.1d": "纯 HTML + CSS + JS，无构建步骤，双击 index.html 就能跑",
@@ -1118,28 +931,36 @@ var I18N = {
     "desk.mac": ".dmg 安装包 · 支持 Apple Silicon 与 Intel 双架构，断网畅玩",
     "desk.win": "提供 .exe 与 .msi 安装包 · 开箱即玩并支持应用内检查更新",
     "desk.linux": "提供 .AppImage 与 .deb 发行版 · 原生窗口轻量运行",
-    "desk.dl": "下载最新桌面版 v0.1.18", "desk.repo": "查看 GitHub 源码",
+    "desk.dl": "下载最新桌面版 v0.1.19", "desk.repo": "查看 GitHub 源码",
     "footer.text": "经典重制 · 原生 JavaScript · 仅供学习交流 · ",
     "footer.back": "回到顶部", "footer.series": "轻系列 Easy Series", "toTop": "回到顶部",
     "theme.system": "跟随系统", "theme.dark": "夜间", "theme.light": "白天",
     "lang.btn": "EN", "lang.title": "Switch to English"
   },
   en: {
+    "heading": "EasyGame Arcade",
+    "summary": "{n} games ready to play",
+    "favorites": "Favorites",
+    "recent": "Recent",
+    "random": "Surprise me",
+    "hot": "Raiden co-op",
+    "replay": "Replay",
+    "search": "Search games or tags",
+    "reset": "Show all games",
+    "favorite": "Save",
+    "unfavorite": "Unsave",
+    "noFav": "Tap the heart to save a game here",
+    "noRecent": "Games you play will appear here",
+    "details": "Game details",
+    "close": "Close",
+    "count": "{n} games",
     "doc.title": "EasyGame · Classic Mini-Game Collection",
     "doc.desc": "30 classic mini-games in pure vanilla JS: Tetris, Snake, 2048, Minesweeper, Raiden, Tank Battle, Mario, Chinese Chess, Dou Dizhu… click and play.",
-    "nav.games": "Games", "nav.film": "Film", "nav.features": "Features", "nav.desktop": "Desktop", "nav.series": "Easy Series ↗", "nav.play": "Play ▶",
-    "hero.badge": "Open Source · Pure Vanilla JS · Just Click & Play",
-    "hero.title": 'A Whole <span class="grad">Arcade Hall</span><br>in One Web Page',
-    "hero.subtitle": "30 remade classics — Tetris, Snake, Raiden, Tank Battle, Mario, Chinese Chess, Dou Dizhu… no install needed. Play now, read the source later.",
-    "stats.games": "Classic Games", "stats.free": "Zero Dependencies", "stats.cats": "Game Genres",
-    "cta.browse": "🎮 Browse Games", "cta.hot": "🔥 2P Raiden · Most Popular", "cta.desktop": "⬇ Desktop v0.1.18",
-    "hero.hint": 'Press <kbd>/</kbd> to search · Hit "Play" to start',
-    "search.ph": "Search: tetris / raiden / chess / mario…",
+    "nav.games": "Games", "nav.film": "Film", "nav.features": "Features", "nav.desktop": "Desktop", "nav.series": "Easy Series ↗",
     "filter.all": "All", "filter.puzzle": "Puzzle", "filter.board": "Board",
     "filter.shooter": "Shooters", "filter.pixel": "Pixel", "filter.casual": "Casual", "filter.rpg": "Action RPG",
     "card.play": "▶ Play",
-    "empty.t": "No games found 😢",
-    "empty.d": 'Try another keyword, e.g. "tetris", "raiden", "chess"',
+    "empty.t": "No games found",
     "film.title": "45s Product Promo Film", "film.sub": "1080p capture — arcade shooters, tower defense & 3D voxel farming in action",
     "feat.title": "Why so fun?", "feat.sub": "Every game is runnable, readable and hackable vanilla code",
     "feat.1t": "Zero-dependency, just play", "feat.1d": "Pure HTML + CSS + JS. No build step — just open index.html",
@@ -1150,28 +971,36 @@ var I18N = {
     "desk.mac": ".dmg installer · Dual Apple Silicon & Intel builds, offline play",
     "desk.win": ".exe & .msi installers · Built-in updater and instant offline play",
     "desk.linux": ".AppImage & .deb packages · Lightweight native desktop shell",
-    "desk.dl": "Download Desktop v0.1.18", "desk.repo": "GitHub Source",
+    "desk.dl": "Download Desktop v0.1.19", "desk.repo": "GitHub Source",
     "footer.text": "Classics remade · Vanilla JavaScript · For learning only · ",
     "footer.back": "Back to top", "footer.series": "Easy Series", "toTop": "Back to top",
     "theme.system": "Follow system", "theme.dark": "Dark", "theme.light": "Light",
     "lang.btn": "日本語", "lang.title": "日本語に切り替え"
   },
   ja: {
+    "heading": "ゲーム広場",
+    "summary": "全 {n} 作、すぐ遊べる",
+    "favorites": "お気に入り",
+    "recent": "最近遊んだ",
+    "random": "おまかせ",
+    "hot": "雷電・2人プレイ",
+    "replay": "もう一度",
+    "search": "ゲームやタグを検索",
+    "reset": "すべてのゲームへ",
+    "favorite": "お気に入りに追加",
+    "unfavorite": "お気に入りを解除",
+    "noFav": "ハートでお気に入りに追加できます",
+    "noRecent": "遊んだゲームがここに表示されます",
+    "details": "ゲーム紹介",
+    "close": "閉じる",
+    "count": "{n} 本",
     "doc.title": "EasyGame · クラシックミニゲーム集",
     "doc.desc": "ピュアなバニラJSで再現した30のクラシックミニゲーム：テトリス、スネーク、2048、マインスイーパ、雷電、タンクバトル、マリオ、中国将棋、闘地主……クリックですぐ遊べる。",
-    "nav.games": "ゲーム一覧", "nav.film": "紹介動画", "nav.features": "特徴", "nav.desktop": "デスクトップ版", "nav.series": "Easy Series ↗", "nav.play": "遊ぶ ▶",
-    "hero.badge": "オープンソース · ピュアJS · すぐ遊べる",
-    "hero.title": 'ゲームセンターを<span class="grad">丸ごと</span><br>1つのページに',
-    "hero.subtitle": "30の名作リメイク——テトリス、スネーク、雷電、タンクバトル、マリオ、中国将棋、闘地主……インストール不要。すぐ遊べて、ソースも読める。",
-    "stats.games": "クラシックゲーム", "stats.free": "依存ゼロ", "stats.cats": "ゲームジャンル",
-    "cta.browse": "🎮 ゲーム一覧へ", "cta.hot": "🔥 2P雷電 · 一番人気", "cta.desktop": "⬇ デスクトップ版 v0.1.18",
-    "hero.hint": "<kbd>/</kbd> で検索 ·「遊ぶ」でスタート",
-    "search.ph": "検索：テトリス / 雷電 / 将棋 / マリオ…",
+    "nav.games": "ゲーム一覧", "nav.film": "紹介動画", "nav.features": "特徴", "nav.desktop": "デスクトップ版", "nav.series": "Easy Series ↗",
     "filter.all": "すべて", "filter.puzzle": "パズル", "filter.board": "ボードゲーム",
     "filter.shooter": "シューティング", "filter.pixel": "ピクセル", "filter.casual": "カジュアル", "filter.rpg": "アクションRPG",
     "card.play": "▶ 遊ぶ",
-    "empty.t": "ゲームが見つかりません 😢",
-    "empty.d": "例：「テトリス」「雷電」「将棋」で試してみて",
+    "empty.t": "ゲームが見つかりません",
     "film.title": "45秒プロモーション動画", "film.sub": "1080p 実機プレイ —— シューティング・タワーディフェンス・3D農場を収録",
     "feat.title": "なぜ楽しい？", "feat.sub": "動いて、読めて、改造できるバニラ実装",
     "feat.1t": "依存ゼロですぐ遊べる", "feat.1d": "ピュアHTML + CSS + JS。ビルド不要、index.htmlを開くだけ",
@@ -1182,28 +1011,36 @@ var I18N = {
     "desk.mac": ".dmg パッケージ · Apple Silicon & Intel 両対応、オフライン対応",
     "desk.win": ".exe / .msi インストーラ · 自動アップデート対応",
     "desk.linux": ".AppImage / .deb パッケージ · 軽量ネイティブウィンドウ",
-    "desk.dl": "デスクトップ版 v0.1.18 をダウンロード", "desk.repo": "GitHub ソース",
+    "desk.dl": "デスクトップ版 v0.1.19 をダウンロード", "desk.repo": "GitHub ソース",
     "footer.text": "クラシック再現 · バニラJavaScript · 学習用 · ",
     "footer.back": "トップへ戻る", "footer.series": "Easy Series", "toTop": "トップへ戻る",
     "theme.system": "システムに従う", "theme.dark": "ダーク", "theme.light": "ライト",
     "lang.btn": "한국어", "lang.title": "한국어로 전환"
   },
   ko: {
+    "heading": "게임 라운지",
+    "summary": "게임 {n}개 바로 플레이",
+    "favorites": "즐겨찾기",
+    "recent": "최근 게임",
+    "random": "랜덤 플레이",
+    "hot": "라이덴 2인용",
+    "replay": "다시 하기",
+    "search": "게임 및 태그 검색",
+    "reset": "모든 게임 보기",
+    "favorite": "즐겨찾기 추가",
+    "unfavorite": "즐겨찾기 해제",
+    "noFav": "하트를 눌러 게임을 저장하세요",
+    "noRecent": "플레이한 게임이 여기에 표시됩니다",
+    "details": "게임 소개",
+    "close": "닫기",
+    "count": "{n}개",
     "doc.title": "EasyGame · 클래식 미니게임 모음",
     "doc.desc": "순수 바닐라 JS로 재현한 30가지 클래식 미니게임: 테트리스, 스네이크, 2048, 지뢰찾기, 라이덴, 탱크 배틀, 마리오, 중국 장기, 도우 디주…… 클릭 한 번이면 플레이.",
-    "nav.games": "게임 목록", "nav.film": "소개 영상", "nav.features": "특징", "nav.desktop": "데스크톱", "nav.series": "Easy Series ↗", "nav.play": "플레이 ▶",
-    "hero.badge": "오픈소스 · 순수 JS · 바로 플레이",
-    "hero.title": '오락실 <span class="grad">한 채를</span><br>웹페이지 하나에',
-    "hero.subtitle": "30개 명작 리메이크 — 테트리스, 스네이크, 라이덴, 탱크 배틀, 마리오, 중국 장기, 도우 디주…… 설치 없이 바로 플레이, 소스 코드도 읽어보세요.",
-    "stats.games": "클래식 게임", "stats.free": "의존성 제로", "stats.cats": "게임 장르",
-    "cta.browse": "🎮 게임 목록으로", "cta.hot": "🔥 2P 라이덴 · 최고 인기", "cta.desktop": "⬇ 데스크톱 v0.1.18",
-    "hero.hint": "<kbd>/</kbd>로 검색 · 플레이 버튼으로 시작",
-    "search.ph": "검색: 테트리스 / 라이덴 / 장기 / 마리오…",
+    "nav.games": "게임 목록", "nav.film": "소개 영상", "nav.features": "특징", "nav.desktop": "데스크톱", "nav.series": "Easy Series ↗",
     "filter.all": "전체", "filter.puzzle": "퍼즐", "filter.board": "보드게임",
     "filter.shooter": "슈팅", "filter.pixel": "픽셀", "filter.casual": "캐주얼", "filter.rpg": "액션 RPG",
     "card.play": "▶ 플레이",
-    "empty.t": "게임을 찾을 수 없어요 😢",
-    "empty.d": "예: 테트리스, 라이덴, 장기로 검색해 보세요",
+    "empty.t": "게임을 찾을 수 없어요",
     "film.title": "45초 제품 소개 영상", "film.sub": "1080p 실기 영상 — 아케이드 슈팅, 타워 디펜스, 3D 농장 수록",
     "feat.title": "왜 재밌을까?", "feat.sub": "실행되고, 읽히고, 개조 가능한 바닐라 구현",
     "feat.1t": "의존성 제로, 바로 플레이", "feat.1d": "순수 HTML + CSS + JS. 빌드 불필요, index.html만 열면 됨",
@@ -1214,7 +1051,7 @@ var I18N = {
     "desk.mac": ".dmg 설치 파일 · Apple Silicon & Intel 지원, 오프라인 플레이",
     "desk.win": ".exe 및 .msi 설치 파일 · 앱 내 자동 업데이트 지원",
     "desk.linux": ".AppImage 및 .deb 패키지 · 가벼운 네이티브 창 실행",
-    "desk.dl": "데스크톱 v0.1.18 다운로드", "desk.repo": "GitHub 소스 보기",
+    "desk.dl": "데스크톱 v0.1.19 다운로드", "desk.repo": "GitHub 소스 보기",
     "footer.text": "클래식 재현 · 바닐라 JavaScript · 학습용 · ",
     "footer.back": "맨 위로", "footer.series": "Easy Series", "toTop": "맨 위로",
     "theme.system": "시스템 설정 따름", "theme.dark": "다크", "theme.light": "라이트",
@@ -1222,7 +1059,7 @@ var I18N = {
   }
 };
 
-/* ---------- 语言状态（默认英文） ---------- */
+/* ---------- 语言状态（默认中文） ---------- */
 var LANGS = ["zh", "en", "ja", "ko"];
 var lang = "zh";
 try{
@@ -1255,7 +1092,7 @@ function paintTheme(){
     btns[i].classList.toggle("active", btns[i].dataset.themeSet === themeSetting);
   }
   var map = {system: t("theme.system"), dark: t("theme.dark"), light: t("theme.light")};
-  for (var j = 0; j < btns.length; j++){ btns[j].title = map[btns[j].dataset.themeSet]; }
+  for (var j = 0; j < btns.length; j++){ btns[j].title = map[btns[j].dataset.themeSet]; btns[j].setAttribute("aria-label", btns[j].title); btns[j].setAttribute("aria-pressed", btns[j].classList.contains("active")); }
 }
 if (mediaQ.addEventListener){
   mediaQ.addEventListener("change", function(){ if (themeSetting === "system") paintTheme(); });
@@ -1289,105 +1126,27 @@ function applyLang(){
   for (var k = 0; k < phs.length; k++){ phs[k].setAttribute("placeholder", t(phs[k].dataset.i18nPh)); }
   var lb = document.getElementById("langBtn");
   lb.value = lang;
-  lb.title = t("lang.title");
+
   document.getElementById("toTop").title = t("toTop");
   document.getElementById("ghLink").title =
     (lang === "zh") ? "GitHub 仓库" : (lang === "ja") ? "GitHub リポジトリ" :
     (lang === "ko") ? "GitHub 저장소" : "GitHub repo";
-  document.getElementById("hotLink").href = "games/raiden/index.html?lang=" + lang;
+  localizeLobby();
   paintTheme();
   render();
 }
 document.getElementById("langBtn").addEventListener("change", function(){
   lang = this.value;
+  try {
+    var url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(history.state, "", url);
+  } catch (_) {}
   try{ localStorage.setItem("amg-lang", lang); }catch(_){}
   applyLang();
 });
 
-/* ---------- 列表渲染 ---------- */
-var grid = document.getElementById("grid");
-var countLine = document.getElementById("countLine");
-var q = document.getElementById("q");
-var activeCat = "all";
-
-function coverPixels(){
-  var s = "";
-  var spots = [[8,10],[86,14],[12,78],[82,80],[50,6]];
-  for (var i = 0; i < spots.length; i++){
-    s += '<span class="pixels" style="left:' + spots[i][0] + '%;top:' + spots[i][1] + '%;">▪</span>';
-  }
-  return s;
-}
-
-function gameText(g){
-  return (g.name + g.sub + g.desc + g.tags.join("")
-    + g.enName + g.subEn + g.descEn + g.tagsEn.join("")
-    + (g.subJa || "") + (g.descJa || "") + (g.tagsJa || []).join("")
-    + (g.subKo || "") + (g.descKo || "") + (g.tagsKo || []).join("")).toLowerCase();
-}
-
-function render(){
-  var kw = q.value.trim().toLowerCase();
-  var list = GAMES.filter(function(g){
-    var okCat = activeCat === "all" || g.cat === activeCat;
-    return okCat && (!kw || gameText(g).indexOf(kw) >= 0);
-  });
-  if (lang === "zh"){
-    countLine.innerHTML = "共收录 <b>" + GAMES.length + "</b> 款 · 当前显示 <b>" + list.length + "</b> 款";
-  } else if (lang === "ja"){
-    countLine.innerHTML = "全 <b>" + GAMES.length + "</b> 作中 <b>" + list.length + "</b> 作を表示";
-  } else if (lang === "ko"){
-    countLine.innerHTML = "총 <b>" + GAMES.length + "</b>개 중 <b>" + list.length + "</b>개 표시";
-  } else {
-    countLine.innerHTML = "<b>" + GAMES.length + "</b> games total · showing <b>" + list.length + "</b>";
-  }
-  if (!list.length){
-    grid.innerHTML = '<div class="empty"><b>' + t("empty.t") + "</b>" + t("empty.d") + "</div>";
-    return;
-  }
-  grid.innerHTML = list.map(function(g){
-    var suf = (lang === "ja") ? "Ja" : (lang === "ko") ? "Ko" : "En";
-    var title = (lang === "zh") ? g.name : g.enName;
-    // 非中文时副标题已是本地化的类型名；若与标题重复（外文名相同）则不再重复显示
-    var smallRaw = (lang === "zh") ? g.sub : (lang === "en" ? g.name : (g["sub" + suf] || g.subEn));
-    var small = (smallRaw && smallRaw !== title) ? smallRaw : "";
-    var tag = (CATS[g.cat][lang] || CATS[g.cat].en) + " · " + ((lang === "zh") ? g.sub : (g["sub" + suf] || g.subEn));
-    var flag = g.flag ? ((lang === "zh") ? g.flag : (g["flag" + suf] || g.flagEn)) : "";
-    var desc = (lang === "zh") ? g.desc : (g["desc" + suf] || g.descEn);
-    var tags = (lang === "zh") ? g.tags : (g["tags" + suf] || g.tagsEn);
-    return '<article class="card">'
-      + '<div class="cover" style="background:' + g.bg + '">' + (g.icon ? coverPixels() : '')
-      + '<span class="tag">' + tag + "</span>"
-      + (flag ? '<span class="flag">' + flag + "</span>" : "")
-      + '<span class="icon">' + g.icon + "</span></div>"
-      + '<div class="body"><h3>' + title + (small ? "<small>" + small + "</small>" : "") + "</h3>"
-      + '<p class="desc">' + desc + "</p>"
-      + '<div class="meta">' + tags.map(function(x){ return "<span>" + x + "</span>"; }).join("") + "</div>"
-      + '<div class="play"><a href="' + 'games/' + g.dir + '/index.html?lang=' + lang + '">' + t("card.play") + "</a></div>"
-      + "</div></article>";
-  }).join("");
-}
-
-document.getElementById("filters").addEventListener("click", function(e){
-  var b = e.target.closest(".pill");
-  if (!b) return;
-  activeCat = b.dataset.cat;
-  var pills = this.querySelectorAll(".pill");
-  for (var i = 0; i < pills.length; i++) pills[i].classList.remove("active");
-  b.classList.add("active");
-  render();
-});
-q.addEventListener("input", render);
-document.addEventListener("keydown", function(e){
-  if (e.key === "/" && document.activeElement !== q){ e.preventDefault(); q.focus(); }
-});
-
-/* 回到顶部 */
-var toTop = document.getElementById("toTop");
-addEventListener("scroll", function(){ toTop.classList.toggle("show", scrollY > 600); });
-toTop.addEventListener("click", function(){ scrollTo({top:0, behavior:"smooth"}); });
-
-applyLang();
 </script>
+<script src="assets/lobby.js?v=9a91feb9"></script>
 </body>
 </html>
