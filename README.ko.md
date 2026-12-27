@@ -1,6 +1,6 @@
 # 🎮 EasyGame · 轻游 · 클래식 미니게임 모음
 
-순수 HTML + CSS + JS로 재구현한 클래식 미니게임 29종 — 의존성 제로, 열자마자 바로 플레이.
+순수 HTML + CSS + JS로 재구현한 클래식 미니게임 30종 — 의존성 제로, 열자마자 바로 플레이.
 
 [English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [홈페이지 & 온라인 아케이드](https://easygame.zkf15138.workers.dev/)
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000
 
 홈페이지에서 `/` 키를 누르면 게임을 검색할 수 있습니다.
 
-## 게임 목록 (29종)
+## 게임 목록 (30종)
 
 | 게임 | 폴더 | 특징 |
 |---|---|---|
@@ -34,6 +34,7 @@ python3 -m http.server 8000
 | 🫧 버블 드래곤 | `games/bubble-dragon/` | 반사 조준 + 낙하, 12스테이지 + 무한 |
 | 💎 매치3 | `games/match3/` | 줄무늬/폭탄/무지개 보석, 15스테이지 + 타임어택 |
 | 🐤 Flappy Bird | `games/flappy-bird/` | 3단계 난이도, 움직이는 파이프, 연속 통과와 보호막 |
+| ✈️ Sky Talon | `games/sky-talon/` | 3D 공중전 · 6개 지역, 5단계 화력, 유도 미사일과 기함 전투 |
 | 🌾 Sky Farm | `games/sky-farm/` | 3D 하늘섬 농장 · 날씨 변화, 재배, 양계, 제빵 및 비행선 주문 |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3D 카트 레이싱 · Three.js 3D, 드리프트 부스트, 아이템 5종, 싱글 / 2인 화면 분할 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | SD 액션 RPG · 3직업, 맵 10개, 장비 강화, 펫, 자동 전투 (게임 내 텍스트는 현재 중국어만 지원) |

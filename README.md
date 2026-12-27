@@ -1,19 +1,19 @@
 <div align="center">
   <img src="docs/assets/app-icon.svg" width="112" height="112" alt="EasyGame App Icon" />
   <h1>EasyGame · 轻游</h1>
-  <p><strong>29 classic mini-games &amp; ARPG adventures rebuilt with pure HTML + CSS + JavaScript — zero dependencies, playable out of the box, with a Tauri v2 desktop edition.</strong></p>
+  <p><strong>30 classic mini-games &amp; ARPG adventures rebuilt with pure HTML + CSS + JavaScript — zero dependencies, playable out of the box, with a Tauri v2 desktop edition.</strong></p>
 
   <p>
     <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
     <a href="README_ZH.md">简体中文</a> &nbsp;·&nbsp;
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
-    <a href="https://easygame.zkf15138.workers.dev/">Homepage &amp; Live Arcade (29 Games · 45s Film)</a> &nbsp;·&nbsp;
+    <a href="https://easygame.zkf15138.workers.dev/">Homepage &amp; Live Arcade (30 Games · 45s Film)</a> &nbsp;·&nbsp;
     <a href="https://easy-series.zkf15138.workers.dev/">Easy Series</a>
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Games-29%20Built--in-22D3EE?style=flat-square" alt="29 Games" />
+    <img src="https://img.shields.io/badge/Games-30%20Built--in-22D3EE?style=flat-square" alt="30 Games" />
     <img src="https://img.shields.io/badge/Stack-Pure%20Vanilla%20JS-F59E0B?style=flat-square" alt="Pure Vanilla JS" />
     <img src="https://img.shields.io/badge/Desktop-macOS%20%7C%20Win%20%7C%20Linux-10B981?style=flat-square" alt="Tauri v2 Desktop" />
     <img src="https://img.shields.io/badge/Languages-ZH%20%7C%20EN%20%7C%20JA%20%7C%20KO-6366F1?style=flat-square" alt="4 Languages" />
@@ -25,7 +25,7 @@
 
 ## Why EasyGame?
 
-Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines. **EasyGame (轻游)** packs a complete 29-game arcade hall into clean, readable, zero-dependency front-end code that runs directly from `index.html` or as a native cross-platform desktop app:
+Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines. **EasyGame (轻游)** packs a complete 30-game arcade hall into clean, readable, zero-dependency front-end code that runs directly from `index.html` or as a native cross-platform desktop app:
 
 - **Zero Dependencies & Out-of-the-Box**: Pure HTML + CSS + JavaScript with Canvas 2D and Three.js 3D experiences. Open `index.html` locally or launch any `games/<name>/` folder directly — zero npm install or build step required for web play.
 - **Playable & Hackable Source**: Every game lives in its own isolated folder (`index.html` + `game.js`), sharing reusable UI, i18n (`zh/en/ja/ko`), WebAudio synthesizer (`assets/bgm.js`), and touch controls (`assets/kit.js`, `assets/touch.js`).
@@ -60,11 +60,11 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
   </table>
 </div>
 
-> **45s Product Film & Live Arcade**: Visit **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** to play all 29 games right away and watch the embedded 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)).
+> **45s Product Film & Live Arcade**: Visit **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** to play all 30 games right away and watch the embedded 1080p promo video ([`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)).
 
 ---
 
-## Complete Game Catalog (29 Games)
+## Complete Game Catalog (30 Games)
 
 | Game | Folder | Genre | Highlights |
 |---|---|---|---|
@@ -82,6 +82,7 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 | 🫧 Bubble Dragon | `games/bubble-dragon/` | Puzzle | Bounce aiming, drops, 12 levels + endless |
 | 💎 Match 3 | `games/match3/` | Puzzle | Striped/bomb/rainbow gems, 15 levels + blitz |
 | 🐤 Flappy Bird | `games/flappy-bird/` | Casual | 3 difficulties, moving pipes, ring streaks and shields |
+| ✈️ Sky Talon | `games/sky-talon/` | Shooters | 3D jet combat, six sectors, five firepower levels, homing missiles and flagship battles |
 | 🌾 Sky Farm | `games/sky-farm/` | Casual | 3D voxel island, dynamic weather, crops, hens, baking and airship orders |
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | Casual | Three.js 3D kart racing, drift boosts, 5 items, solo or 2P split-screen |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | Action RPG | Chibi Action RPG: 3 classes, 10 maps, gear enhancement, pets, auto-battle |
@@ -115,9 +116,9 @@ flowchart TB
         Input["kit.js + touch.js<br/>Mobile D-Pad & Responsive Framing"]
     end
 
-    subgraph Games["29 Isolated Game Modules (games/*/)"]
+    subgraph Games["30 Isolated Game Modules (games/*/)"]
         Canvas["2D Canvas & Physics<br/>Raiden · Tetris · PvZ · SpongeBob · Mario"]
-        Three["Three.js 3D Worlds<br/>Sky Farm · Kart Racer · 3D Snake"]
+        Three["Three.js 3D Worlds<br/>Sky Farm · Kart Racer · 3D Snake · Sky Talon"]
         Worker["Web Worker AI<br/>Chinese Chess · Gomoku · Dou Dizhu"]
     end
 
@@ -138,7 +139,7 @@ flowchart TB
 
 ```text
 easygame/
-├── index.html                          # Main 29-game arcade hall (zero-build entry)
+├── index.html                          # Main 30-game arcade hall (zero-build entry)
 ├── favicon.svg                         # Arcade controller SVG icon
 ├── vercel.json                         # Vercel redirects & cache headers
 ├── robots.txt / sitemap.xml            # Search engine indexing configuration
@@ -147,7 +148,7 @@ easygame/
 │   ├── i18n.js / theme.js              # Multi-language & light/dark theme helpers
 │   ├── bgm.js / kit.js / touch.js      # Procedural WebAudio engine & touch controls
 │   └── fonts/                          # Self-hosted title fonts
-├── games/                              # 29 independent game folders (index.html + game.js)
+├── games/                              # 30 independent game folders (index.html + game.js)
 │   ├── raiden/
 │   ├── spongebob-vs-zombies/
 │   ├── sky-farm/
@@ -203,7 +204,7 @@ Pull requests are welcome for bug fixes, gameplay polish, AI improvements, or ne
 |---|---|---|---|---|---|
 | **EasyLib** | 轻阅 | iOS / iPadOS 17+ · SwiftUI / SwiftData | Zero-dependency e-book reader, RSS/AIHOT & 4-protocol AI companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
 | **EasyBook** | 轻书 | Web · Static HTML | 42 classics, 777 question-driven deep book teardowns | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
-| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 29 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 30 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
 | **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
 | **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
 | **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |
