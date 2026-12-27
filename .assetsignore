@@ -5,8 +5,6 @@
 .gitignore
 .assetsignore
 .DS_Store
-docs/index.html
-docs/.nojekyll
 docs/assets/covers/
 scripts/
 *.md
