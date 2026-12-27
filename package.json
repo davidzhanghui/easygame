@@ -1,6 +1,6 @@
 {
   "name": "awesome-mini-game-desktop",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "private": true,
   "description": "EasyGame · 轻游 跨平台桌面版壳 (Tauri v2)，网页本体零改造",
   "scripts": {
