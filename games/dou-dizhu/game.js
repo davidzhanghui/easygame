@@ -444,12 +444,28 @@ function drawFxText(dt) {
   c.restore();
   if (a <= 0) fxText = null;
 }
-let lastT = performance.now();
+let lastT = performance.now(), tableCv = null, tableLogo = '';
+function ensureTableCv() {
+  const logo = T('tableLogo');
+  if (tableCv && tableLogo === logo) return tableCv;
+  tableLogo = logo;
+  if (!tableCv) { tableCv = document.createElement('canvas'); tableCv.width = W; tableCv.height = H; }
+  const g2 = tableCv.getContext('2d');
+  const gr = g2.createRadialGradient(W / 2, H * 0.45, 60, W / 2, H / 2, W * 0.7);
+  gr.addColorStop(0, '#2f9a63'); gr.addColorStop(0.6, '#1f7a4c'); gr.addColorStop(1, '#14553a');
+  g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
+  g2.strokeStyle = 'rgba(255,255,255,.07)'; g2.lineWidth = 2;
+  g2.beginPath(); g2.ellipse(W / 2, H / 2 + 20, 360, 190, 0, 0, 7); g2.stroke();
+  g2.fillStyle = 'rgba(255,255,255,.05)'; g2.font = '46px ' + DISP; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.fillText(logo, W / 2, H / 2 + 20);
+  return tableCv;
+}
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (document.hidden) { requestAnimationFrame(frame); return; }
   c.save();
   if (shake > 0) { c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake = Math.max(0, shake - dt * 30); }
-  drawTable();
+  c.drawImage(ensureTableCv(), 0, 0);
   if (phase === 'menu') drawMenuDecor(now);
   else {
     drawHUD();

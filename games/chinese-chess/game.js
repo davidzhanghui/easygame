@@ -284,9 +284,8 @@ function render(dt) {
   if (sel >= 0) {
     const [x, y] = sqXY(sel), k = Math.sin(performance.now() / 200);
     c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 3, y + 8, PR, PR * 0.85, 0, 0, 7); c.fill();
-    c.shadowColor = 'rgba(255,210,90,.9)'; c.shadowBlur = 16 + k * 4;
+    c.strokeStyle = `rgba(255,210,90,${0.65 + k * 0.25})`; c.lineWidth = 4; c.beginPath(); c.arc(x, y - 4, PR * 1.12, 0, 7); c.stroke();
     drawPiece(pos.b[sel], x, y - 4, 1.08);
-    c.shadowBlur = 0;
   }
   if (anim) {
     anim.t += dt;
@@ -314,7 +313,11 @@ function render(dt) {
   }
 }
 let last = performance.now();
-function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; render(dt); requestAnimationFrame(frame); }
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!document.hidden && (state !== 'menu' || anim || stamp || fx.list.length > 0)) render(dt);
+  requestAnimationFrame(frame);
+}
 
 // ---------------- DOM：状态 / 棋谱 ----------------
 function syncStatus() {

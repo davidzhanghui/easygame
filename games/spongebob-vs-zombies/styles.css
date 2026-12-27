@@ -29,7 +29,7 @@ body .bg-orbs span:nth-child(3) {
   background: radial-gradient(circle, var(--ui-orb-3) 0%, transparent 70%) !important;
 }
 
-.page { max-width: 1500px; padding: 20px 20px 34px; }
+.page { max-width: 1120px; padding: 20px 18px 40px; }
 
 .brand { margin-bottom: 14px; }
 .logo { font-size: 34px; width: 60px; height: 60px; }

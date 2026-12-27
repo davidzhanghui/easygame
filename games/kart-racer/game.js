@@ -1026,21 +1026,28 @@ const miniBg = document.createElement('canvas'); miniBg.width = miniBg.height = 
 (() => { const g = miniBg.getContext('2d'); g.lineJoin = 'round'; for (const [w, c] of [[16, 'rgba(10,16,32,.75)'], [8, '#fff']]) { g.beginPath(); TR.forEach((t, i) => i ? g.lineTo(mx(t.x), mz(t.z)) : g.moveTo(mx(t.x), mz(t.z))); g.closePath(); g.lineWidth = w; g.strokeStyle = c; g.stroke(); } g.fillStyle = '#e8432e'; g.fillRect(mx(TR[0].x) - 3, mz(TR[0].z) - 9, 6, 18); })();
 function drawMini() {
   mg.clearRect(0, 0, 340, 340); mg.drawImage(miniBg, 0, 0);
-  for (const k of [...game.order].reverse()) {
+  const ord = game.order;
+  for (let i = ord.length - 1; i >= 0; i--) {
+    const k = ord[i];
     mg.beginPath(); mg.arc(mx(k.x), mz(k.z), k.human ? 10 : 7, 0, 7); mg.fillStyle = '#' + k.r.color.toString(16).padStart(6, '0'); mg.fill();
     mg.lineWidth = k.human ? 4 : 2; mg.strokeStyle = k.human ? '#fff' : '#1b2333'; mg.stroke();
   }
 }
 
+let frameW = 800, frameH = 450;
 function draw(dt) {
-  const w = FRAME.clientWidth, h = FRAME.clientHeight, n = game.views.length;
+  const w = frameW, h = frameH, n = game.views.length;
   renderer.setScissorTest(true);
   game.views.forEach((v, i) => {
     updateView(v, dt, i, n);
     const vh = n === 2 ? h / 2 : h, y = n === 2 && i === 0 ? h / 2 : 0;
     renderer.setViewport(0, y, w, vh); renderer.setScissor(0, y, w, vh);
     for (const { obj, origin } of nearDetails) obj.visible = v.cam.position.distanceToSquared(origin.position) < 155 ** 2;
-    v.cam.aspect = w / vh; v.cam.updateProjectionMatrix(); renderer.render(scene, v.cam);
+    const asp = w / vh;
+    if (Math.abs(v.cam.aspect - asp) > 1e-3 || Math.abs((v._lastFov || 0) - v.cam.fov) > 0.05) {
+      v.cam.aspect = asp; v._lastFov = v.cam.fov; v.cam.updateProjectionMatrix();
+    }
+    renderer.render(scene, v.cam);
   });
   if (!game.demo) drawMini();
 }
@@ -1049,27 +1056,29 @@ const STEP = 1 / 60;
 let last = performance.now(), debt = 0;
 function frame(now) {
   const dt = clamp((now - last) / 1000, 0, .25); last = now;
-  const idle = game.paused || (game.state === 'over' && game.overT <= 0);
-  if (!idle) {
-    debt += dt;
-    while (debt >= STEP) { tick(STEP); debt -= STEP; }
-    frameCost += dt;
-    if (++samples >= 45) {
-      const avg = frameCost / samples;
-      const next = clamp(resolution + (avg > .028 ? -.15 : avg < .018 ? .05 : 0), .55, 1);
-      if (next !== resolution) { resolution = next; resize(); }
-      samples = frameCost = 0;
+  if (!document.hidden) {
+    const idle = game.paused || (game.state === 'over' && game.overT <= 0);
+    if (!idle) {
+      debt += dt;
+      while (debt >= STEP) { tick(STEP); debt -= STEP; }
+      frameCost += dt;
+      if (++samples >= 45) {
+        const avg = frameCost / samples;
+        const next = clamp(resolution + (avg > .028 ? -.15 : avg < .018 ? .05 : 0), .55, 1);
+        if (next !== resolution) { resolution = next; resize(); }
+        samples = frameCost = 0;
+      }
     }
+    if (!idle || dirty) { draw(idle ? 0 : dt); dirty = false; }
+    musicTick(dt);
+    if (master) master.gain.value = A.muted ? 0 : .5 * A.vol / .8;
   }
-  if (!idle || dirty) { draw(idle ? 0 : dt); dirty = false; }
-  musicTick(dt);
-  if (master) master.gain.value = A.muted ? 0 : .5 * A.vol / .8;
   requestAnimationFrame(frame);
 }
 function resize() {
-  const w = Math.max(1, FRAME.clientWidth), h = Math.max(1, FRAME.clientHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(2000000 / (w * h))) * resolution);
-  renderer.setSize(w, h, false);
+  frameW = Math.max(1, FRAME.clientWidth); frameH = Math.max(1, FRAME.clientHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(2000000 / (frameW * frameH))) * resolution);
+  renderer.setSize(frameW, frameH, false);
   dirty = true;
 }
 addEventListener('resize', resize); resize();

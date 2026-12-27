@@ -66,32 +66,56 @@ const FlightArt = (() => {
     jet('#818e99', '#344863', '#ff5726'),
     jet('#8c67c5', '#482969', '#ffd654'),
   ];
+  function makeWhiteMask(src) {
+    const c = sprite(src.width, src.height);
+    c.drawImage(src, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = '#fff5e0';
+    c.fillRect(0, 0, src.width, src.height);
+    return c.canvas;
+  }
+  const craftFlash = craft.map(makeWhiteMask);
+  // 预烘焙尾焰渐变
+  const flameNormal = (() => {
+    const g = sprite(16, 48).createLinearGradient(0, 0, 0, 48);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.23, '#ffd558'); g.addColorStop(1, '#ff391300');
+    return g;
+  })();
+  const flameBoost = (() => {
+    const g = sprite(16, 48).createLinearGradient(0, 0, 0, 48);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.23, '#34ffff'); g.addColorStop(1, '#18cfff00');
+    return g;
+  })();
   function fighter(c, x, y, bank, id, scale, time, angle = 0, hit = false, boost = false) {
     c.save();
     c.translate(x, y);
     c.rotate(angle + bank * 0.115);
     c.scale(scale * (1 - Math.abs(bank) * 0.27), scale);
     const len = (boost ? 34 : 17) + Math.sin(time * 58) * 4;
-    const flame = c.createLinearGradient(0, 17, 0, 19 + len);
-    flame.addColorStop(0, '#fff');
-    flame.addColorStop(0.23, boost ? '#34ffff' : '#ffd558');
-    flame.addColorStop(1, boost ? '#18cfff00' : '#ff391300');
+    const fg = boost ? flameBoost : flameNormal;
     for (const i of [-1, 1]) {
       const a = i * 6.5;
-      paint(c, flame, [a - 2.5, 17, a + 2.5, 17, a + bank * 5, len + 20]);
+      c.save();
+      c.translate(a, 17);
+      c.scale(1, len / 32);
+      paint(c, fg, [-2.5, 0, 2.5, 0, bank * 5, 34]);
+      c.restore();
       paint(c, '#ffffffd0', [a - 1.6, 17, a + 1.6, 17, a, 19 + len * 0.54]);
       if (scale >= 1)
         paint(c, '#efffff44', [i * 24, 10, i * 26, 10, i * 25 + bank * 20, 55 + Math.abs(bank) * 29]);
     }
-    if (hit) c.filter = 'brightness(2.7)';
     c.drawImage(craft[id], -32, -36, 64, 72);
+    if (hit) {
+      c.globalAlpha = 0.72;
+      c.drawImage(craftFlash[id], -32, -36, 64, 72);
+      c.globalAlpha = 1;
+    }
     c.restore();
   }
 
-  function heavy(c, carrier, time, hit) {
-    c.save();
-    if (carrier) c.scale(0.54, 0.62);
-    if (hit) c.filter = 'brightness(2)';
+  function bakeHeavyBody(carrier) {
+    const c = sprite(170, 120);
+    c.translate(85, 60);
     const trim = carrier ? '#ff9837' : '#d5422b';
     const steel = c.createLinearGradient(-14, 0, 14, 0);
     ['#303b45', '#b9c6c5', '#7b8d92', '#213344'].forEach((v, i) => steel.addColorStop(i / 3, v));
@@ -115,12 +139,6 @@ const FlightArt = (() => {
         c.fillRect(-7, 2, 14, 6);
         c.fillStyle = trim;
         c.fillRect(-6, 7, 12, 2);
-        c.strokeStyle = '#13202e';
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(-13, 10 + Math.sin(time * 56) * 2);
-        c.lineTo(13, 10 - Math.sin(time * 56) * 2);
-        c.stroke();
         c.restore();
       }
       c.restore();
@@ -131,6 +149,31 @@ const FlightArt = (() => {
     paint(c, '#5894bc', [8, 29, 1, 26, 1, 35, 6, 33]);
     c.fillStyle = trim;
     c.fillRect(-10, -15, 20, 5);
+    return c.canvas;
+  }
+  const heavySpr = [bakeHeavyBody(false), bakeHeavyBody(true)];
+  const heavyFlash = heavySpr.map(makeWhiteMask);
+  function heavy(c, carrier, time, hit) {
+    c.save();
+    if (carrier) c.scale(0.54, 0.62);
+    const idx = carrier ? 1 : 0;
+    c.drawImage(heavySpr[idx], -85, -60);
+    if (hit) {
+      c.globalAlpha = 0.65;
+      c.drawImage(heavyFlash[idx], -85, -60);
+      c.globalAlpha = 1;
+    }
+    const ry = Math.sin(time * 56) * 2;
+    c.strokeStyle = '#13202e';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (const side of [-1, 1]) {
+      for (const x of [24, 48]) {
+        const rx = side * x, cy = 24 - x * 0.22;
+        c.moveTo(rx - 13, cy + ry); c.lineTo(rx + 13, cy - ry);
+      }
+    }
+    c.stroke();
     c.fillStyle = carrier ? '#a8ff5f' : '#ff5242';
     c.beginPath();
     c.arc(0, 3, 4 + Math.sin(time * 9), 0, tau);
@@ -139,14 +182,14 @@ const FlightArt = (() => {
   }
   let sea;
   function coast() {
-    const w = 480,
-      h = 1440,
+    // 0.5x 降采样生成后绘制放大，首帧海岸线生成耗时直降 75%
+    const w = 240,
+      h = 720,
       c = sprite(w, h),
       img = c.createImageData(w, h);
     let seed = 157;
     const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    // Wrap both axes of the noise lattice to hide tile seams.
-    const fields = [120, 48, 16, 6, 2].map((s) => {
+    const fields = [60, 24, 8, 3, 1].map((s) => {
       const nx = w / s,
         ny = h / s,
         values = Float32Array.from({ length: nx * ny }, rand);
@@ -201,17 +244,24 @@ const FlightArt = (() => {
     c.putImageData(img, 0, 0);
     return c.canvas;
   }
+  const GLINT_COLS = ['rgba(223,254,255,0.06)', 'rgba(223,254,255,0.12)', 'rgba(223,254,255,0.19)'];
   function ocean(c, offset, time) {
     if (!sea) sea = coast();
-    const top = Math.floor(offset % sea.height);
-    c.drawImage(sea, 0, top - sea.height);
-    c.drawImage(sea, 0, top);
-    for (let i = 0; i < 240; i++) {
-      const y = (i * 173 + offset) % 720,
-        x = (i * 97 + Math.sin(i) * 72 + 480) % 480;
-      c.fillStyle = 'rgba(223,254,255,' + (0.1 + 0.09 * Math.sin(i + time * 3)) + ')';
-      c.fillRect(x, y, 2 + (i % 8), 0.9);
+    const sh = 1440;
+    const top = Math.floor(offset % sh);
+    c.drawImage(sea, 0, top - sh, 480, sh);
+    c.drawImage(sea, 0, top, 480, sh);
+    // 240 条海面波光按 3 档透明度合批填充，避免每帧 240 次字符串拼接与 fillStyle 切换
+    for (let b = 0; b < 3; b++) {
+      c.fillStyle = GLINT_COLS[b];
+      c.beginPath();
+      for (let i = b; i < 240; i += 3) {
+        const y = (i * 173 + offset) % 720,
+          x = (i * 97 + Math.sin(i) * 72 + 480) % 480;
+        c.rect(x, y, 2 + (i % 8), 0.9);
+      }
+      c.fill();
     }
   }
-  return { fighter, ocean, heavy };
+  return { fighter, ocean, heavy, craft };
 })();

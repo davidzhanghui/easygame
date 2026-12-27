@@ -124,9 +124,10 @@ function meow(o = {}) {
   osc.start(t); lfo.start(t); osc.stop(t + dur + .05); lfo.stop(t + dur + .05);
 }
 const purr = {
-  on: false, g: null,
+  on: false, g: null, src: null, lfo: null, stopTimer: 0,
   start() {
     const c = audio(); if (!c || muted) return;
+    clearTimeout(this.stopTimer);
     if (!this.g) {
       const src = c.createBufferSource(), lp = c.createBiquadFilter(), am = c.createGain(), g = c.createGain();
       const lfo = c.createOscillator(), lg = c.createGain();
@@ -134,11 +135,25 @@ const purr = {
       am.gain.value = .5; lfo.frequency.value = 24; lg.gain.value = .5; lfo.connect(lg); lg.connect(am.gain);
       g.gain.value = 0;
       src.connect(lp); lp.connect(am); am.connect(g); g.connect(master);
-      src.start(); lfo.start(); this.g = g;
+      src.start(); lfo.start();
+      this.g = g; this.src = src; this.lfo = lfo;
     }
     this.g.gain.setTargetAtTime(.55, c.currentTime, .15); this.on = true;
   },
-  stop() { if (this.g && actx) this.g.gain.setTargetAtTime(0, actx.currentTime, .2); this.on = false; }
+  stop() {
+    if (!this.g || !actx) { this.on = false; return; }
+    this.g.gain.setTargetAtTime(0, actx.currentTime, .18);
+    this.on = false;
+    const { src, lfo, g } = this;
+    clearTimeout(this.stopTimer);
+    this.stopTimer = setTimeout(() => {
+      if (this.on || this.g !== g) return;
+      try { src.stop(); src.disconnect(); } catch (_) {}
+      try { lfo.stop(); lfo.disconnect(); } catch (_) {}
+      try { g.disconnect(); } catch (_) {}
+      this.g = this.src = this.lfo = null;
+    }, 650);
+  }
 };
 const sfx = {
   hi: () => meow({ f: 560, dur: .75 }),
@@ -160,16 +175,17 @@ const sfx = {
 // ---------------------------------------------------------------- Three.js 基础
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.BasicShadowMap;
 const scene = new THREE.Scene();
 const dayBg = new THREE.Color(0xf7e2c2), nightBg = new THREE.Color(0x1b2140);
 scene.background = dayBg.clone();
 const camera = new THREE.PerspectiveCamera(32, 480 / 620, .1, 100);
 const CAM = { y: 3.4, ty: 2.05, d: 15.6 };
+let frameW = 480, frameH = 620;
 function resize() {
-  const w = frame.clientWidth || 480, h = frame.clientHeight || 620;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
+  frameW = frame.clientWidth || 480; frameH = frame.clientHeight || 620;
+  renderer.setSize(frameW, frameH, false);
+  camera.aspect = frameW / frameH;
   camera.position.set(0, CAM.y, CAM.d * Math.max(1, .774 / camera.aspect));
   camera.lookAt(0, CAM.ty, 0);
   camera.updateProjectionMatrix();
@@ -179,7 +195,7 @@ new ResizeObserver(resize).observe(frame);
 const hemi = new THREE.HemisphereLight(0xfff3df, 0xc9a882, .9); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, .85);
 sun.position.set(3.5, 8, 7); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(512, 512);
 Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 7, bottom: -3, near: 1, far: 30 });
 sun.shadow.bias = -.0008; sun.shadow.normalBias = .07;
 scene.add(sun);
@@ -187,7 +203,7 @@ const lamp = new THREE.PointLight(0xffc47a, 0, 18, 1.6); lamp.position.set(2.8, 
 const DAY = { hemi: new THREE.Color(0xfff3df), sun: new THREE.Color(0xffffff) };
 const NIGHT = { hemi: new THREE.Color(0x7d8fd0), sun: new THREE.Color(0x93a5ff) };
 
-const std = (c, r = .9) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 });
+const std = (c) => new THREE.MeshLambertMaterial({ color: c });
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
@@ -296,7 +312,7 @@ function setFur(i) {
 }
 setFur(D.fur);
 
-const SPH = new THREE.SphereGeometry(1, 36, 24);
+const SPH = new THREE.SphereGeometry(1, 20, 14);
 const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(SPH, m); o.scale.set(r * sx, r * sy, r * sz); return o; };
 const hits = [];
 function part(mesh, zone, parent) {
@@ -461,7 +477,7 @@ const bubble = $('bubble'), fxLayer = $('fx-layer');
 const headW = new THREE.Vector3();
 function toScreen(v) {
   _v.copy(v).project(camera);
-  return { x: (_v.x * .5 + .5) * frame.clientWidth, y: (-_v.y * .5 + .5) * frame.clientHeight };
+  return { x: (_v.x * .5 + .5) * frameW, y: (-_v.y * .5 + .5) * frameH };
 }
 function say(text, ms = 2400) {
   if (!text) return;
@@ -961,19 +977,33 @@ function updateCat(dt, time) {
 }
 
 // ---------------------------------------------------------------- HUD
+const lastHudPct = [-1, -1, -1];
+const lastHudLow = [false, false, false];
 function hudTick(dt) {
   C.hudT -= dt; if (C.hudT > 0) return; C.hudT = .2;
   const v = [D.hunger, D.mood, D.energy];
-  qs.forEach((s, i) => { s.querySelector('u').style.width = v[i].toFixed(0) + '%'; s.classList.toggle('low', v[i] < 22); });
+  for (let i = 0; i < 3; i++) {
+    const pct = Math.round(v[i]);
+    if (pct !== lastHudPct[i]) { lastHudPct[i] = pct; qs[i].querySelector('u').style.width = pct + '%'; }
+    const low = v[i] < 22;
+    if (low !== lastHudLow[i]) { lastHudLow[i] = low; qs[i].classList.toggle('low', low); }
+  }
   if (mic) $('mic-level').style.width = clamp(micLevel * 500, 0, 100) + '%';
   if (bubble && performance.now() > C.sayUntil) bubble.classList.add('hidden');
-  updateActs();
 }
+let lastBubbleY = -9999;
+const _bubV = new THREE.Vector3();
 function placeBubble() {
   if (bubble.classList.contains('hidden')) return;
   head.getWorldPosition(headW);
-  const p = toScreen(headW.clone().add(new THREE.Vector3(0, 1.75, 0)));
-  bubble.style.top = clamp(p.y - 44, 62, frame.clientHeight - 200) + 'px';
+  _bubV.set(headW.x, headW.y + 1.75, headW.z);
+  const p = toScreen(_bubV);
+  const y = clamp(p.y - 44, 62, frameH - 200);
+  if (Math.abs(y - lastBubbleY) > 0.5) {
+    lastBubbleY = y;
+    bubble.style.top = '0px';
+    bubble.style.transform = `translate3d(-50%, ${y}px, 0)`;
+  }
 }
 
 // ---------------------------------------------------------------- 菜单 / 键盘 / 循环
@@ -1015,8 +1045,8 @@ function loop(now) {
     hudTick(dt);
     renderer.render(scene, camera);
     placeBubble();
+    C.saveT += dt; if (C.saveT > 5) { C.saveT = 0; save(); }
   }
-  C.saveT += dt; if (C.saveT > 5) { C.saveT = 0; save(); }
   requestAnimationFrame(loop);
 }
 

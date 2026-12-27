@@ -69,7 +69,9 @@ const SFX = {
 // ---------------- 核心逻辑 ----------------
 const cells = (p, rot = p.rot, x = p.x, y = p.y) => SHAPES[p.k][rot].map(([cx, cy]) => [x + cx, y + cy]);
 function fits(p, rot, x, y) {
-  for (const [cx, cy] of cells(p, rot, x, y)) {
+  const sh = SHAPES[p.k][rot];
+  for (let i = 0; i < 4; i++) {
+    const cx = x + sh[i][0], cy = y + sh[i][1];
     if (cx < 0 || cx >= COLS || cy >= ROWS) return false;
     if (cy >= 0 && grid[cy][cx]) return false;
   }
@@ -344,29 +346,51 @@ function stepFx() {
 }
 
 // ---------------- 绘制 ----------------
+const blockSprites = {};
+function getBlockSpr(k, s) {
+  const key = k + ':' + s;
+  let o = blockSprites[key];
+  if (!o) {
+    o = document.createElement('canvas');
+    o.width = s * 2; o.height = s * 2;
+    const g2 = o.getContext('2d'); g2.scale(2, 2);
+    g2.fillStyle = COLOR[k]; g2.fillRect(1, 1, s - 2, s - 2);
+    const gr = g2.createLinearGradient(0, 0, s, s);
+    gr.addColorStop(0, 'rgba(255,255,255,.45)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.25)');
+    g2.fillStyle = gr; g2.fillRect(1, 1, s - 2, s - 2);
+    g2.fillStyle = 'rgba(255,255,255,.55)'; g2.fillRect(3, 3, s - 6, Math.max(2, s * 0.1));
+    blockSprites[key] = o;
+  }
+  return o;
+}
 function block(x, y, k, s = CS, alpha = 1) {
-  const col = COLOR[k];
-  c.globalAlpha = alpha;
-  c.fillStyle = col; c.fillRect(x + 1, y + 1, s - 2, s - 2);
-  const g = c.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.25)');
-  c.fillStyle = g; c.fillRect(x + 1, y + 1, s - 2, s - 2);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x + 3, y + 3, s - 6, Math.max(2, s * 0.1));
-  c.globalAlpha = 1;
+  if (alpha !== 1) c.globalAlpha = alpha;
+  c.drawImage(getBlockSpr(k, s), x, y, s, s);
+  if (alpha !== 1) c.globalAlpha = 1;
 }
 function miniPiece(k, cx, cy, s, alpha = 1) {
   const sh = SHAPES[k][0], xs = sh.map(p => p[0]), ys = sh.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs) + 1, h = Math.max(...ys) - Math.min(...ys) + 1;
   for (const [x, y] of sh) block(cx - w * s / 2 + (x - Math.min(...xs)) * s, cy - h * s / 2 + (y - Math.min(...ys)) * s, k, s, alpha);
 }
+const COLOR_LIST = Object.values(COLOR);
 function hue() { return (200 + ((level || 1) - 1) * 23) % 360; }
+let lastBgHue = -1, cachedBg = null;
+function getBgGrad(hh) {
+  if (hh !== lastBgHue) {
+    lastBgHue = hh;
+    cachedBg = c.createLinearGradient(0, 0, 0, H);
+    cachedBg.addColorStop(0, `hsl(${hh},45%,14%)`); cachedBg.addColorStop(1, `hsl(${(hh + 40) % 360},50%,8%)`);
+  }
+  return cachedBg;
+}
 function render() {
   const hh = hue();
-  const bg = c.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, `hsl(${hh},45%,14%)`); bg.addColorStop(1, `hsl(${(hh + 40) % 360},50%,8%)`);
-  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = getBgGrad(hh); c.fillRect(0, 0, W, H);
   // 背景漂浮方块
   c.globalAlpha = 0.06;
-  for (let i = 0; i < 14; i++) { const t = performance.now() / 1000, x = (i * 97 + t * (6 + i)) % (W + 60) - 30, y = (i * 53 + t * 14 * (1 + i % 3)) % (H + 60) - 30; c.fillStyle = Object.values(COLOR)[i % 7]; c.fillRect(x, y, 22, 22); }
+  const nowT = performance.now() / 1000;
+  for (let i = 0; i < 14; i++) { const x = (i * 97 + nowT * (6 + i)) % (W + 60) - 30, y = (i * 53 + nowT * 14 * (1 + i % 3)) % (H + 60) - 30; c.fillStyle = COLOR_LIST[i % 7]; c.fillRect(x, y, 22, 22); }
   c.globalAlpha = 1;
   c.save();
   if (shake > 0) c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -490,9 +514,13 @@ function bestText() { const b = best[mode]; if (!b) return '—'; return timedRa
 let acc = 0, last = performance.now();
 function frame(now) {
   acc += Math.min(0.1, (now - last) / 1000); last = now;
-  pollPads();
-  let n = 0; while (acc >= STEP && n++ < 6) { acc -= STEP; tick(); } if (n >= 6) acc = 0;
-  render();
+  if (!document.hidden) {
+    pollPads();
+    if (state === 'play' || (state === 'over' && (fx.list.length > 0 || popups.length > 0 || overAnim < 2))) {
+      let n = 0; while (acc >= STEP && n++ < 6) { acc -= STEP; tick(); } if (n >= 6) acc = 0;
+      render();
+    } else acc = 0;
+  }
   requestAnimationFrame(frame);
 }
 

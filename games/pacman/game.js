@@ -81,9 +81,10 @@ const LS = {
 };
 let orbit = LS.get('pac-board', '') === 'orbit';
 const bestKey = () => orbit ? 'pac-orbit-best' : 'pac-best';
+const pacBestCache = { 'pac-best': +(LS.get('pac-best', 0)), 'pac-orbit-best': +(LS.get('pac-orbit-best', 0)) };
 const store = {
-  get best() { return +(LS.get(bestKey(), 0)); },
-  set best(v) { LS.set(bestKey(), v); },
+  get best() { return pacBestCache[bestKey()] || 0; },
+  set best(v) { const k = bestKey(); pacBestCache[k] = v; LS.set(k, v); },
   get muted() { return LS.get('pac-muted', '') === '1'; },
   set muted(v) { LS.set('pac-muted', v ? '1' : '0'); }
 };
@@ -647,14 +648,14 @@ let last = performance.now();
 function loop(now) {
   let dt = Math.max(0, Math.min((now - last) / 1000, .1));
   last = now;
-  if (G.state !== 'pause') {
+  if (!document.hidden && G.state !== 'pause') {
     if (G.state !== 'menu' && G.state !== 'over') {
       while (dt > 0) {
         const slice = Math.min(dt, 1 / 90);
         update(slice); dt -= slice;
       }
+      render();
     }
-    render();
   }
   requestAnimationFrame(loop);
 }

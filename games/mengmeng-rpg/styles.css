@@ -1,6 +1,6 @@
 /* 萌萌大陆冒险记 · Mengmeng Adventure — 游戏本体固定为 1024×640 逻辑画布，整体缩放塞进 .mm-frame；
    页面骨架由 game-page.css + ui.css 负责。#wrap 内的选择器全部带 #wrap 作用域，避免与共享样式冲突。 */
-.mm-page { max-width: 1320px; }
+.mm-page { max-width: 1120px; }
 .mm-cabinet { display: block; }
 .mm-frame {
   position: relative; display: block; margin: 0 auto;

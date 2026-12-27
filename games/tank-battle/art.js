@@ -24,7 +24,8 @@ const BattleArt = (() => {
     return ((Math.imul(n ^ 317481, 1597334677) >>> 0) % 7919) / 7919;
   }
   function render(canvas) {
-    const g = canvas.getContext('2d');
+    let g = canvas.getContext('2d');
+    let treeCv = null, treeKey = '', lampGrad = null;
     g.imageSmoothingEnabled = false;
     function box(x, y, w, h, c) {
       g.fillStyle = c;
@@ -226,13 +227,30 @@ const BattleArt = (() => {
         corners(x, y, 12, i < 13 ? '#ae5741' : '#b9b162');
         if (editor) label(i < 13 ? '▼' : i === 160 ? '1' : '2', x, y + 4, 13);
       }
+      const drawTrees = () => {
+        let sig = ch + ':' + map.length;
+        for (let i = 0; i < map.length; i++) if (map[i] === 4) sig += ',' + i;
+        if (treeCv && treeKey === sig) { g.drawImage(treeCv, 0, 0); return; }
+        treeKey = sig;
+        if (!treeCv) { treeCv = document.createElement('canvas'); treeCv.width = 416; treeCv.height = 416; }
+        const prev = g, tg = treeCv.getContext('2d');
+        tg.clearRect(0, 0, 416, 416);
+        g = tg;
+        for (let i = 0; i < map.length; i++) {
+          if (map[i] !== 4) continue;
+          tile((i % H) * 16, Math.floor(i / H) * 16, 4, c, 0, i);
+        }
+        g = prev;
+        g.drawImage(treeCv, 0, 0);
+      };
       const layer = (trees) => {
+        if (trees) { drawTrees(); return; }
         for (let i = 0; i < map.length; i++) {
           let k = map[i];
-          if (!k || (k === 4) !== trees) continue;
+          if (!k || k === 4) continue;
           const x = (i % H) * 16,
             y = Math.floor(i / H) * 16;
-          if (!trees && (k === 1 || k === 2)) box(x + 2, y + 2, 16, 17, '#140f1688');
+          if (k === 1 || k === 2) box(x + 2, y + 2, 16, 17, '#140f1688');
           tile(x, y, k, c, t, i);
         }
       };
@@ -261,10 +279,12 @@ const BattleArt = (() => {
           g.save();
           g.translate(16 + p.x * 32, 16 + p.y * 32);
           g.rotate((p.d * Math.PI) / 2);
-          const lamp = g.createLinearGradient(0, 0, 0, -170);
-          lamp.addColorStop(0, '#fff4b95c');
-          lamp.addColorStop(1, '#fff5bb00');
-          g.fillStyle = lamp;
+          if (!lampGrad) {
+            lampGrad = g.createLinearGradient(0, 0, 0, -170);
+            lampGrad.addColorStop(0, '#fff4b95c');
+            lampGrad.addColorStop(1, '#fff5bb00');
+          }
+          g.fillStyle = lampGrad;
           g.beginPath();
           g.moveTo(-9, -9);
           g.lineTo(-56, -170);

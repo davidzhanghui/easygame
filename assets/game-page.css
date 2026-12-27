@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AMG 游戏页骨架（2026-10 重制的 8 款游戏共用）
+   AMG 游戏页骨架（方案 A · 统一影院主舞台）
    加载顺序：game-page.css → 游戏自身 styles.css → ui.css
    只负责布局与默认外观；配色 token 由 ui.css 统一覆盖（明 / 暖黑）。
    ========================================================================== */
@@ -11,25 +11,30 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .bg-orbs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.bg-orbs span { position: absolute; border-radius: 50%; filter: blur(90px); animation: amg-drift 16s ease-in-out infinite alternate; }
-.bg-orbs span:nth-child(1) { width: 420px; height: 420px; top: -120px; left: -120px; }
-.bg-orbs span:nth-child(2) { width: 520px; height: 520px; bottom: -160px; right: -140px; animation-delay: -5s; }
-.bg-orbs span:nth-child(3) { width: 300px; height: 300px; top: 40%; left: 60%; animation-delay: -9s; }
-@keyframes amg-drift { to { transform: translate(60px, 40px) scale(1.15); } }
+.bg-orbs span { position: absolute; border-radius: 50%; pointer-events: none; }
+.bg-orbs span:nth-child(1) { width: 640px; height: 640px; top: -180px; left: -160px; }
+.bg-orbs span:nth-child(2) { width: 720px; height: 720px; bottom: -220px; right: -180px; }
+.bg-orbs span:nth-child(3) { width: 460px; height: 460px; top: 40%; left: 58%; }
 
-.page { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 24px 18px 40px; }
+.page { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 20px 18px 40px; }
 
 /* ---------- 顶栏 ---------- */
-.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-.logo { font-size: 38px; border: 1px solid; border-radius: 18px; width: 66px; height: 66px; display: grid; place-items: center; flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.logo { font-size: 38px; border: 1px solid; border-radius: 18px; width: 64px; height: 64px; display: grid; place-items: center; flex-shrink: 0; }
 .brand h1 { font-size: 27px; letter-spacing: 1px; line-height: 1.2; }
 .brand h1 em { font-size: 13px; padding: 2px 10px; border-radius: 20px; margin-left: 8px; white-space: nowrap; vertical-align: middle; }
 .brand p { font-size: 13px; margin-top: 4px; }
 .brand-btns { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .icon-btn { font-size: 20px; min-width: 46px; height: 46px; padding: 0 10px; border-radius: 14px; border: 1px solid; cursor: pointer; transition: .2s; font-family: inherit; }
 
-/* ---------- 主体：游戏框 + 侧栏 ---------- */
-.cabinet { display: flex; gap: 22px; align-items: flex-start; justify-content: center; }
+/* ---------- 主体：统一影院主舞台 + 3 列等高信息卡 ---------- */
+.cabinet { display: flex; flex-direction: column; gap: 18px; align-items: stretch; justify-content: flex-start; }
+.stage-shell { width: 100%; display: flex; flex-direction: column; }
+.stage-viewport { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.stage-bar { display: none; }
+.stage-extra { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.stage-extra:empty { display: none; }
+
 .game-frame {
   position: relative; flex-shrink: 0; border-radius: 22px; overflow: hidden; border: 1px solid;
   user-select: none; -webkit-user-select: none; touch-action: none;
@@ -43,7 +48,6 @@ body {
   align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px;
   overflow-y: auto;
 }
-.screen.dim { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .title-badge { font-size: 13px; font-weight: 900; letter-spacing: 7px; padding: 7px 16px 7px 23px; border-radius: 12px; }
 .game-title { font-size: 52px; letter-spacing: 3px; line-height: 1.1; }
 .hero-row { display: flex; gap: 10px; font-size: 34px; }
@@ -90,11 +94,25 @@ kbd { border-radius: 6px; padding: 1px 7px; font-family: inherit; font-size: 12p
   100% { opacity: 0; transform: translate(-50%, -75%) scale(.96); }
 }
 
-/* ---------- 侧栏信息卡 ---------- */
-.side { display: flex; flex-direction: column; gap: 14px; flex: 1; min-width: 230px; max-width: 320px; }
+/* ---------- 底部 3 列等高信息卡 ---------- */
+.side, .kr-info, .mm-info {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  align-items: stretch !important;
+}
+.side > .card, .kr-info > .card, .mm-info > .card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 .card { border: 1px solid; border-radius: 18px; padding: 16px 18px; }
 .card h4 { font-size: 15px; margin-bottom: 10px; }
 .card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; }
+.card p + p { margin-top: 8px; }
 .dex { display: grid; grid-template-columns: 34px 1fr; gap: 8px 10px; align-items: center; font-size: 13px; }
 .dex .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 19px; background: var(--ui-inner); border: 1px solid var(--ui-inner-border); }
 .dex span { color: var(--ui-text-soft); line-height: 1.45; }
@@ -106,9 +124,167 @@ footer { text-align: center; font-size: 12px; margin-top: 22px; }
 .touch-pad { display: none; }
 body.is-touch .touch-pad { display: grid; }
 
-@media (max-width: 900px) {
-  .cabinet { flex-direction: column; align-items: center; }
-  .side { max-width: min(520px, 94vw); width: 100%; }
+/* ---------- 桌面端影院主舞台规范 (>= 769px) ---------- */
+@media (min-width: 769px) {
+  .stage-shell {
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--ui-card-border);
+    box-shadow: var(--ui-frame-shadow);
+    background: var(--ui-card);
+  }
+  .stage-shell:fullscreen,
+  .stage-shell:-webkit-full-screen {
+    border-radius: 0;
+    border: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #0f0d15;
+  }
+  .stage-shell:fullscreen .stage-viewport,
+  .stage-shell:-webkit-full-screen .stage-viewport {
+    flex: 1;
+    height: calc(100vh - 44px);
+    padding: 8px 12px;
+  }
+  .stage-viewport {
+    height: clamp(540px, calc(100dvh - 180px), 660px);
+    padding: 14px 20px;
+    background: radial-gradient(ellipse at 50% 42%, #2a2438 0%, #171420 68%, #0f0d15 100%);
+  }
+  .stage-viewport::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.42;
+  }
+  .stage-viewport > .game-frame,
+  .stage-viewport > .col {
+    position: relative;
+    z-index: 1;
+  }
+  .stage-viewport > .col {
+    height: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+  .stage-viewport .game-frame {
+    border-radius: 14px !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  }
+  /* 统一让画布游戏贴合影院高度居中自适应（保持各自 aspect-ratio） */
+  .stage-viewport .game-frame.stage-fit-ar {
+    height: 100% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+  /* 横屏超宽框架（如卡丁车/RPG/海绵宝宝/斗地主/马里奥）在受限于宽度时不溢出 */
+  .stage-viewport .game-frame.stage-fit-wide {
+    height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+  .stage-viewport .game-frame.stage-fit-auto {
+    max-height: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .stage-viewport .game-frame.stage-fit-auto .field {
+    overflow: auto;
+  }
+
+  .stage-bar {
+    height: 44px;
+    background: var(--ui-card);
+    border-top: 1px solid var(--ui-card-border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .stage-bar .bar-hints {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ui-text-soft);
+    font-weight: 600;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage-bar kbd {
+    background: var(--ui-kbd-bg) !important;
+    border: 1px solid var(--ui-kbd-border) !important;
+    border-bottom-width: 2px !important;
+    color: var(--ui-text-soft) !important;
+    padding: 1px 6px !important;
+    font-size: 11px !important;
+  }
+  .stage-bar .bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .stage-bar .bar-btn {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ui-text);
+    background: var(--ui-inner);
+    border: 1px solid var(--ui-inner-border);
+    border-radius: 10px;
+    padding: 5px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: .15s;
+  }
+  .stage-bar .bar-btn:hover {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary-soft);
+  }
+  .stage-bar .bar-btn.fs-btn {
+    background: var(--ui-primary-soft);
+    border-color: rgba(208, 128, 57, 0.45);
+  }
+  .stage-extra > .toolbar {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .side, .kr-info, .mm-info {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 768px) {
+  .stage-shell { background: transparent; border: 0; box-shadow: none; }
+  .stage-viewport { padding: 0; background: transparent; height: auto; }
+  .stage-viewport > .col { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage-bar { display: none !important; }
 }
 @media (max-width: 520px) {
   .page { padding: 14px 10px 32px; }

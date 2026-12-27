@@ -127,6 +127,7 @@ function createView() {
     }
     fixed.draw(root);
   }
+  const _flashCol = new T.Color('#ff7668');
   function place(obj, entity, angle, hurt) {
     obj.position.set(entity.x, 0, entity.y);
     obj.rotation.y = angle;
@@ -135,8 +136,11 @@ function createView() {
       obj.flash = flash;
       obj.traverse((part) => {
         if (!part.shape) return;
-        part.original ??= part.tint;
-        part.tint = flash ? part.original.clone().lerp(new T.Color('#ff7668'), 0.72) : part.original;
+        if (!part.original) {
+          part.original = part.tint;
+          part.flashTint = part.original.clone().lerp(_flashCol, 0.72);
+        }
+        part.tint = flash ? part.flashTint : part.original;
       });
     }
   }

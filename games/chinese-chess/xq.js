@@ -248,12 +248,18 @@ Pos.prototype.isRep = function (n) {
 };
 
 // ---------------- 搜索 ----------------
-var TTN = 1 << 20, TTM = TTN - 1;
-var ttL = new Uint32Array(TTN), ttH = new Uint32Array(TTN), ttD = new Int8Array(TTN), ttF = new Int8Array(TTN), ttS = new Int32Array(TTN), ttMv = new Int32Array(TTN);
+var TTN = 1 << 18, TTM = TTN - 1;
+var ttL = null, ttH = null, ttD = null, ttF = null, ttS = null, ttMv = null;
+function ensureTT() {
+  if (ttL) return;
+  ttL = new Uint32Array(TTN); ttH = new Uint32Array(TTN); ttD = new Int8Array(TTN);
+  ttF = new Int8Array(TTN); ttS = new Int32Array(TTN); ttMv = new Int32Array(TTN);
+}
 var hist = new Int32Array(90 * 90);
 var killers = new Int32Array(128 * 2);
 
 function search(pos, opt) {
+  ensureTT();
   opt = opt || {};
   var deadline = Date.now() + (opt.time || 1000), maxDepth = opt.depth || 30, nodes = 0, stop = false, noise = opt.noise || 0;
   hist.fill(0); killers.fill(0);

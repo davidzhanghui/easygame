@@ -581,7 +581,7 @@ function drawHud(P) {
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
-  if (mode !== 'pause') {
+  if (!document.hidden && mode !== 'pause') {
     const speed = keys.fine ? .32 : 1.6;
     if (keys.left) aim -= speed * dt;
     if (keys.right) aim += speed * dt;
@@ -605,8 +605,8 @@ function loop(now) {
     for (let i = texts.length - 1; i >= 0; i--) { texts[i].age += dt; if (texts[i].age > texts[i].life) texts.splice(i, 1); }
     parts.update(dt);
     if (mode === 'play' && topY === HUD + ceil * RH && lowestY() > DEADLINE) checkEnd();
+    draw(now);
   }
-  if (mode !== 'pause') draw(now);
   requestAnimationFrame(loop);
 }
 

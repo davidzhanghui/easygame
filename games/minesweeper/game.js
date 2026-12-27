@@ -48,6 +48,7 @@ function nbrs(i) {
 }
 
 // ---------------- 音效 ----------------
+let lastBoomSfx = 0;
 const sfx = {
   click: () => KIT.tone(620, 0.05, { type: 'triangle', vol: 0.05, to: 520 }),
   sweep: n => {
@@ -57,6 +58,9 @@ const sfx = {
   flag: on => KIT.tone(on ? 880 : 520, 0.08, { type: 'square', vol: 0.03, to: on ? 1180 : 360 }),
   deny: () => KIT.tone(150, 0.1, { type: 'sine', vol: 0.06 }),
   boom: big => {
+    const t = performance.now();
+    if (!big && t - lastBoomSfx < 70) return;
+    lastBoomSfx = t;
     KIT.noise(big ? 0.7 : 0.35, { vol: big ? 0.3 : 0.12, lp: big ? 900 : 1500 });
     KIT.tone(big ? 90 : 120, big ? 0.5 : 0.25, { type: 'sine', vol: big ? 0.25 : 0.1, to: 40 });
   },
@@ -99,10 +103,11 @@ function reveal(i, silent) {
   if (c.mine) { lose(i); return -1; }
   const now = performance.now();
   const q = [[i, 0]];
+  let head = 0;
   c.open = true; c.at = now; opened++;
   let count = 1;
-  while (q.length) {
-    const [j, d] = q.shift();
+  while (head < q.length) {
+    const [j, d] = q[head++];
     if (cells[j].n) continue;
     for (const n of nbrs(j)) {
       const o = cells[n];
@@ -301,19 +306,31 @@ function drawFlag(x, y, scale) {
   ctx.beginPath(); ctx.moveTo(s * 0.03, -s * 0.3); ctx.lineTo(s * 0.26, -s * 0.17); ctx.lineTo(s * 0.03, -s * 0.03); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
-function drawCovered(x, y, P, mode) {
-  const g = Math.max(1, cs * 0.05);
-  ctx.fillStyle = P.side;
-  KIT.roundRect(ctx, x + g, y + g, cs - g * 2, cs - g * 2, cs * 0.18); ctx.fill();
-  ctx.fillStyle = mode === 'press' ? P.press : mode === 'hover' ? P.hover : P.top;
-  const lift = mode === 'press' ? 0 : cs * 0.08;
-  KIT.roundRect(ctx, x + g, y + g, cs - g * 2, cs - g * 2 - lift, cs * 0.18); ctx.fill();
-  if (mode !== 'press') {
-    ctx.fillStyle = P.hi;
-    ctx.globalAlpha = 0.6;
-    KIT.roundRect(ctx, x + g * 2.5, y + g * 2.2, cs - g * 5, cs * 0.12, cs * 0.06); ctx.fill();
-    ctx.globalAlpha = 1;
+const tileCache = {};
+function getCoveredTile(mode, P) {
+  const key = (KIT.dark() ? 'd' : 'l') + ':' + cs + ':' + (mode || 'n');
+  let o = tileCache[key];
+  if (!o) {
+    o = document.createElement('canvas');
+    o.width = cs * 2; o.height = cs * 2;
+    const g2 = o.getContext('2d'); g2.scale(2, 2);
+    const g = Math.max(1, cs * 0.05);
+    g2.fillStyle = P.side;
+    KIT.roundRect(g2, g, g, cs - g * 2, cs - g * 2, cs * 0.18); g2.fill();
+    g2.fillStyle = mode === 'press' ? P.press : mode === 'hover' ? P.hover : P.top;
+    const lift = mode === 'press' ? 0 : cs * 0.08;
+    KIT.roundRect(g2, g, g, cs - g * 2, cs - g * 2 - lift, cs * 0.18); g2.fill();
+    if (mode !== 'press') {
+      g2.fillStyle = P.hi; g2.globalAlpha = 0.6;
+      KIT.roundRect(g2, g * 2.5, g * 2.2, cs - g * 5, cs * 0.12, cs * 0.06); g2.fill();
+      g2.globalAlpha = 1;
+    }
+    tileCache[key] = o;
   }
+  return o;
+}
+function drawCovered(x, y, P, mode) {
+  ctx.drawImage(getCoveredTile(mode, P), x, y, cs, cs);
 }
 
 function pressedSet() {
@@ -327,12 +344,18 @@ function pressedSet() {
   return s;
 }
 
-let last = performance.now();
+let last = performance.now(), lastTimerSec = -1;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (ctx && cells.length) draw(now, dt);
-  if (state === 'play') $('timer').textContent = Math.floor(elapsed());
-  else if (state === 'ready' || state === 'menu') $('timer').textContent = 0;
+  if (!document.hidden && state !== 'menu') {
+    if (ctx && cells.length) draw(now, dt);
+    if (state === 'play') {
+      const sec = Math.floor(elapsed());
+      if (sec !== lastTimerSec) { lastTimerSec = sec; $('timer').textContent = sec; }
+    } else if (state === 'ready' && lastTimerSec !== 0) {
+      lastTimerSec = 0; $('timer').textContent = 0;
+    }
+  }
   requestAnimationFrame(frame);
 }
 

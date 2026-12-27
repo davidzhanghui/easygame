@@ -49,10 +49,10 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) fn(); });
   };
 
-  K.canvas = function (el, W, H) {
+  K.canvas = function (el, W, H, opt) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     el.width = Math.round(W * dpr); el.height = Math.round(H * dpr);
-    var c = el.getContext('2d');
+    var c = el.getContext('2d', opt);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     return c;
   };
@@ -107,9 +107,10 @@
   K.audio = audio;
 
   // opt: { type, vol, to (end freq), delay, attack }
+  var activeVoices = 0, MAX_VOICES = 28;
   K.tone = function (f, dur, opt) {
     opt = opt || {};
-    if (A.muted || !audio()) return;
+    if (A.muted || activeVoices >= MAX_VOICES || !audio()) return;
     var t = ac.currentTime + (opt.delay || 0);
     var o = ac.createOscillator(), g = ac.createGain();
     o.type = opt.type || 'sine';
@@ -120,26 +121,30 @@
     g.gain.exponentialRampToValueAtTime(v, t + (opt.attack || 0.008));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(sfxBus);
+    activeVoices++;
+    o.onended = function () { activeVoices = Math.max(0, activeVoices - 1); try { o.disconnect(); g.disconnect(); } catch (e) {} };
     o.start(t); o.stop(t + dur + 0.03);
   };
   var noiseBuf = null;
   // opt: { vol, delay, hp, lp }
   K.noise = function (dur, opt) {
     opt = opt || {};
-    if (A.muted || !audio()) return;
+    if (A.muted || activeVoices >= MAX_VOICES || !audio()) return;
     if (!noiseBuf) {
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       var d = noiseBuf.getChannelData(0);
       for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     var t = ac.currentTime + (opt.delay || 0);
-    var s = ac.createBufferSource(), g = ac.createGain(), node = s;
+    var s = ac.createBufferSource(), g = ac.createGain(), node = s, fl = null;
     s.buffer = noiseBuf;
-    if (opt.hp) { var h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = opt.hp; node.connect(h); node = h; }
-    if (opt.lp) { var l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = opt.lp; node.connect(l); node = l; }
+    if (opt.hp) { fl = ac.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = opt.hp; node.connect(fl); node = fl; }
+    if (opt.lp) { var l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = opt.lp; node.connect(l); node = l; fl = l; }
     g.gain.setValueAtTime(opt.vol == null ? 0.1 : opt.vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     node.connect(g); g.connect(sfxBus);
+    activeVoices++;
+    s.onended = function () { activeVoices = Math.max(0, activeVoices - 1); try { s.disconnect(); if (fl) fl.disconnect(); g.disconnect(); } catch (e) {} };
     s.start(t); s.stop(t + dur + 0.03);
   };
   K.arp = function (freqs, gap, opt) {
@@ -184,15 +189,17 @@
   };
 
   // ---------------- particles ----------------
+  var MAX_PARTICLES = 260;
   function Particles() { this.list = []; }
   // opt: { n, color(s), speed, life, size, gravity, shape:'dot'|'square'|'spark', spread }
   Particles.prototype.burst = function (x, y, opt) {
     opt = opt || {};
     var n = opt.n || 14, cols = [].concat(opt.color || '#fff');
-    for (var i = 0; i < n; i++) {
+    var L = this.list;
+    for (var i = 0; i < n && L.length < MAX_PARTICLES; i++) {
       var a = opt.angle != null ? opt.angle + (Math.random() - 0.5) * (opt.spread || Math.PI * 2) : Math.random() * Math.PI * 2;
       var sp = (opt.speed || 160) * (0.35 + Math.random() * 0.75);
-      this.list.push({
+      L.push({
         x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
         life: (opt.life || 0.7) * (0.6 + Math.random() * 0.5), age: 0,
         size: (opt.size || 4) * (0.6 + Math.random() * 0.7),
@@ -207,7 +214,7 @@
     for (var i = L.length - 1; i >= 0; i--) {
       var p = L[i];
       p.age += dt;
-      if (p.age >= p.life) { L.splice(i, 1); continue; }
+      if (p.age >= p.life) { L[i] = L[L.length - 1]; L.pop(); continue; }
       p.vy += p.g * dt; p.vx *= 0.985;
       p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
     }

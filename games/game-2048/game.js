@@ -13,7 +13,13 @@ if (!GOALS[N]) N = 4;
 let grid = [], score = 0, moves = 0, undoLeft = UNDO_MAX, history = [];
 let won = false, over = false, playing = false, nextId = 1, maxTile = 0;
 let dying = [], flushTimer = 0, bestAtStart = 0;
-let geo = { cell: 0, gap: 0 };
+let geo = { cell: 0, gap: 0 }, lastLayoutW = 0, lastLayoutN = 0;
+const bestCache = {};
+function getBest(n) {
+  if (bestCache[n] === undefined) bestCache[n] = store.get('best' + n, 0);
+  return bestCache[n];
+}
+function setBest(n, v) { bestCache[n] = v; store.set('best' + n, v); }
 
 // ---------------- 尺寸与渲染 ----------------
 const pos = i => geo.gap + i * (geo.cell + geo.gap);
@@ -26,6 +32,8 @@ function tileClass(v) { return v <= 2048 ? 't' + v : v === 4096 ? 't4096' : v ==
 function layout() {
   const w = board.clientWidth;
   if (!w) return;
+  if (w === lastLayoutW && N === lastLayoutN) return;
+  lastLayoutW = w; lastLayoutN = N;
   const gap = Math.max(5, Math.round(w * (N >= 6 ? 0.018 : N === 5 ? 0.022 : 0.028)));
   geo = { gap, cell: (w - gap * (N + 1)) / N };
   cellsEl.innerHTML = '';
@@ -105,9 +113,17 @@ function canMove() {
   }
   return false;
 }
-function save() {
+let saveTimer = 0;
+function flushSave() {
+  clearTimeout(saveTimer); saveTimer = 0;
   store.set('save' + N, over ? null : { cells: values(), score, moves, undoLeft, won });
 }
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 300);
+}
+window.addEventListener('pagehide', () => { if (saveTimer) flushSave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) flushSave(); });
 
 // ---------------- 音效 ----------------
 const sfx = {
@@ -176,8 +192,7 @@ function move(dir) {
     const cheer = T('cheer')[biggest];
     if (cheer && prev && biggest < GOALS[N]) { KIT.toast($('toast'), cheer + ' ' + biggest); sfx.cheer(); }
   }
-  const best = store.get('best' + N, 0);
-  if (score > best) store.set('best' + N, score);
+  if (score > getBest(N)) setBest(N, score);
 
   if (!won && maxTile >= GOALS[N]) {
     won = true;
@@ -193,7 +208,15 @@ function move(dir) {
 function showGain(v) {
   const g = $('gain');
   g.textContent = '+' + v;
-  g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
+  if (g.animate) {
+    g.animate([
+      { opacity: 1, transform: 'translateY(0) scale(1.08)' },
+      { opacity: 0, transform: 'translateY(-36px) scale(0.95)' }
+    ], { duration: 600, easing: 'ease-out', fill: 'forwards' });
+  } else {
+    g.classList.remove('go');
+    requestAnimationFrame(() => g.classList.add('go'));
+  }
 }
 
 function undo() {
@@ -212,7 +235,7 @@ function undo() {
 // ---------------- 界面 ----------------
 function renderHud() {
   $('score').textContent = score;
-  $('best').textContent = Math.max(store.get('best' + N, 0), score);
+  $('best').textContent = Math.max(getBest(N), score);
   $('maxTile').textContent = maxTile || 2;
   $('undo-left').textContent = undoLeft;
   $('btn-undo').disabled = !history.length || undoLeft <= 0;
@@ -230,8 +253,8 @@ function startNew() {
   addRandom(); addRandom();
   forTiles(t => { maxTile = Math.max(maxTile, t.v); });
   playing = true;
-  bestAtStart = store.get('best' + N, 0);
-  save(); renderHud();
+  bestAtStart = getBest(N);
+  flushSave(); renderHud();
   KIT.music('puzzle-calm');
 }
 
@@ -259,7 +282,7 @@ function showOver() {
   sfx.over();
   KIT.stopMusic();
   board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
-  const best = store.get('best' + N, 0);
+  const best = getBest(N);
   const isRecord = score > bestAtStart;
   $('over-record').classList.toggle('hidden', !isRecord);
   $('over-stats').innerHTML =

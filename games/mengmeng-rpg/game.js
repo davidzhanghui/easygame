@@ -18,7 +18,7 @@ Object.defineProperty(G, 'mute', { get: () => AUD.muted, set: v => { AUD.muted =
 function fit() {
   const s = Math.min(FRAME.clientWidth / VW, FRAME.clientHeight / VH) || 1;
   $('#wrap').style.transform = `translate(-50%,-50%) scale(${s})`;
-  KS = Math.min(3, Math.max(1, s * (devicePixelRatio || 1)));
+  KS = Math.min(2, Math.max(1, s * (devicePixelRatio || 1)));
   cv.width = Math.round(VW * KS); cv.height = Math.round(VH * KS);
 }
 
@@ -37,7 +37,7 @@ const BGM = { on: true, vol: 0.35, mode: 'list', group: null, idx: 0, el: null, 
 function saveOpt() { KIT.ls.set(OPT_KEY, JSON.stringify({ on: BGM.on, vol: BGM.vol, mode: BGM.mode, effects: Sounds.vol })); }
 function bgmInit() {
   try { const o = JSON.parse(KIT.ls.get(OPT_KEY, 'null')); if (o) { if(Number.isFinite(o.effects)) Sounds.vol = clamp(o.effects,0,1); BGM.on = o.on !== false; if (o.vol >= 0 && o.vol <= 1) BGM.vol = o.vol; if (o.mode === 'one') BGM.mode = 'one'; } } catch (e) { /* 忽略 */ }
-  const el = BGM.el = new Audio(); el.preload = 'auto'; el.volume = BGM.vol;
+  const el = BGM.el = new Audio(); el.preload = 'none'; el.volume = BGM.vol;
   el.addEventListener('ended', () => bgmNext());            // 多曲循环：播完自动下一首（单曲循环由 el.loop 处理）
   el.addEventListener('error', () => { if (BGM.group && BGM_LIST[BGM.group].length > 1) setTimeout(bgmNext, 500); });
   // 浏览器禁止无交互自动播放：首次点击/按键时再启动
@@ -997,9 +997,11 @@ function renderTitle(c) {
 
 function loop(ts) {
   const dt = Math.min(0.05, (ts - (loop.last || ts)) / 1000); loop.last = ts;
-  if (G.state === 'play' && !document.hidden) { update(dt); hudTick(dt); }
-  if (BGM.el) BGM.el.muted = AUD.muted;
-  Sounds.sync();
-  render();
+  if (!document.hidden) {
+    if (G.state === 'play') { update(dt); hudTick(dt); }
+    if (BGM.el) BGM.el.muted = AUD.muted;
+    Sounds.sync();
+    render();
+  }
   requestAnimationFrame(loop);
 }

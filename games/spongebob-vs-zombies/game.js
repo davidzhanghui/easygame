@@ -1113,7 +1113,6 @@
     }
 
     // Draw row by row using pre-built spatial row buckets
-    rebuildRowBuckets();
     for (var r = 0; r < GRID.rows; r++) {
       var rDefs = defendersByRow[r];
       // Ground defenders first (Gary)

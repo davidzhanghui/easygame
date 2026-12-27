@@ -17,12 +17,12 @@ function createIsland(canvas, size) {
   const sun = new T.DirectionalLight(0xfff2cc, 2.1);
   sun.position.set(-6, 12, 5);
   scene.add(sun);
-  const sphere = new T.SphereGeometry(1, 24, 16),
+  const sphere = new T.SphereGeometry(1, 14, 10),
     cube = new T.BoxGeometry(),
     pebble = new T.DodecahedronGeometry(1, 0);
   const mats = new Map();
   function mat(color) {
-    if (!mats.has(color)) mats.set(color, new T.MeshStandardMaterial({ color, roughness: 0.52 }));
+    if (!mats.has(color)) mats.set(color, new T.MeshLambertMaterial({ color }));
     return mats.get(color);
   }
   function mesh(parent, geo, color, x, y, z, a, b = a, c = a) {
@@ -182,16 +182,19 @@ function createIsland(canvas, size) {
     shade = batch(new T.SphereGeometry(1, 12, 6), 500);
   const body = batch(new T.SphereGeometry(1, 16, 10), size * size * 3);
   const sparks = batch(pebble, 12);
-  let oldRocks;
+  let oldRocks, lastCamKey = '', sparksActive = false;
   return ({ segments, apple, extra, rocks, mode, dir, time, menu, top, pulse, dead }) => {
     borders(mode);
-    const a = menu ? 0.48 : top ? 1.49 : 1.06,
-      zoom = menu ? 2.25 : 1;
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
-    const z = menu ? -5.4 : 0;
-    camera.position.set(0, Math.sin(a) * 42, z + Math.cos(a) * 42);
-    camera.lookAt(0, 0, z);
+    const camKey = (menu ? 'm' : '') + (top ? 't' : '');
+    if (camKey !== lastCamKey) {
+      lastCamKey = camKey;
+      const a = menu ? 0.48 : top ? 1.49 : 1.06;
+      camera.zoom = menu ? 2.25 : 1;
+      camera.updateProjectionMatrix();
+      const z = menu ? -5.4 : 0;
+      camera.position.set(0, Math.sin(a) * 42, z + Math.cos(a) * 42);
+      camera.lookAt(0, 0, z);
+    }
     shade.reset();
     body.reset();
     if (oldRocks !== rocks) {
@@ -251,21 +254,25 @@ function createIsland(canvas, size) {
           );
       }
     }
-    sparks.reset();
-    if (pulse && !menu) {
-      for (let i = 0; i < 12; i++) {
-        const a = (i * Math.PI) / 6,
-          r = 0.6 + (1 - pulse) * 1.4;
-        sparks.put(
-          i % 2 ? 0xfff8ab : 0xff7356,
-          head.position.x + r * Math.sin(a),
-          0.8 + Math.sin(pulse * Math.PI),
-          head.position.z + r * Math.cos(a),
-          0.12 * pulse,
-        );
+    const wantSparks = !!(pulse && !menu);
+    if (wantSparks || sparksActive) {
+      sparksActive = wantSparks;
+      sparks.reset();
+      if (wantSparks) {
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6,
+            r = 0.6 + (1 - pulse) * 1.4;
+          sparks.put(
+            i % 2 ? 0xfff8ab : 0xff7356,
+            head.position.x + r * Math.sin(a),
+            0.8 + Math.sin(pulse * Math.PI),
+            head.position.z + r * Math.cos(a),
+            0.12 * pulse,
+          );
+        }
       }
+      sparks.flush();
     }
-    sparks.flush();
     shade.flush();
     body.flush();
     renderer.render(scene, camera);

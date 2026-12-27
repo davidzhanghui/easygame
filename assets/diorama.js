@@ -4,7 +4,8 @@ window.Diorama = (() => {
     $ = KIT.$,
     lang = ['zh', 'en', 'ja', 'ko'].indexOf(AMG.lang);
   const say = (s) => s.split('|')[lang] || s.split('|')[0];
-  function batch(parent, build, material = new T.MeshStandardMaterial({ roughness: 0.79, metalness: 0.08 })) {
+  const defaultMat = new T.MeshLambertMaterial();
+  function batch(parent, build, material = defaultMat) {
     const parts = [],
       obj = new T.Object3D();
     function box(x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) {
@@ -51,6 +52,7 @@ window.Diorama = (() => {
     };
     if (!document.fullscreenEnabled) $('full').hidden = true;
     const track = new Audio('theme.mp3');
+    track.preload = 'none';
     track.loop = true;
     track.volume = 0.46;
     let muted = store.get('mute', false),

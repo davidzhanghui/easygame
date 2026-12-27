@@ -744,12 +744,13 @@
       if (b.age > 1.66) g.beam = null;
     }
   }
+  function swapDrop(arr, i) { const l = arr.length - 1; if (i !== l) arr[i] = arr[l]; arr.pop(); }
   function step(dt) {
     const g = game,
       p = g.player;
     g.time += dt;
-    g.arcs = g.arcs.filter((arc) => (arc.age += dt) < 0.16);
-    g.bursts = g.bursts.filter((b) => (b.age += dt) < 0.56);
+    for (let i = g.arcs.length - 1; i >= 0; i--) if ((g.arcs[i].age += dt) >= 0.16) swapDrop(g.arcs, i);
+    for (let i = g.bursts.length - 1; i >= 0; i--) if ((g.bursts[i].age += dt) >= 0.56) swapDrop(g.bursts, i);
     if (g.ending) {
       g.flash = 0;
       g.spin = g.roll = 0;
@@ -839,11 +840,22 @@
       ctx.fill();
     }
   }
+  const glowCache = new Map();
   function glow(x, y, r, c) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, c);
-    grad.addColorStop(1, c + '00');
-    circle(x, y, r, grad);
+    let spr = glowCache.get(c);
+    if (!spr) {
+      const sz = 64, cv = document.createElement('canvas');
+      cv.width = cv.height = sz;
+      const g = cv.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, c);
+      grad.addColorStop(1, c.length === 7 ? c + '00' : 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, sz, sz);
+      spr = cv;
+      glowCache.set(c, spr);
+    }
+    ctx.drawImage(spr, x - r, y - r, r * 2, r * 2);
   }
   function text(str, x, y, size, color = '#ffffff', align = 'center') {
     ctx.font = 'italic 850 ' + size + 'px system-ui,sans-serif';
@@ -875,19 +887,21 @@
       px = X(p.x),
       py = Y(p.y);
     if (!reduced.matches) {
-      for (let i = 0; i < 56; i++) {
-        const a = i * 71.22,
-          r = ((g.time * 0.82 + i * 0.274) % 1) ** 2;
-        const x = Math.cos(a) * width,
-          y = Math.sin(a) * height;
-        line(
-          width / 2 + x * r,
-          height / 2 + y * r,
-          width / 2 + x * r * 1.085,
-          height / 2 + y * r * 1.085,
-          'rgba(234,252,255,' + r * 0.48 + ')',
-          1.5,
-        );
+      ctx.lineWidth = 1.5;
+      const alphas = ['rgba(234,252,255,0.14)', 'rgba(234,252,255,0.28)', 'rgba(234,252,255,0.44)'];
+      for (let b = 0; b < 3; b++) {
+        ctx.strokeStyle = alphas[b];
+        ctx.beginPath();
+        for (let i = 0; i < 56; i++) {
+          const r = ((g.time * 0.82 + i * 0.274) % 1) ** 2;
+          const bucket = r < 0.33 ? 0 : r < 0.66 ? 1 : 2;
+          if (bucket !== b) continue;
+          const a = i * 71.22;
+          const x = Math.cos(a) * width, y = Math.sin(a) * height;
+          ctx.moveTo(width / 2 + x * r, height / 2 + y * r);
+          ctx.lineTo(width / 2 + x * r * 1.085, height / 2 + y * r * 1.085);
+        }
+        ctx.stroke();
       }
     }
     if (g.hp)
@@ -1040,13 +1054,6 @@
     const narrow = width < 670,
       f = clamp(unit * 0.025, 14, 22),
       gold = '#ffda5b';
-    const shade = ctx.createLinearGradient(0, 0, 0, height);
-    shade.addColorStop(0, '#031126b8');
-    shade.addColorStop(0.17, '#04183300');
-    shade.addColorStop(0.8, '#04183300');
-    shade.addColorStop(1, '#00142bae');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, width, height);
     const w = Math.min(width * 0.32, 220);
     text((width < 370 ? '' : t('hull') + '  ') + hullText(), 18, 25, f, 'white', 'left');
     bar(18, 44, w, 8, g.hp / maxHull, g.hp > maxHull * 0.3 ? '#4af4ea' : '#ff4057');
@@ -1075,8 +1082,9 @@
     if (g.notify > 0 && !g.ending) text(g.notice, width / 2, height * 0.29, f * 1.3, gold);
     const skill = (id, key, cd) => t(id) + '  ' + (cd > 0 ? cd.toFixed(1) + 's' : key);
     if (coarse.matches) {
-      $('roll').textContent = skill('roll', '✓', g.rollCD);
-      $('rocket').textContent = skill('missile', '✓', g.missileCD);
+      const rt = skill('roll', '✓', g.rollCD), mt = skill('missile', '✓', g.missileCD);
+      if ($('roll').textContent !== rt) $('roll').textContent = rt;
+      if ($('rocket').textContent !== mt) $('rocket').textContent = mt;
     } else {
       text(skill('roll', '[Space]', g.rollCD), 18, height - 31, f, g.rollCD ? '#cee5ef' : '#fff', 'left');
       text(

@@ -350,24 +350,35 @@
       'quit',
     );
   }
+  const _hudCache = { counter: '', base: '', baseCol: '', team: '', charge: -1, ready: false, kills: -1, skill: '' };
   function hud() {
     const m = match;
-    $('counter').textContent =
-      t('wave') + ' ' + (m.wave + 1) + '/3　' + t('enemies') + ' ' + (m.total - m.kills);
-    $('base').textContent = '▮'.repeat(m.base) + '▯'.repeat(m.baseMax - m.base);
-    $('base').style.color = m.base <= 1 ? '#ff7762' : '';
-    $('team').innerHTML =
+    const boss = m.enemies.find((e) => e.kind === 5);
+    const cntTxt = boss
+      ? chapter[m.chapter][1] + '　' + boss.hp + '/' + boss.max
+      : t('wave') + ' ' + (m.wave + 1) + '/3　' + t('enemies') + ' ' + (m.total - m.kills);
+    if (_hudCache.counter !== cntTxt) { _hudCache.counter = cntTxt; $('counter').textContent = cntTxt; }
+    const baseTxt = '▮'.repeat(m.base) + '▯'.repeat(m.baseMax - m.base);
+    if (_hudCache.base !== baseTxt) { _hudCache.base = baseTxt; $('base').textContent = baseTxt; }
+    const baseCol = m.base <= 1 ? '#ff7762' : '';
+    if (_hudCache.baseCol !== baseCol) { _hudCache.baseCol = baseCol; $('base').style.color = baseCol; }
+    const teamHtml =
       m.players.map((p) => '<div>P' + (p.id + 1) + ' ×' + p.lives + '　★' + p.rank + '</div>').join('') +
       '<div>' +
       String(bank + m.score).padStart(6, '0') +
       '</div>';
-    $('charge').value = m.charge;
-    $('pulse').classList.toggle('ready', m.charge >= 100);
-    for (const [i, el] of [...$('roster').children].entries()) el.classList.toggle('dead', i < m.kills);
-    const boss = m.enemies.find((e) => e.kind === 5);
-    if (boss) $('counter').textContent = chapter[m.chapter][1] + '　' + boss.hp + '/' + boss.max;
+    if (_hudCache.team !== teamHtml) { _hudCache.team = teamHtml; $('team').innerHTML = teamHtml; }
+    if (_hudCache.charge !== m.charge) { _hudCache.charge = m.charge; $('charge').value = m.charge; }
+    const ready = m.charge >= 100;
+    if (_hudCache.ready !== ready) { _hudCache.ready = ready; $('pulse').classList.toggle('ready', ready); }
+    if (_hudCache.kills !== m.kills) {
+      _hudCache.kills = m.kills;
+      const kids = $('roster').children;
+      for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('dead', i < m.kills);
+    }
     const combo = m.comboTime > 0 && m.combo > 1 ? '　×' + m.combo : '';
-    $('skill').firstElementChild.textContent = t('pulse') + ' ' + Math.floor(m.charge) + '%' + combo;
+    const skillTxt = t('pulse') + ' ' + Math.floor(m.charge) + '%' + combo;
+    if (_hudCache.skill !== skillTxt) { _hudCache.skill = skillTxt; $('skill').firstElementChild.textContent = skillTxt; }
   }
   function event(ev) {
     const x = 16 + ev.x * 32,

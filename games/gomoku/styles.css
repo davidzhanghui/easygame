@@ -1,5 +1,5 @@
 /* ---------- 五子棋 · 黑白对弈 ---------- */
-.page { max-width: 1060px; }
+.page { max-width: 1120px; }
 .col { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; width: min(600px, 94vw, calc(100vh - 210px)); min-width: 300px; }
 .game-frame { width: 100%; aspect-ratio: 1; background: transparent; border: none !important; box-shadow: 0 18px 40px rgba(90, 52, 18, .28) !important; }
 .game-frame .screen.clear-bg { background: radial-gradient(ellipse at 50% 40%, rgba(255, 244, 222, .8), rgba(240, 214, 170, .94)) !important; gap: 10px; justify-content: safe center; border-radius: 18px; }

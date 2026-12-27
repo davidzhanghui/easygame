@@ -1,5 +1,5 @@
 /* 疾风卡丁车 · Turbo Drift Kart — 游戏框内部样式；页面骨架由 game-page.css + ui.css 负责 */
-.kr-page { max-width: 1320px; }
+.kr-page { max-width: 1120px; }
 .kr-cabinet { display: block; }
 .kr-frame {
   position: relative; display: block; margin: 0 auto;

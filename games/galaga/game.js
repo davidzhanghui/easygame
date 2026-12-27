@@ -704,11 +704,13 @@ function tick() {
 }
 function loopFrame(now) {
   acc += Math.min(0.1, (now - last) / 1000); last = now;
-  pollPads();
-  let n = 0;
-  while (acc >= STEP && n++ < 6) { acc -= STEP; tick(); }
-  if (n >= 6) acc = 0;
-  render();
+  if (!document.hidden && state !== 'pause') {
+    pollPads();
+    let n = 0;
+    while (acc >= STEP && n++ < 6) { acc -= STEP; tick(); }
+    if (n >= 6) acc = 0;
+    if (state !== 'over' || booms.length > 0 || pops.length > 0 || parts.list.length > 0) render();
+  } else acc = 0;
   requestAnimationFrame(loopFrame);
 }
 

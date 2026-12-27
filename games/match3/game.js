@@ -437,13 +437,22 @@ function pal() {
     : { a: '#f6ead6', b: '#ecdcc0', sel: '#d0803a', hint: '#4f9a5a', frame: '#e2cfb0' };
 }
 
+let m3BoardCv = null, m3BoardDark = null;
+function ensureBoardCv(P) {
+  const dk = KIT.dark();
+  if (m3BoardCv && m3BoardDark === dk) return m3BoardCv;
+  m3BoardDark = dk;
+  if (!m3BoardCv) { m3BoardCv = document.createElement('canvas'); m3BoardCv.width = S; m3BoardCv.height = S; }
+  const b2 = m3BoardCv.getContext('2d');
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    b2.fillStyle = (r + c) % 2 ? P.b : P.a;
+    b2.fillRect(c * CS, r * CS, CS, CS);
+  }
+  return m3BoardCv;
+}
 function draw(now, dt) {
   const P = pal();
-  ctx.clearRect(0, 0, S, S);
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    ctx.fillStyle = (r + c) % 2 ? P.b : P.a;
-    ctx.fillRect(c * CS, r * CS, CS, CS);
-  }
+  ctx.drawImage(ensureBoardCv(P), 0, 0);
   // 提示
   if (hint && mode === 'play') {
     const k = 0.5 + Math.sin(now / 160) * 0.5;
@@ -458,7 +467,6 @@ function draw(now, dt) {
   }
 
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, S, S); ctx.clip();
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const g = grid[r][c];
     if (!g) continue;
@@ -612,7 +620,7 @@ function pause(on) {
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
-  if (mode !== 'pause') {
+  if (!document.hidden && mode !== 'pause') {
     animate(dt);
     if (mode === 'play') {
       if (!busy) { idle += dt; if (idle > 7 && !hint) hint = findMove(); }
@@ -625,8 +633,8 @@ function loop(now) {
         if (timeLeft <= 0 && !busy) { timeLeft = 0; renderHud(); endGame('time'); }
       }
     }
+    draw(now, dt);
   }
-  draw(now, mode === 'pause' ? 0 : dt);
   requestAnimationFrame(loop);
 }
 

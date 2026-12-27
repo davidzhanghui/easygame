@@ -122,10 +122,10 @@ body {
   background: linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3)) !important;
   color: var(--ui-text);
 }
-.bg-orbs span { opacity: var(--ui-orb-op) !important; }
-.bg-orbs span:nth-child(1) { background: var(--ui-orb-1) !important; }
-.bg-orbs span:nth-child(2) { background: var(--ui-orb-2) !important; }
-.bg-orbs span:nth-child(3) { background: var(--ui-orb-3) !important; }
+.bg-orbs span { opacity: var(--ui-orb-op) !important; animation: none !important; filter: none !important; }
+.bg-orbs span:nth-child(1) { background: radial-gradient(circle, var(--ui-orb-1) 0%, transparent 70%) !important; }
+.bg-orbs span:nth-child(2) { background: radial-gradient(circle, var(--ui-orb-2) 0%, transparent 70%) !important; }
+.bg-orbs span:nth-child(3) { background: radial-gradient(circle, var(--ui-orb-3) 0%, transparent 70%) !important; }
 
 /* ---------- 顶部品牌栏 ---------- */
 .logo {
@@ -159,7 +159,7 @@ body {
 }
 select.icon-btn option { background: var(--ui-card); color: var(--ui-text); }
 /* 语言下拉框：.icon-btn 在各游戏 styles.css 里是 20px 图标字号，这里压小 */
-select#amg-lang-btn { font-size: 13px; font-weight: 700; }
+select#amg-lang-btn { font-size: 13px; font-weight: 700; width: auto !important; padding: 0 10px !important; }
 
 /* ---------- 游戏框（画布外框统一暖色描边+暖阴影） ---------- */
 .game-frame {

@@ -81,7 +81,15 @@
   }
   const s = load(),
     save = () => db.set('island-v2', s);
-  const lv = () => xp.filter((n) => n <= s.xp).length;
+  let lastLvXp = -1, cachedLv = 1, lastOrderHtml = '';
+  const lv = () => {
+    if (s.xp !== lastLvXp) {
+      lastLvXp = s.xp;
+      let n = 0; for (let i = 0; i < xp.length; i++) if (xp[i] <= s.xp) n++;
+      cachedLv = n;
+    }
+    return cachedLv;
+  };
   const wx = () => (s.wx < 0 ? [1, 0, 2, 0, 4, 3][Math.floor(((s.day - 1) * 24 + s.hour) / 6) % 6] : s.wx);
   const wet = () => [2, 3].includes(wx()) || s.spray;
   const unlocked = (i) => i % 8 < s.rows;
@@ -113,7 +121,7 @@
       '　' +
       [Math.floor(s.hour), Math.floor((s.hour % 1) * 60)].map((n) => String(n).padStart(2, '0')).join(':');
     const { id, count, reward } = order();
-    $('order').innerHTML =
+    const ordHtml =
       '<b>✉　' +
       txt('order') +
       '</b><span>' +
@@ -125,6 +133,7 @@
       '　🪙 ' +
       reward +
       '</span>';
+    if (ordHtml !== lastOrderHtml) { lastOrderHtml = ordHtml; $('order').innerHTML = ordHtml; }
     $('order').classList.toggle('complete', s.bag[id] >= count);
     $('seeds').firstElementChild.textContent = icon[s.seed];
     hint();
@@ -501,9 +510,12 @@
     }
     s.plots.forEach((p, i) => {
       if (p.seed == null || p.left <= 0) return;
+      const wasWet = p.wet;
+      const prevStage = p.left <= 0 ? 4 : 1 + Math.floor((1 - p.left / p.total) * 3);
       if (wet()) p.wet = true;
       if (p.wet) p.left = Math.max(0, p.left - dt);
-      update(i);
+      const nextStage = p.left <= 0 ? 4 : 1 + Math.floor((1 - p.left / p.total) * 3);
+      if (p.wet !== wasWet || nextStage !== prevStage) update(i);
     });
   }
   let last = 0,

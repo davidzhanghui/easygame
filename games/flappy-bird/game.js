@@ -378,8 +378,10 @@ let last = performance.now(), acc = 0;
 const STEP = 1 / 120;
 function loop(now) {
   acc += Math.min(0.1, (now - last) / 1000); last = now;
-  while (acc >= STEP) { update(STEP); acc -= STEP; }
-  draw();
+  if (!document.hidden && mode !== 'pause') {
+    while (acc >= STEP) { update(STEP); acc -= STEP; }
+    draw();
+  } else acc = 0;
   requestAnimationFrame(loop);
 }
 

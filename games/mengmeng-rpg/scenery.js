@@ -139,11 +139,13 @@ function createScenery(T, models) {
   function terrain(m, root, R) {
     const { th, w, h, T: tiles, id } = m,
       W = w * TILE,
-      H = h * TILE;
+      H = h * TILE,
+      TEX_SCALE = 0.67;
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = Math.round(W * TEX_SCALE);
+    canvas.height = Math.round(H * TEX_SCALE);
     const c = canvas.getContext('2d');
+    c.scale(TEX_SCALE, TEX_SCALE);
     c.fillStyle = th.g;
     c.fillRect(0, 0, W, H);
     for (let i = 0; i < w * h * 2; i++) {

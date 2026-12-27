@@ -1,5 +1,6 @@
 function flightAudio() {
   const music = new Audio('flight.mp3');
+  music.preload = 'none';
   music.loop = true;
   music.volume = 0.42;
   let ac,

@@ -1003,9 +1003,11 @@ const BOSSES = {
       c.fillStyle = F('#b47a3c');
       for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(0, -36 + i * 20, 56 - i * 4, 10, 0, 0, TAU); c.fill(); }
       c.fillStyle = F('#6d4520'); c.beginPath(); c.ellipse(0, 44, 36, 22, 0, 0, TAU); c.fill();
-      c.fillStyle = '#ff3b30'; c.shadowColor = '#ff3b30'; c.shadowBlur = 12;
+      c.fillStyle = 'rgba(255,59,48,0.35)';
+      for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 12, 46, 9, 0, TAU); c.fill(); }
+      c.fillStyle = '#ff3b30';
       for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 12, 46, 5, 0, TAU); c.fill(); }
-      c.shadowBlur = 0; c.restore();
+      c.restore();
       for (const pt of b.parts) {
         if (!pt.alive) continue; const q = partPos(pt); const s = pt.dx < 0 ? -1 : 1;
         c.save(); c.translate(q.x, q.y);
@@ -1479,21 +1481,27 @@ function update(dt) {
     if (tally.t > 3.4 && !tally.added) { applyTally(); sfx.power(); }
     if (tally.t > 6) finishTally();
   }
-  for (const p of players) updPlayer(p, dt);
-  for (const e of enemies) if(!e.dead)updEnemy(e, dt);
-  enemies = enemies.filter(e => !e.dead);
-  for (const b of pbul) updPBullet(b, dt);
-  pbul = pbul.filter(b => !b.dead && b.y > -60 && b.y < H + 40 && b.x > -40 && b.x < W + 40);
-  for (const b of ebul) {
+  function compact(arr, keepFn) {
+    let k = 0;
+    for (let i = 0; i < arr.length; i++) if (keepFn(arr[i])) arr[k++] = arr[i];
+    arr.length = k;
+  }
+  for (let i = 0; i < players.length; i++) updPlayer(players[i], dt);
+  for (let i = 0; i < enemies.length; i++) if (!enemies[i].dead) updEnemy(enemies[i], dt);
+  compact(enemies, e => !e.dead);
+  for (let i = 0; i < pbul.length; i++) updPBullet(pbul[i], dt);
+  compact(pbul, b => !b.dead && b.y > -60 && b.y < H + 40 && b.x > -40 && b.x < W + 40);
+  for (let i = 0; i < ebul.length; i++) {
+    const b = ebul[i];
     b.t += dt;
     if (b.acc) { const s = Math.hypot(b.vx, b.vy), k = (s + b.acc * dt) / s; b.vx *= k; b.vy *= k; }
     b.x += b.vx * dt; b.y += b.vy * dt;
   }
-  ebul = ebul.filter(b => b.x > -20 && b.x < W + 20 && b.y > -30 && b.y < H + 20);
-  for (const it of items) updItem(it, dt);
-  items = items.filter(i => !i.dead);
-  for (const c of craters) c.y += scrollSpeed * dt;
-  craters = craters.filter(c => c.y < H + 60);
+  compact(ebul, b => b.x > -20 && b.x < W + 20 && b.y > -30 && b.y < H + 20);
+  for (let i = 0; i < items.length; i++) updItem(items[i], dt);
+  compact(items, i => !i.dead);
+  for (let i = 0; i < craters.length; i++) craters[i].y += scrollSpeed * dt;
+  compact(craters, c => c.y < H + 60);
   updBeams(dt);
   if (state === 'play') collide();
   updFx(dt);
@@ -1516,9 +1524,9 @@ function updPBullet(b, dt) {
 }
 function updFx(dt) {
   parts.update(dt);
-  for (const r of rings) r.t += dt; rings = rings.filter(r => r.t < r.life);
-  for (const t of texts) { t.t += dt; t.y -= 30 * dt; } texts = texts.filter(t => t.t < 1.1);
-  for (const b of bolts) b.t += dt; bolts = bolts.filter(b => b.t < b.life);
+  let k = 0; for (let i = 0; i < rings.length; i++) { const r = rings[i]; r.t += dt; if (r.t < r.life) rings[k++] = r; } rings.length = k;
+  k = 0; for (let i = 0; i < texts.length; i++) { const t = texts[i]; t.t += dt; t.y -= 30 * dt; if (t.t < 1.1) texts[k++] = t; } texts.length = k;
+  k = 0; for (let i = 0; i < bolts.length; i++) { const b = bolts[i]; b.t += dt; if (b.t < b.life) bolts[k++] = b; } bolts.length = k;
   flash = Math.max(0, flash - dt * 2.2); shake = Math.max(0, shake - dt * 30);
 }
 
@@ -1687,9 +1695,10 @@ function drawItems(c) {
     if (it.kind === 'pow') {
       const ci = powCol(it), col = ['#ff4b3e', '#3fa0ff', '#b36bff'][ci];
       c.rotate(gt * 2);
-      c.shadowColor = col; c.shadowBlur = 14;
+      c.globalAlpha = 0.28; c.fillStyle = col;
+      c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fill();
+      c.globalAlpha = 1;
       c.fillStyle = col; c.beginPath(); c.moveTo(0, -13); c.lineTo(11, 0); c.lineTo(0, 13); c.lineTo(-11, 0); c.closePath(); c.fill();
-      c.shadowBlur = 0;
       c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(0, -13); c.lineTo(5, -2); c.lineTo(-5, -2); c.fill();
     } else if (it.kind === 'medal') {
       const sx = Math.abs(Math.cos(gt * 5 + it.x));
@@ -1765,7 +1774,11 @@ function drawHUD(c) {
       c.fillStyle=p.boost>0?'#ffde73':'#7bfcff';c.font='bold 12px monospace';c.textAlign=left?'left':'right';
       c.fillText((p.boost>0?'BOOST ':p.chain+' HIT  ')+'×'+multiplier(p),x0,boss?74:40);
     }
-    for (let i = 0; i < Math.min(p.stock, 6); i++) drawShip(c, x0 + dir * (8 + i * 16), H - 44, 0, p.id, 0.42);
+    for (let i = 0; i < Math.min(p.stock, 6); i++) {
+      const iconSpr = FlightArt.craft && FlightArt.craft[p.id];
+      if (iconSpr) c.drawImage(iconSpr, x0 + dir * (8 + i * 16) - 13, H - 44 - 15, 26, 30);
+      else drawShip(c, x0 + dir * (8 + i * 16), H - 44, 0, p.id, 0.42);
+    }
     for (let i = 0; i < p.bombs; i++) {
       const bx = x0 + dir * (8 + i * 15), by = H - 20;
       c.fillStyle = '#e0a020'; c.beginPath(); c.arc(bx, by, 6, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.font = 'bold 8px system-ui'; c.textAlign = 'center'; c.fillText('B', bx, by + 0.5);
@@ -1890,12 +1903,14 @@ const STEP=1/120;
 let last=performance.now(),lag=0;
 function loopFrame(now){
   const elapsed=clamp((now-last)/1000,0,.1);last=now;
-  pollPads();
-  if(state!=='pause'){
-    lag+=elapsed;
-    while(lag>=STEP){update(STEP);lag-=STEP;}
+  if(!document.hidden){
+    pollPads();
+    if(state!=='pause'){
+      lag+=elapsed;
+      while(lag>=STEP){update(STEP);lag-=STEP;}
+      render();
+    }
   }
-  render();
   requestAnimationFrame(loopFrame);
 }
 
@@ -1938,9 +1953,12 @@ cv.addEventListener('pointerdown', e => {
   touch.on = true; touch.id = e.pointerId; touch.x = e.clientX; touch.y = e.clientY;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
 });
+let cvRectW = 0;
+window.addEventListener('resize', () => { cvRectW = 0; });
 cv.addEventListener('pointermove', e => {
   if (!touch.on || e.pointerId !== touch.id) return;
-  const r = cv.getBoundingClientRect(), k = W / r.width * (touch.precise ? 0.55 : 1.25);
+  if (!cvRectW) cvRectW = cv.getBoundingClientRect().width || W;
+  const k = W / cvRectW * (touch.precise ? 0.55 : 1.25);
   touch.bank=clamp((e.clientX-touch.x)*.23,-1,1);
   touch.dx += (e.clientX - touch.x) * k; touch.dy += (e.clientY - touch.y) * k;
   touch.x = e.clientX; touch.y = e.clientY;

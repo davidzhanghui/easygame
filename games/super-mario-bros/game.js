@@ -12,7 +12,7 @@ cv.addEventListener('contextrestored', fit);
 function fit() {
   needsPaint = true;
   const r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  SC = Math.max(1, Math.round(r.width * dpr / W));
+  SC = Math.min(2, Math.max(1, Math.round(r.width * dpr / W)));
   cv.width = W * SC; cv.height = H * SC;
 }
 window.addEventListener('resize', fit); fit();
@@ -1540,12 +1540,15 @@ function drawMenuBG(c) {
 let last = performance.now(), acc = 0;
 function loop(now) {
   acc += Math.min(0.1, (now - last) / 1000); last = now;
-  const start = !!gamepad()?.buttons[9]?.pressed;
-  if (start && !padStart) { if (state === 'menu') $('btn-start').click(); else togglePause(); }
-  padStart = start;
-  if (state !== 'pause') { while (acc >= 1 / 60) { acc -= 1 / 60; if (state === 'menu') tick++; else step(); } }
-  else acc = 0;
-  if (state !== 'pause' || needsPaint) { render(); needsPaint = false; }
+  if (!document.hidden) {
+    const start = !!gamepad()?.buttons[9]?.pressed;
+    if (start && !padStart) { if (state === 'menu') $('btn-start').click(); else togglePause(); }
+    padStart = start;
+    if (state !== 'pause' && state !== 'over' && state !== 'win') {
+      while (acc >= 1 / 60) { acc -= 1 / 60; if (state === 'menu') tick++; else step(); }
+    } else acc = 0;
+    if ((state !== 'pause' && state !== 'over' && state !== 'win') || needsPaint) { render(); needsPaint = false; }
+  } else acc = 0;
   requestAnimationFrame(loop);
 }
 

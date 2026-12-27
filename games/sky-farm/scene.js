@@ -192,10 +192,13 @@ window.createIsland = function () {
     for (let i = 0; i < 8; i++)
       b(-7.44 + i * 0.125, -2.2, 9.54, 0.126, 4.1 + rand() * 1.2, 0.17, i % 3 ? 0x63ddf3 : 0xc4f8ff);
   });
-  for (let i = 0; i < 15; i++) {
-    const o = batch(root, (b) => b(rand() - 0.5, 0, 0, 0.1, 0.2 + rand() * 0.56, 0.1, 0xf0ffff));
-    falls.push(o);
-  }
+  const fallsMesh = batch(root, (b) => {
+    for (let i = 0; i < 15; i++) b(rand() - 0.5, -i * 0.32, 0, 0.1, 0.2 + rand() * 0.56, 0.1, 0xf0ffff);
+  });
+  fallsMesh.castShadow = false;
+  fallsMesh.position.set(-7, 0, 9.71);
+  falls = [fallsMesh];
+  const henMat = new T.MeshLambertMaterial();
   for (let i = 0; i < 6; i++) {
     const hen = batch(root, (b) => {
       b(0, 0.31, 0, 0.41, 0.34, 0.51, 0xfffee5);
@@ -206,14 +209,16 @@ window.createIsland = function () {
         b(0.09 * s, 0.59, 0.32, 0.05, 0.05, 0.05, dark);
         b(0.12 * s, 0.09, 0, 0.06, 0.19, 0.06, wood);
       }
-    });
+    }, henMat);
     flock.push(hen);
   }
+  const cloudMat = new T.MeshLambertMaterial();
   for (let i = 0; i < 22; i++) {
     const cloud = batch(scene, (b) => {
       for (let k = 0; k < 11; k++) b(rand() * 5, rand() * 0.64, rand() * 2, 1.8, 1 + rand(), 1.9, 0xf9fcff);
-    });
+    }, cloudMat);
     cloud.castShadow = false;
+    cloud.receiveShadow = false;
     cloud.position.set(rand() * 62 - 31, -6 - rand() * 8, rand() * 55 - 26);
     clouds.push(cloud);
   }
@@ -380,9 +385,14 @@ window.createIsland = function () {
     );
     camera();
   }
+  const _tmpV = new T.Vector3();
+  const _hitNdc = { x: 0, y: 0 };
   function hit(x, y) {
-    ray.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (2 * y) / innerHeight }, cam);
-    const v = ray.ray.intersectPlane(plane, new T.Vector3());
+    _hitNdc.x = (x / innerWidth) * 2 - 1;
+    _hitNdc.y = 1 - (2 * y) / innerHeight;
+    ray.setFromCamera(_hitNdc, cam);
+    const v = ray.ray.intersectPlane(plane, _tmpV);
+    if (!v) { marker.visible = false; return -1; }
     let col = Math.round(v.x) + 2,
       row = Math.round(v.z) + 1;
     marker.visible = col >= 0 && col < 8 && row >= 0 && row < 7;
@@ -390,11 +400,13 @@ window.createIsland = function () {
     return marker.visible ? row * 8 + col : -1;
   }
   function project(x, y, z) {
-    const v = new T.Vector3(x, y, z).project(cam);
-    return [((v.x + 1) * innerWidth) / 2, ((1 - v.y) * innerHeight) / 2];
+    _tmpV.set(x, y, z).project(cam);
+    return [((_tmpV.x + 1) * innerWidth) / 2, ((1 - _tmpV.y) * innerHeight) / 2];
   }
   const fog = new T.Fog(0xf0fafb, 33, 72);
-  let sail = 0;
+  let sail = 0, lastSky = '', lastHor = '', shadowTick = 0;
+  r.shadowMap.autoUpdate = false;
+  r.shadowMap.needsUpdate = true;
   function deliver() {
     sail = 6;
   }
@@ -415,20 +427,22 @@ window.createIsland = function () {
     light.intensity = 2.1 * bright + (wx === 3 && time % 8 < 0.11 ? 2.5 : 0);
     hemi.intensity = 1.67 * bright + 0.36;
     glow.material.color.set(night > 0.45 ? 0xffb359 : 0x98d6f1);
-    document.body.style.setProperty(
-      '--sky',
-      night > 0.67 ? '#1c2a57' : night > 0.26 ? '#f89f85' : wet ? '#607f9f' : '#74c5ef',
-    );
-    document.body.style.setProperty('--horizon', night > 0.67 ? '#704885' : wet ? '#cce0ea' : '#fff3ce');
+    const nextSky = night > 0.67 ? '#1c2a57' : night > 0.26 ? '#f89f85' : wet ? '#607f9f' : '#74c5ef';
+    const nextHor = night > 0.67 ? '#704885' : wet ? '#cce0ea' : '#fff3ce';
+    if (nextSky !== lastSky) { lastSky = nextSky; document.body.style.setProperty('--sky', nextSky); }
+    if (nextHor !== lastHor) { lastHor = nextHor; document.body.style.setProperty('--horizon', nextHor); }
     scene.fog = wx === 4 ? fog : null;
     blades.rotation.z = -time * 0.63;
-    clouds.forEach((o, i) => {
+    for (let i = 0; i < clouds.length; i++) {
+      const o = clouds[i];
       o.position.x = ((i * 12.7 + time * 0.34) % 68) - 34;
       o.visible = i < 10 || wx !== 0;
-    });
-    falls.forEach((o, i) => o.position.set(-7, -(time * 4 + i * 0.32) % 5, 9.71));
-    flock.forEach((o, i) => {
+    }
+    fallsMesh.position.y = -(time * 4) % 5;
+    for (let i = 0; i < flock.length; i++) {
+      const o = flock[i];
       o.visible = i < s.hens;
+      if (!o.visible) continue;
       let a = time * 0.76 + i * 2.34;
       o.position.set(
         7.23 + Math.sin(a) * 1.15,
@@ -436,11 +450,12 @@ window.createIsland = function () {
         -1.4 + 0.95 * Math.cos(a * 1.42),
       );
       o.rotation.y = Math.atan2(Math.cos(a), -Math.sin(a * 1.42));
-    });
+    }
     bakery.visible = s.oven;
     sprinklers.visible = s.spray;
     rain.visible = wet;
     rain.position.y = -(time * 14) % 8;
+    if ((shadowTick++ % 6) === 0) r.shadowMap.needsUpdate = true;
     r.render(scene, cam);
   }
   resize();

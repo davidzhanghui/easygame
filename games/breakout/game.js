@@ -426,15 +426,26 @@ function drawGuide(b, P) {
   ctx.lineTo(x, y); ctx.stroke();
   ctx.setLineDash([]); ctx.beginPath(); ctx.arc(x, y, b.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
+let bgCv = null, bgDark = null;
+function ensureBg(P) {
+  const dk = KIT.dark();
+  if (bgCv && bgDark === dk) return bgCv;
+  bgDark = dk;
+  if (!bgCv) { bgCv = document.createElement('canvas'); bgCv.width = W; bgCv.height = H; }
+  const b2 = bgCv.getContext('2d');
+  const g = b2.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+  b2.fillStyle = g; b2.fillRect(0, 0, W, H);
+  b2.fillStyle = P.dot;
+  for (let y = HUD + 10; y < H; y += 24) for (let x = 12; x < W; x += 24) b2.fillRect(x, y, 2, 2);
+  return bgCv;
+}
 function draw() {
   const P = pal();
   ctx.save();
   if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 14, (Math.random() - 0.5) * shake * 14);
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
-  ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, H + 20);
-  ctx.fillStyle = P.dot;
-  for (let y = HUD + 10; y < H; y += 24) for (let x = 12; x < W; x += 24) ctx.fillRect(x, y, 2, 2);
+  if (shake > 0) { ctx.fillStyle = P.bg2; ctx.fillRect(-10, -10, W + 20, H + 20); }
+  ctx.drawImage(ensureBg(P), 0, 0);
 
   for (const b of bricks) if (b.alive) drawBrick(b, P);
 
@@ -456,11 +467,13 @@ function draw() {
 
   // 球拍
   const pw = paddle.w, px = paddle.x - pw / 2;
-  if (fx.C > 0) { ctx.shadowColor = '#8a6fd6'; ctx.shadowBlur = 16; }
+  if (fx.C > 0) {
+    ctx.fillStyle = 'rgba(138,111,214,.32)';
+    KIT.roundRect(ctx, px - 4, PY - 4, pw + 8, 22, 10); ctx.fill();
+  }
   const pg = ctx.createLinearGradient(0, PY, 0, PY + 14);
   pg.addColorStop(0, fx.X > 0 ? '#8a7f74' : P.pad1); pg.addColorStop(1, fx.X > 0 ? '#5c5148' : P.pad2);
   ctx.fillStyle = pg; KIT.roundRect(ctx, px, PY, pw, 14, 7); ctx.fill();
-  ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(255,255,255,.45)'; KIT.roundRect(ctx, px + 8, PY + 2, pw - 16, 3, 2); ctx.fill();
   if (fx.L > 0) {
     ctx.fillStyle = '#d9539a';
@@ -478,10 +491,12 @@ function draw() {
       ctx.beginPath(); ctx.arc(b.trail[i], b.trail[i + 1], b.r * (0.4 + k * 0.6), 0, 7); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (fire) { ctx.shadowColor = '#ff7a2a'; ctx.shadowBlur = 18; }
+    if (fire) {
+      ctx.fillStyle = 'rgba(255,122,42,.35)';
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.9, 0, 7); ctx.fill();
+    }
     ctx.fillStyle = fire ? '#ffd27a' : P.ball;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
-    ctx.shadowBlur = 0;
     ctx.strokeStyle = fire ? '#e0603a' : 'rgba(80,60,40,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     ctx.beginPath(); ctx.arc(b.x - 2.2, b.y - 2.2, 2, 0, 7); ctx.fill();
@@ -556,7 +571,7 @@ function drawHud(P) {
 const STEP = 1 / 120;
 let last = performance.now(), debt = 0;
 function loop(now) {
-  if (mode !== 'pause') {
+  if (!document.hidden && mode !== 'pause') {
     debt += KIT.clamp((now - last) / 1000, 0, .1);
     while (debt >= STEP) { update(STEP); debt -= STEP; }
     draw();
