@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/app-icon.svg" width="112" height="112" alt="轻游 EasyGame 图标" />
   <h1>轻游 · EasyGame</h1>
-  <p><strong>24 款零依赖纯原生 HTML + CSS + JS 经典小游戏与 ARPG 合集，网页开箱即玩，同时提供跨平台 Tauri v2 桌面端</strong></p>
+  <p><strong>24 款用 HTML、CSS 和 JavaScript 编写的小游戏，打开浏览器就能玩。</strong></p>
 
   <p>
     <a href="README.md">English</a> &nbsp;·&nbsp;
@@ -15,7 +15,6 @@
   <p>
     <img src="https://img.shields.io/badge/游戏数量-24%20款原生游戏-22D3EE?style=flat-square" alt="24款原生游戏" />
     <img src="https://img.shields.io/badge/技术栈-纯原生%20HTML%2BCSS%2BJS-F59E0B?style=flat-square" alt="纯原生JS" />
-    <img src="https://img.shields.io/badge/桌面端-macOS%20%7C%20Win%20%7C%20Linux-10B981?style=flat-square" alt="Tauri v2 桌面端" />
     <img src="https://img.shields.io/badge/语言-中%20%7C%20英%20%7C%20日%20%7C%20韩-6366F1?style=flat-square" alt="四语言自适应" />
     <img src="https://img.shields.io/badge/License-MIT-555555?style=flat-square" alt="MIT License" />
   </p>
@@ -29,7 +28,6 @@
 
 - **零依赖开箱即玩**：纯 HTML + CSS + JS（部分 3D 作品采用程序化 Three.js 场景），无需打包构建步骤，起一个静态服务或直接点开即可开玩，所有存档与最高分只保留在本地 `localStorage`。
 - **源码即教程**：每款游戏独立一个目录（`index.html` + `game.js`），共享 `assets/` 下的主题、四语言字典、WebAudio 程序化合成音序（`bgm.js`）以及移动端触控适配（`kit.js` / `touch.js`），非常适合学习 Canvas 2D、状态机与游戏 AI。
-- **跨平台桌面端（`feat/tauri-desktop`）**：基于 Tauri v2 打包 **macOS（Apple Silicon & Intel）**、**Windows（NSIS & MSI）** 与 **Ubuntu（AppImage & deb）** 安装包，支持自动检查更新与离线畅玩。
 
 ---
 
@@ -60,7 +58,7 @@
   </table>
 </div>
 
-> **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 24 款游戏、下载三平台桌面版并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
+> **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 24 款游戏并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
 
 ---
 
@@ -99,10 +97,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph Entry["网页大厅与桌面端入口"]
-        Hall["index.html<br/>即时搜索 · 品类筛选 · 四语言切换 · 深浅主题"]
-        Desktop["feat/tauri-desktop (Tauri v2)<br/>macOS DMG · Windows NSIS/MSI · Linux AppImage/deb"]
-    end
+    Hall["index.html<br/>即时搜索 · 品类筛选 · 四语言切换 · 深浅主题"]
 
     subgraph Shared["零构建共享套件（assets/）"]
         UI["ui.css + theme.js + i18n.js<br/>明暗设计令牌 · 中英日韩实时切换"]
@@ -120,7 +115,6 @@ flowchart TB
         LS[("浏览器 localStorage<br/>最高分 · 关卡进度 · 主题与语言偏好")]
     end
 
-    Desktop --> Hall
     Hall --> Games
     Games --> Shared
     Games --> Storage
@@ -160,24 +154,15 @@ easygame/
 
 ## 快速开始
 
-### 1. 网页端直接运行（零构建）
+[打开网页游戏大厅](https://easygame.zkf15138.workers.dev/?lang=zh)，或在本地启动静态服务器。
 
 ```bash
 git clone https://github.com/davidzhanghui/easygame.git
 cd easygame
-python3 -m http.server 8000
+python3 -m venv .venv
+.venv/bin/python -m http.server 8000 --bind 127.0.0.1
 # 浏览器打开 http://localhost:8000/，按 "/" 可快速搜索游戏
 ```
-
-### 2. 安装跨平台桌面版
-
-前往 [GitHub Releases](https://github.com/davidzhanghui/easygame/releases) 下载对应系统安装包（基于 `feat/tauri-desktop` 分支自动构建）：
-- **macOS（Apple Silicon / Intel）**：打开 `.dmg` 将 `EasyGame.app` 拖入「应用程序」。本应用未经 Apple 公证，首次提示“已损坏”请在终端执行：
-  ```bash
-  xattr -dr com.apple.quarantine "/Applications/EasyGame.app"
-  ```
-- **Windows**：运行 `-setup.exe` 或 `.msi` 安装包（首次如遇 SmartScreen 提示，点「更多信息 → 仍要运行」）。
-- **Linux**：提供 `.AppImage` 与 `.deb` 安装包。
 
 ---
 
@@ -197,7 +182,7 @@ python3 -m http.server 8000
 |---|---|---|---|---|---|
 | **轻阅** | EasyLib | iOS / iPadOS 17+ · SwiftUI / SwiftData | 零第三方 Swift 依赖的本地阅读、RSS/AIHOT 与四协议 AI 伴读工作台 | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
 | **轻书** | EasyBook | Web · 自包含静态 HTML | 42 本经典共 777 篇问题导向深度拆书文库 | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
-| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 24 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **轻游** | EasyGame | Web (原生 JS) | 24 款零依赖经典小游戏合集，浏览器即开即玩 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
 | **轻邮** | EasyMail | macOS 12+ · Rust + GPUI | 本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档 | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
 | **轻吧** | EasyBar | macOS 15+ · 纯 Swift | 划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台 | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
 | **轻雀** | EasyLark | macOS 12+ · Rust + GPUI | 纯本地块级文档编辑器，集成画板、草图、电子表格与多维表 | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |

@@ -36,9 +36,8 @@
 }
 </script>
 <script>
-/* 首屏即定主题，避免闪烁；若运行在 Tauri 桌面端则标记 data-desktop="1" 隐藏 web-only 宣传区块 */
+/* 首屏即定主题，避免闪烁。 */
 try{
-  if (window.__TAURI_INTERNALS__ || window.__TAURI__) document.documentElement.dataset.desktop = "1";
   var _t = localStorage.getItem("amg-theme") || "system";
   var _e = _t === "system"
     ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
@@ -48,7 +47,7 @@ try{
 </script>
 <link rel="preload" href="assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/ui.css?v=af398126">
-<link rel="stylesheet" href="assets/lobby.css?v=8ca8c8e2">
+<link rel="stylesheet" href="assets/lobby.css?v=4a6f32db">
 
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -454,7 +453,6 @@ try{
       <a href="#games" data-shelf="recent"><i data-icon="clock"></i><span data-i18n="recent">最近玩过</span></a>
     </div>
     <div class="tools">
-      <a class="download web-only" href="#desktop"><i data-icon="download"></i><span data-i18n="nav.desktop">桌面版</span></a>
       <div id="themeSeg">
         <button data-theme-set="system" data-icon="monitor" title="跟随系统"></button>
         <button data-theme-set="dark" data-icon="moon" title="夜间"></button>
@@ -524,15 +522,15 @@ try{
     </div>
   </section>
 
-  <section id="film" class="web-only">
+  <section id="film">
     <div class="section-title">
       <h2 data-i18n="film.title">45 秒产品宣传片</h2>
       <p data-i18n="film.sub">录制于 v0.1.17，当前游戏以大厅列表为准</p>
     </div>
     <div class="film-card">
-      <template id="filmSource"><video class="film-video" controls playsinline preload="metadata" poster="docs/assets/promo-poster.png">
+      <video class="film-video" controls playsinline preload="metadata" poster="docs/assets/promo-poster.png">
         <source src="docs/assets/easygame-promo.mp4" type="video/mp4">
-      </video></template>
+      </video>
     </div>
   </section>
 
@@ -548,33 +546,6 @@ try{
       <div class="feat"><div class="e">📖</div><b data-i18n="feat.4t">源码就是教程</b><p data-i18n="feat.4d">每个游戏一个文件夹，game.js 即核心逻辑，适合学习</p></div>
     </div>
   </section>
-
-  <section id="desktop" class="web-only">
-    <div class="section-title">
-      <h2 data-i18n="desk.title">离线桌面版 · Tauri v2</h2>
-      <p data-i18n="desk.sub">除了网页即开即玩，也提供三平台原生长效离线安装包与自动更新</p>
-    </div>
-    <div class="desktop-card">
-      <div class="desktop-grid">
-        <div class="desktop-item">
-          <b>macOS (Apple Silicon / Intel)</b>
-          <span data-i18n="desk.mac">.dmg 安装包 · 支持通用双架构，断网随时畅玩</span>
-        </div>
-        <div class="desktop-item">
-          <b>Windows (x64)</b>
-          <span data-i18n="desk.win">提供 .exe 与 .msi 安装包 · 开箱即玩并支持应用内检查更新</span>
-        </div>
-        <div class="desktop-item">
-          <b>Linux (Ubuntu / x64)</b>
-          <span data-i18n="desk.linux">提供 .AppImage 与 .deb 发行版 · 原生窗口轻量运行</span>
-        </div>
-      </div>
-      <div class="desktop-actions">
-        <a class="btn btn-primary" href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener" data-i18n="desk.dl">下载最新桌面版 v0.1.19</a>
-        <a class="btn btn-ghost" href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener" data-i18n="desk.repo">查看 GitHub 源码</a>
-      </div>
-    </div>
-  </section>
 </main>
 
 <dialog id="details" aria-labelledby="gameName">
@@ -582,13 +553,12 @@ try{
   <div id="info"></div>
 </dialog>
 <footer>
-  <p class="f-links"><a href="#film" class="web-only" data-i18n="nav.film">宣传片</a><a href="#features" data-i18n="nav.features">特性</a><a href="#desktop" class="web-only" data-i18n="nav.desktop">桌面版</a></p>
+  <p class="f-links"><a href="#film" data-i18n="nav.film">宣传片</a><a href="#features" data-i18n="nav.features">特性</a></p>
   <div class="f-logo">🎮 EasyGame · 轻游</div>
   <p><span data-i18n="footer.text">经典重制 · 原生 JavaScript · 仅供学习交流 · </span><a href="#" data-i18n="footer.back">回到顶部</a></p>
   <p class="f-links">
     <a href="https://github.com/davidzhanghui/easygame" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://github.com/davidzhanghui/easygame/releases/latest" target="_blank" rel="noopener">Releases</a>
-    <a class="web-only" href="https://easy-series.zkf15138.workers.dev/" target="_blank" rel="noopener" data-i18n="footer.series">轻系列 Easy Series</a>
+    <a href="https://easy-series.zkf15138.workers.dev/" target="_blank" rel="noopener" data-i18n="footer.series">轻系列 Easy Series</a>
   </p>
 </footer>
 
@@ -775,7 +745,7 @@ var I18N = {
     "count": "{n} 款",
     "doc.title": "EasyGame · 轻游 · 经典小游戏合集",
     "doc.desc": "24 款纯原生 JS 游戏合集：俄罗斯方块、贪吃蛇、2048、扫雷、雷电、坦克大战、马里奥、中国象棋、斗地主……开箱即玩。",
-    "nav.games": "游戏库", "nav.film": "宣传片", "nav.features": "特性", "nav.desktop": "桌面版", "nav.series": "轻系列 ↗",
+    "nav.games": "游戏库", "nav.film": "宣传片", "nav.features": "特性", "nav.series": "轻系列 ↗",
     "filter.all": "全部", "filter.puzzle": "益智解谜", "filter.board": "棋牌桌游",
     "filter.shooter": "射击街机", "filter.pixel": "像素冒险", "filter.casual": "敏捷休闲", "filter.rpg": "动作角色扮演",
     "card.play": "▶ 开始游戏",
@@ -786,11 +756,6 @@ var I18N = {
     "feat.2t": "街机手感还原", "feat.2d": "雷电双人同屏、坦克大战关卡、小蜜蜂弹幕，味道很正",
     "feat.3t": "AI 与双人对战", "feat.3d": "中国象棋 AI 引擎、五子棋人机、斗地主完整规则",
     "feat.4t": "源码就是教程", "feat.4d": "每个游戏一个文件夹，game.js 即核心逻辑，适合学习",
-    "desk.title": "离线桌面版 · Tauri v2", "desk.sub": "除了网页即开即玩，也提供三平台原生长效离线安装包与自动更新",
-    "desk.mac": ".dmg 安装包 · 支持 Apple Silicon 与 Intel 双架构，断网畅玩",
-    "desk.win": "提供 .exe 与 .msi 安装包 · 开箱即玩并支持应用内检查更新",
-    "desk.linux": "提供 .AppImage 与 .deb 发行版 · 原生窗口轻量运行",
-    "desk.dl": "下载最新桌面版 v0.1.19", "desk.repo": "查看 GitHub 源码",
     "footer.text": "经典重制 · 原生 JavaScript · 仅供学习交流 · ",
     "footer.back": "回到顶部", "footer.series": "轻系列 Easy Series", "toTop": "回到顶部",
     "theme.system": "跟随系统", "theme.dark": "夜间", "theme.light": "白天",
@@ -815,7 +780,7 @@ var I18N = {
     "count": "{n} games",
     "doc.title": "EasyGame · Classic Mini-Game Collection",
     "doc.desc": "24 classic mini-games in pure vanilla JS: Tetris, Snake, 2048, Minesweeper, Raiden, Tank Battle, Mario, Chinese Chess, Dou Dizhu… click and play.",
-    "nav.games": "Games", "nav.film": "Film", "nav.features": "Features", "nav.desktop": "Desktop", "nav.series": "Easy Series ↗",
+    "nav.games": "Games", "nav.film": "Film", "nav.features": "Features", "nav.series": "Easy Series ↗",
     "filter.all": "All", "filter.puzzle": "Puzzle", "filter.board": "Board",
     "filter.shooter": "Shooters", "filter.pixel": "Pixel", "filter.casual": "Casual", "filter.rpg": "Action RPG",
     "card.play": "▶ Play",
@@ -826,11 +791,6 @@ var I18N = {
     "feat.2t": "Authentic arcade feel", "feat.2d": "2P Raiden co-op, Tank Battle stages, Galaga bullet patterns — the real flavor",
     "feat.3t": "AI & 2-player battles", "feat.3d": "Chinese Chess AI engine, Gomoku vs CPU, full Dou Dizhu rules",
     "feat.4t": "Source is the tutorial", "feat.4d": "One folder per game — game.js holds the core logic. Great for learning",
-    "desk.title": "Offline Desktop Edition · Tauri v2", "desk.sub": "Play online anytime or install standalone builds for macOS, Windows & Linux",
-    "desk.mac": ".dmg installer · Dual Apple Silicon & Intel builds, offline play",
-    "desk.win": ".exe & .msi installers · Built-in updater and instant offline play",
-    "desk.linux": ".AppImage & .deb packages · Lightweight native desktop shell",
-    "desk.dl": "Download Desktop v0.1.19", "desk.repo": "GitHub Source",
     "footer.text": "Classics remade · Vanilla JavaScript · For learning only · ",
     "footer.back": "Back to top", "footer.series": "Easy Series", "toTop": "Back to top",
     "theme.system": "Follow system", "theme.dark": "Dark", "theme.light": "Light",
@@ -855,7 +815,7 @@ var I18N = {
     "count": "{n} 本",
     "doc.title": "EasyGame · クラシックミニゲーム集",
     "doc.desc": "ピュアなバニラJSで再現した24のクラシックミニゲーム：テトリス、スネーク、2048、マインスイーパ、雷電、タンクバトル、マリオ、中国将棋、闘地主……クリックですぐ遊べる。",
-    "nav.games": "ゲーム一覧", "nav.film": "紹介動画", "nav.features": "特徴", "nav.desktop": "デスクトップ版", "nav.series": "Easy Series ↗",
+    "nav.games": "ゲーム一覧", "nav.film": "紹介動画", "nav.features": "特徴", "nav.series": "Easy Series ↗",
     "filter.all": "すべて", "filter.puzzle": "パズル", "filter.board": "ボードゲーム",
     "filter.shooter": "シューティング", "filter.pixel": "ピクセル", "filter.casual": "カジュアル", "filter.rpg": "アクションRPG",
     "card.play": "▶ 遊ぶ",
@@ -866,11 +826,6 @@ var I18N = {
     "feat.2t": "本格アーケード感", "feat.2d": "2P雷電協力、タンクバトルの面制覇、小蜜蜂の弾幕——あの味",
     "feat.3t": "AI＆2人対戦", "feat.3d": "中国将棋AIエンジン、五目並べCPU戦、闘地主完全ルール",
     "feat.4t": "ソースがチュートリアル", "feat.4d": "1ゲーム1フォルダ、game.jsが心臓部。学習に最適",
-    "desk.title": "オフラインデスクトップ版 · Tauri v2", "desk.sub": "ブラウザ版に加えて macOS / Windows / Linux 向けインストーラも配布中",
-    "desk.mac": ".dmg パッケージ · Apple Silicon & Intel 両対応、オフライン対応",
-    "desk.win": ".exe / .msi インストーラ · 自動アップデート対応",
-    "desk.linux": ".AppImage / .deb パッケージ · 軽量ネイティブウィンドウ",
-    "desk.dl": "デスクトップ版 v0.1.19 をダウンロード", "desk.repo": "GitHub ソース",
     "footer.text": "クラシック再現 · バニラJavaScript · 学習用 · ",
     "footer.back": "トップへ戻る", "footer.series": "Easy Series", "toTop": "トップへ戻る",
     "theme.system": "システムに従う", "theme.dark": "ダーク", "theme.light": "ライト",
@@ -895,7 +850,7 @@ var I18N = {
     "count": "{n}개",
     "doc.title": "EasyGame · 클래식 미니게임 모음",
     "doc.desc": "순수 바닐라 JS로 재현한 24가지 클래식 미니게임: 테트리스, 스네이크, 2048, 지뢰찾기, 라이덴, 탱크 배틀, 마리오, 중국 장기, 도우 디주…… 클릭 한 번이면 플레이.",
-    "nav.games": "게임 목록", "nav.film": "소개 영상", "nav.features": "특징", "nav.desktop": "데스크톱", "nav.series": "Easy Series ↗",
+    "nav.games": "게임 목록", "nav.film": "소개 영상", "nav.features": "특징", "nav.series": "Easy Series ↗",
     "filter.all": "전체", "filter.puzzle": "퍼즐", "filter.board": "보드게임",
     "filter.shooter": "슈팅", "filter.pixel": "픽셀", "filter.casual": "캐주얼", "filter.rpg": "액션 RPG",
     "card.play": "▶ 플레이",
@@ -906,11 +861,6 @@ var I18N = {
     "feat.2t": "정통 아케이드 감성", "feat.2d": "2P 라이덴 협동, 탱크 배틀 스테이지, 갤러그 탄막 — 그 시절 그 맛",
     "feat.3t": "AI와 2인 대전", "feat.3d": "중국 장기 AI 엔진, 오목 CPU전, 도우 디주 완전 룰",
     "feat.4t": "소스가 곧 튜토리얼", "feat.4d": "게임당 한 폴더, game.js가 핵심 로직. 학습에 최적",
-    "desk.title": "오프라인 데스크톱 버전 · Tauri v2", "desk.sub": "웹 플레이뿐 아니라 macOS / Windows / Linux용 네이티브 설치 파일 제공",
-    "desk.mac": ".dmg 설치 파일 · Apple Silicon & Intel 지원, 오프라인 플레이",
-    "desk.win": ".exe 및 .msi 설치 파일 · 앱 내 자동 업데이트 지원",
-    "desk.linux": ".AppImage 및 .deb 패키지 · 가벼운 네이티브 창 실행",
-    "desk.dl": "데스크톱 v0.1.19 다운로드", "desk.repo": "GitHub 소스 보기",
     "footer.text": "클래식 재현 · 바닐라 JavaScript · 학습용 · ",
     "footer.back": "맨 위로", "footer.series": "Easy Series", "toTop": "맨 위로",
     "theme.system": "시스템 설정 따름", "theme.dark": "다크", "theme.light": "라이트",
@@ -1006,6 +956,6 @@ document.getElementById("langBtn").addEventListener("change", function(){
 });
 
 </script>
-<script src="assets/lobby.js?v=a2c86ae9"></script>
+<script src="assets/lobby.js?v=68779f67"></script>
 </body>
 </html>

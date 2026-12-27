@@ -38,6 +38,8 @@ async function test() {
     assert.equal(await p.locator('video').count(), 1);
     for (const lang of ['en','ko','ja','zh']) {
       await p.selectOption('#langBtn',lang);
+      assert.equal(await p.locator('a[href="#desktop"], a[href*="/releases"], a[download]').count(), 0);
+      assert.equal(await p.locator('#film video:visible').count(), 1);
       for (const width of [320,375,390,560,561,760,761,930,931,960,1081,1280]) {
         await p.setViewportSize({width, height:800});
         const fits = await p.evaluate(async () => {
@@ -97,12 +99,8 @@ async function test() {
       });
       assert.equal(state, 'pause', game);
     }
-    await p.addInitScript(() => { window.__TAURI_INTERNALS__ = {}; });
-    await p.goto(base + '/?lang=en');
-    assert.equal(await p.locator('.web-only:visible,video').count(),0);
-    assert.equal(await tiles.count(), 24);
     assert.deepEqual(errors,[]);
-    console.log('Lobby OK: 48 layouts, themes, filters, history, save/remove, dialog, keyboard, touch and desktop visibility');
+    console.log('Lobby OK: 48 layouts, themes, filters, history, save/remove, dialog, keyboard, touch and browser navigation');
   } finally { await browser.close(); }
 }
 test().catch(err => { console.error(err); process.exitCode=1; });

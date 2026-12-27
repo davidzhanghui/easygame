@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/app-icon.svg" width="112" height="112" alt="EasyGame App Icon" />
   <h1>EasyGame · 轻游</h1>
-  <p><strong>24 classic mini-games &amp; ARPG adventures rebuilt with pure HTML + CSS + JavaScript — zero dependencies, playable out of the box, with a Tauri v2 desktop edition.</strong></p>
+  <p><strong>Play 24 games in your browser, built with HTML, CSS and JavaScript.</strong></p>
 
   <p>
     <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
@@ -15,7 +15,6 @@
   <p>
     <img src="https://img.shields.io/badge/Games-24%20Built--in-22D3EE?style=flat-square" alt="24 Games" />
     <img src="https://img.shields.io/badge/Stack-Pure%20Vanilla%20JS-F59E0B?style=flat-square" alt="Pure Vanilla JS" />
-    <img src="https://img.shields.io/badge/Desktop-macOS%20%7C%20Win%20%7C%20Linux-10B981?style=flat-square" alt="Tauri v2 Desktop" />
     <img src="https://img.shields.io/badge/Languages-ZH%20%7C%20EN%20%7C%20JA%20%7C%20KO-6366F1?style=flat-square" alt="4 Languages" />
     <img src="https://img.shields.io/badge/License-MIT-555555?style=flat-square" alt="MIT License" />
   </p>
@@ -25,11 +24,10 @@
 
 ## Why EasyGame?
 
-Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines. **EasyGame (轻游)** packs a complete 24-game arcade hall into clean, readable, zero-dependency front-end code that runs directly from `index.html` or as a native cross-platform desktop app:
+Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines. **EasyGame (轻游)** packs a complete 24-game arcade hall into clean, readable, zero-dependency front-end code that runs directly from `index.html`:
 
 - **Zero Dependencies & Out-of-the-Box**: Pure HTML + CSS + JavaScript with Canvas 2D and Three.js 3D experiences. Open `index.html` locally or launch any `games/<name>/` folder directly — zero npm install or build step required for web play.
 - **Playable & Hackable Source**: Every game lives in its own isolated folder (`index.html` + `game.js`), sharing reusable UI, i18n (`zh/en/ja/ko`), WebAudio synthesizer (`assets/bgm.js`), and touch controls (`assets/kit.js`, `assets/touch.js`).
-- **Offline Desktop Edition (`feat/tauri-desktop`)**: Cross-platform Tauri v2 desktop builds for **macOS (Apple Silicon & Intel)**, **Windows (NSIS & MSI)**, and **Ubuntu (AppImage & deb)** with built-in auto-updates.
 
 ---
 
@@ -99,10 +97,7 @@ Most web arcade sites are buried in ads, trackers, or bloated bundler pipelines.
 
 ```mermaid
 flowchart TB
-    subgraph Entry["Web & Desktop Entry"]
-        Hall["index.html<br/>Search · Genre Filters · 4-Lang I18n · Theme Switcher"]
-        Desktop["feat/tauri-desktop (Tauri v2)<br/>macOS DMG · Windows NSIS/MSI · Linux AppImage/deb"]
-    end
+    Hall["index.html<br/>Search · Genre Filters · 4-Lang I18n · Theme Switcher"]
 
     subgraph Shared["Zero-Build Shared Toolkit (assets/)"]
         UI["ui.css + theme.js + i18n.js<br/>Light/Dark Tokens · 4-Locale Switching"]
@@ -120,7 +115,6 @@ flowchart TB
         LS[("Browser localStorage<br/>High Scores · Saves · Theme & Lang Prefs")]
     end
 
-    Desktop --> Hall
     Hall --> Games
     Games --> Shared
     Games --> Storage
@@ -160,24 +154,15 @@ easygame/
 
 ## Quick Start
 
-### 1. Play in Browser (Zero Build)
+[Open the arcade](https://easygame.zkf15138.workers.dev/?lang=en) or serve the site locally.
 
 ```bash
 git clone https://github.com/davidzhanghui/easygame.git
 cd easygame
-python3 -m http.server 8000
+python3 -m venv .venv
+.venv/bin/python -m http.server 8000 --bind 127.0.0.1
 # Open http://localhost:8000/ in your browser (press "/" to search games)
 ```
-
-### 2. Desktop Edition (macOS / Windows / Linux)
-
-Download prebuilt installers from [GitHub Releases](https://github.com/davidzhanghui/easygame/releases) (`feat/tauri-desktop` branch builds):
-- **macOS (Apple Silicon & Intel)**: Open the `.dmg` and drag `EasyGame.app` into `Applications`. Since the app is not Apple-notarized, run once if Gatekeeper warns:
-  ```bash
-  xattr -dr com.apple.quarantine "/Applications/EasyGame.app"
-  ```
-- **Windows**: Run `-setup.exe` or `.msi` (click "More info → Run anyway" on first SmartScreen prompt).
-- **Linux**: Use `.AppImage` or `.deb`.
 
 ---
 
@@ -197,7 +182,7 @@ Pull requests are welcome for bug fixes, gameplay polish, AI improvements, or ne
 |---|---|---|---|---|---|
 | **EasyLib** | 轻阅 | iOS / iPadOS 17+ · SwiftUI / SwiftData | Zero-dependency e-book reader, RSS/AIHOT & 4-protocol AI companion | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
 | **EasyBook** | 轻书 | Web · Static HTML | 42 classics, 777 question-driven deep book teardowns | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
-| **EasyGame** | 轻游 | Web (Vanilla JS) & Tauri v2 | 24 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **EasyGame** | 轻游 | Web (Vanilla JS) | 24 dependency-free classic mini-games, zero-build & cross-platform | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
 | **EasyMail** | 轻邮 | macOS 12+ · Rust + GPUI | Local-first multi-account email client, FTS5 search & CLI/MCP | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
 | **EasyBar** | 轻吧 | macOS 15+ · Pure Swift | Selection floating toolbar, privacy-masked AI translate & 12-module Deck | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
 | **EasyLark** | 轻雀 | macOS 12+ · Rust + GPUI | Local block document editor with boards, sketches, sheets & databases | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |

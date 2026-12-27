@@ -10,17 +10,12 @@ const paths = {
   monitor: 'M3 4h18v12H3ZM12 16v4m-4 0h8',
   moon: 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
   sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
-  download: 'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
   close: 'M6 6l12 12M6 18 18 6',
   info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5m0-9v.3',
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" class="symbol icon-' + name + '"><path d="' + paths[name] + '"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 const byId = id => document.getElementById(id);
-if (!document.documentElement.dataset.desktop) {
-  const source = byId("filmSource");
-  source.replaceWith(source.content);
-}
 const grid = byId('grid'), q = byId('q'), details = byId('details');
 const games = new Map(GAMES.map(g => [g.dir, g]));
 const featured = ['sky-talon','kart-racer','sky-farm','tetris','raiden','snake','bubble-dragon','tank-battle',
