@@ -17,7 +17,7 @@
 ## 目录结构
 
 ```
-index.html / favicon.svg / sitemap.xml / robots.txt / vercel.json   # 落地页与站点文件
+index.html / favicon.svg / sitemap.xml / robots.txt   # 落地页与站点文件
 assets/      # 共享 ui.css、theme.js、i18n.js、kit.js、bgm.js、touch.js、字体
 games/<name>/  # 所有游戏，一款一个目录（index.html + game.js + styles.css …）
 ```
@@ -26,13 +26,12 @@ games/<name>/  # 所有游戏，一款一个目录（index.html + game.js + styl
   `index.html` 的游戏数据数组加 `{dir:"<name>", ...}`（卡片链接自动拼成 `games/<dir>/index.html`）；
   canonical / hreflang / og:url / JSON-LD 用 `https://easygame.zkf15138.workers.dev/games/<name>/`；
   `sitemap.xml` 加对应条目；README 四语言的游戏表（目录列写 `games/<name>/`）与数量同步。
-- `vercel.json` 把旧路径 `/<name>/` 301 到 `/games/<name>/`；新增游戏无需改它（只服务历史链接）。
 - 返回首页链接由 `assets/i18n.js` 注入（`../../?lang=`）。
 - ⚠️ `feat/tauri-desktop` 合并 main 后，需检查桌面壳/`desktop/` 页面/CI 中是否仍引用旧的 `<name>/` 顶层路径。
 
 ## 静态资源版本号与缓存
 
-- `vercel.json` 给 `assets/*` 和 `games/**/*.js|css` 设了 `immutable` 长缓存，靠 URL 里的 `?v=<内容hash>` 失效。
+- 静态资源 URL 带 `?v=<内容hash>` 版本号：文件内容不变 → URL 不变；内容一变 → hash 变，浏览器不会拿到旧缓存。
 - **改了任何 js/css 后，提交前运行** `.venv/bin/python scripts/bump-versions.py`（新增游戏同理），否则用户会拿到旧缓存。
 - 新游戏页的存储统一用 `KIT.store` / `KIT.ls`（不抛异常）；实时类游戏切后台要自动暂停（`KIT.onHide` 或 `visibilitychange`）。
 

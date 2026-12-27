@@ -2,7 +2,6 @@
 .venv/
 .commandcode/
 .wrangler/
-.vercel/
 .gitignore
 .assetsignore
 .DS_Store
@@ -12,6 +11,5 @@ docs/assets/covers/
 scripts/
 *.md
 LICENSE
-vercel.json
 wrangler.jsonc
 node_modules/

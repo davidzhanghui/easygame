@@ -141,7 +141,6 @@ flowchart TB
 easygame/
 ├── index.html                          # 30 款游戏主页大厅（搜索 + 分类 + 游戏卡片）
 ├── favicon.svg                         # 街机手柄 SVG 品牌图标
-├── vercel.json                         # Vercel 重定向与静态缓存配置
 ├── robots.txt / sitemap.xml            # 搜索引擎索引配置
 ├── assets/                             # 公共 UI / 四语言 / WebAudio 音频 / 触控脚本
 │   ├── ui.css / game-page.css          # 大厅与游戏内框统一视觉样式

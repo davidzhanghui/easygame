@@ -3,8 +3,7 @@
 
 改了 assets/ 或 games/*/ 下的 js/css 后运行一次：
     .venv/bin/python scripts/bump-versions.py
-配合 vercel.json 的 immutable 缓存头：文件内容不变 → URL 不变 → 命中长缓存；
-内容一变 → hash 变 → 浏览器自动拉新文件。
+文件内容不变 → URL 不变；内容一变 → hash 变 → 浏览器自动拉新文件。
 """
 import hashlib
 import re

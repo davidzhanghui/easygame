@@ -141,7 +141,6 @@ flowchart TB
 easygame/
 ├── index.html                          # Main 30-game arcade hall (zero-build entry)
 ├── favicon.svg                         # Arcade controller SVG icon
-├── vercel.json                         # Vercel redirects & cache headers
 ├── robots.txt / sitemap.xml            # Search engine indexing configuration
 ├── assets/                             # Shared UI, i18n, WebAudio BGM, touch & fonts
 │   ├── ui.css / game-page.css          # Unified arcade hall & in-game frame styles
