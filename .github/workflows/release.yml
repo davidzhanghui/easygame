@@ -56,6 +56,36 @@ jobs:
       - name: sync web into dist
         run: python3 scripts/sync-web.py
 
+      - name: Import ShuLan App Signing into a temporary keychain
+        if: runner.os == 'macOS'
+        env:
+          CODESIGN_CERT_P12_BASE64: ${{ secrets.CODESIGN_CERT_P12_BASE64 }}
+          CODESIGN_CERT_PASSWORD: ${{ secrets.CODESIGN_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${CODESIGN_CERT_P12_BASE64:?missing signing certificate}"
+          : "${CODESIGN_CERT_PASSWORD:?missing certificate password}"
+          keychain="$RUNNER_TEMP/easygame-signing.keychain-db"
+          p12="$RUNNER_TEMP/easygame.p12"
+          password=$(openssl rand -hex 24)
+          security list-keychains -d user | awk -F'"' '/"/{print $2}' > "$RUNNER_TEMP/keychains.txt"
+          printf '%s' "$CODESIGN_CERT_P12_BASE64" | base64 -D > "$p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$p12" -P "$CODESIGN_CERT_PASSWORD" -T /usr/bin/codesign -k "$keychain"
+          rm -f "$p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          list=("$keychain")
+          while IFS= read -r kc; do list+=("$kc"); done < "$RUNNER_TEMP/keychains.txt"
+          security list-keychains -d user -s "${list[@]}"
+          identity=$(security find-identity -p codesigning "$keychain" | awk '/"ShuLan App Signing"/{print $2; exit}')
+          test "$identity" = "746BDF578063DE5305649B870B1EA409BE41E9EF"
+          echo "CODESIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "REQUIRE_CODESIGN=1" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -70,6 +100,34 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Verify macOS bundle signature and designated requirement
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          apps=(src-tauri/target/*/release/bundle/macos/EasyGame.app)
+          test "${#apps[@]}" = 1
+          app="${apps[0]}"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          requirement=$(codesign -d -r- "$app" 2>&1)
+          echo "$requirement"
+          [[ "$requirement" == *"designated =>"* && "$requirement" != *cdhash* ]]
+          codesign -d --extract-certificates="$RUNNER_TEMP/leaf" "$app"
+          fingerprint=$(openssl x509 -inform DER -in "$RUNNER_TEMP/leaf0" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
+          test "$fingerprint" = "$CODESIGN_IDENTITY"
+
+      - name: Remove temporary signing keychain
+        if: always() && runner.os == 'macOS'
+        run: |
+          set -eu
+          keychain="$RUNNER_TEMP/easygame-signing.keychain-db"
+          if [ -s "$RUNNER_TEMP/keychains.txt" ]; then
+            list=()
+            while IFS= read -r kc; do list+=("$kc"); done < "$RUNNER_TEMP/keychains.txt"
+            security list-keychains -d user -s "${list[@]}" || true
+          fi
+          rm -f "$RUNNER_TEMP/easygame.p12" "$RUNNER_TEMP/keychains.txt" "$RUNNER_TEMP/leaf0"
+          if [ -f "$keychain" ]; then security delete-keychain "$keychain"; fi
 
   # 给 updater 通道生成 latest.json 并上传到同一 draft release
   updater-json:
@@ -88,7 +146,7 @@ jobs:
           set -euo pipefail
           ASSETS=$(gh release view "$TAG" --json assets --jq '.assets[].name')
           echo "$ASSETS"
-          pick() { echo "$ASSETS" | grep -m1 -E "$1" || true; }
+          pick() { echo "$ASSETS" | grep -m1 -E -- "$1" || true; }
           ARM_TAR=$(pick 'aarch64.*\.app\.tar\.gz$')
           X64_TAR=$(pick 'x86_64.*\.app\.tar\.gz$|x64.*\.app\.tar\.gz$')
           # Windows 更新包就是 -setup.exe 本身（v2 起 nsis/msi 安装器自带 .sig 即 updater bundle）
