@@ -1,19 +1,19 @@
 <div align="center">
   <img src="docs/assets/app-icon.svg" width="112" height="112" alt="轻游 EasyGame 图标" />
   <h1>轻游 · EasyGame</h1>
-  <p><strong>30 款零依赖纯原生 HTML + CSS + JS 经典小游戏与 ARPG 合集，网页开箱即玩，同时提供跨平台 Tauri v2 桌面端</strong></p>
+  <p><strong>24 款零依赖纯原生 HTML + CSS + JS 经典小游戏与 ARPG 合集，网页开箱即玩，同时提供跨平台 Tauri v2 桌面端</strong></p>
 
   <p>
     <a href="README.md">English</a> &nbsp;·&nbsp;
     <a href="README_ZH.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
     <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
     <a href="README.ko.md">한국어</a> &nbsp;·&nbsp;
-    <a href="https://easygame.zkf15138.workers.dev/">产品主页与在线游戏大厅（30 款 · 含 45s 宣传片）</a> &nbsp;·&nbsp;
+    <a href="https://easygame.zkf15138.workers.dev/">产品主页与在线游戏大厅（24 款 · 含 45s 宣传片）</a> &nbsp;·&nbsp;
     <a href="https://easy-series.zkf15138.workers.dev/">轻系列主页</a>
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/游戏数量-30%20款原生游戏-22D3EE?style=flat-square" alt="30款原生游戏" />
+    <img src="https://img.shields.io/badge/游戏数量-24%20款原生游戏-22D3EE?style=flat-square" alt="24款原生游戏" />
     <img src="https://img.shields.io/badge/技术栈-纯原生%20HTML%2BCSS%2BJS-F59E0B?style=flat-square" alt="纯原生JS" />
     <img src="https://img.shields.io/badge/桌面端-macOS%20%7C%20Win%20%7C%20Linux-10B981?style=flat-square" alt="Tauri v2 桌面端" />
     <img src="https://img.shields.io/badge/语言-中%20%7C%20英%20%7C%20日%20%7C%20韩-6366F1?style=flat-square" alt="四语言自适应" />
@@ -60,11 +60,11 @@
   </table>
 </div>
 
-> **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 30 款游戏、下载三平台桌面版并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
+> **统一主页与 45 秒产品宣传片**：访问 **[easygame.zkf15138.workers.dev](https://easygame.zkf15138.workers.dev/)** 可直接畅玩全部 24 款游戏、下载三平台桌面版并观看内置 1080p 宣传片（[`docs/assets/easygame-promo.mp4`](docs/assets/easygame-promo.mp4)）。
 
 ---
 
-## 完整游戏列表（30 款）
+## 完整游戏列表（24 款）
 
 | 游戏 | 目录 | 品类 | 特色亮点 |
 |---|---|---|---|
@@ -87,17 +87,11 @@
 | 🏎️ 疾风卡丁车 | `games/kart-racer/` | 敏捷休闲 | Three.js 3D 卡丁车竞速、漂移集气、五种道具、单人 / 双人分屏 |
 | 🍄 萌萌大陆冒险记 | `games/mengmeng-rpg/` | 动作角色扮演 | Q 版动作 RPG：三职业、10 张地图、装备强化、宠物、自动战斗 |
 | 🐍 贪吃蛇 | `games/snake/` | 敏捷休闲 | 3D 浮岛、跳跃越障、五倍连吃，经典 / 穿墙 / 迷宫 |
-| 🃏 记忆翻牌 | `games/memory/` | 益智解谜 | 益智记忆配对，支持双人轮流与亲子模式 |
 | 🐱 汤姆猫 | `games/talking-cat/` | 敏捷休闲 | 3D 宠物养成、语音学舌、20 秒颠球挑战 |
-| 🌻 植物大战僵尸 | `games/pvz/` | 敏捷休闲 | 经典植物塔防、自由组卡与无尽模式 |
-| 🍬 萌可花园 | `games/pvz-moe/` | 敏捷休闲 | 萌系画风塔防与绚丽粒子特效 |
 | 🧽 海绵宝宝大战僵尸 | `games/spongebob-vs-zombies/` | 敏捷休闲 | 12 位比奇堡伙伴、9 种海底僵尸、12 大海底关卡 + 无尽潮汐 |
-| 💎 水晶守卫 | `games/tower-defense/` | 敏捷休闲 | 策略防御塔升级、索敌优先级与 Boss 战 |
 | 🟡 吃豆人 | `games/pacman/` | 像素冒险 | 在经典和星环两张迷宫中分别挑战最高分。观察追击状态，抓住能量倒计时反击，最后 10 颗豆子会发光。 |
 | 🍉 合成大西瓜 | `games/suika/` | 敏捷休闲 | 物理碰撞合成水果解压玩法 |
-| 🀄 猜成语 | `games/idiom-guess/` | 益智解谜 | 每日一题四字成语推理与拼音声调提示 |
 | 🥷 水果忍者 | `games/fruit-ninja/` | 敏捷休闲 | 划屏切水果连击与果汁飞溅特效 |
-| 📦 推箱子 | `games/sokoban/` | 益智解谜 | 30 道求解器验证关卡与三星最优步数挑战 |
 
 ---
 
@@ -116,7 +110,7 @@ flowchart TB
         Input["kit.js + touch.js<br/>移动端虚拟方向键与自适应画框"]
     end
 
-    subgraph Games["30 款独立游戏模块（games/*/）"]
+    subgraph Games["24 款独立游戏模块（games/*/）"]
         Canvas["原生 2D Canvas & 物理引擎<br/>雷电 · 俄罗斯方块 · 海绵宝宝 · 马里奥"]
         Three["Three.js 3D 场景<br/>浮岛农场 · 疾风卡丁车 · 3D 贪吃蛇 · 星隼突击"]
         Worker["Web Worker 对弈 AI<br/>中国象棋 · 五子棋 · 斗地主"]
@@ -139,7 +133,7 @@ flowchart TB
 
 ```text
 easygame/
-├── index.html                          # 30 款游戏主页大厅（搜索 + 分类 + 游戏卡片）
+├── index.html                          # 24 款游戏主页大厅（搜索 + 分类 + 游戏卡片）
 ├── favicon.svg                         # 街机手柄 SVG 品牌图标
 ├── robots.txt / sitemap.xml            # 搜索引擎索引配置
 ├── assets/                             # 公共 UI / 四语言 / WebAudio 音频 / 触控脚本
@@ -147,7 +141,7 @@ easygame/
 │   ├── i18n.js / theme.js              # 多语言字典与明暗主题切换逻辑
 │   ├── bgm.js / kit.js / touch.js      # 程序化音序合成与移动端触控面板
 │   └── fonts/                          # 自托管标题字体子集
-├── games/                              # 30 款独立游戏目录（每款含 index.html + game.js）
+├── games/                              # 24 款独立游戏目录（每款含 index.html + game.js）
 │   ├── raiden/
 │   ├── spongebob-vs-zombies/
 │   ├── sky-farm/
@@ -203,7 +197,7 @@ python3 -m http.server 8000
 |---|---|---|---|---|---|
 | **轻阅** | EasyLib | iOS / iPadOS 17+ · SwiftUI / SwiftData | 零第三方 Swift 依赖的本地阅读、RSS/AIHOT 与四协议 AI 伴读工作台 | [davidzhanghui/easylib](https://github.com/davidzhanghui/easylib) | [easylib](https://easylib.zkf15138.workers.dev/) |
 | **轻书** | EasyBook | Web · 自包含静态 HTML | 42 本经典共 777 篇问题导向深度拆书文库 | [davidzhanghui/easybook](https://github.com/davidzhanghui/easybook) | [easybook](https://easybook.zkf15138.workers.dev/) |
-| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 30 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
+| **轻游** | EasyGame | Web (原生 JS) & Tauri v2 | 24 款零依赖经典小游戏合集，网页直玩与跨平台桌面版 | [davidzhanghui/easygame](https://github.com/davidzhanghui/easygame) | [easygame](https://easygame.zkf15138.workers.dev/) |
 | **轻邮** | EasyMail | macOS 12+ · Rust + GPUI | 本地优先的多账号邮件客户端、FTS5 检索与 CLI/MCP 归档 | [davidzhanghui/easymail](https://github.com/davidzhanghui/easymail) | [easymail](https://easymail.zkf15138.workers.dev/) |
 | **轻吧** | EasyBar | macOS 15+ · 纯 Swift | 划词即出工具条、隐私脱敏 AI 翻译与 12 模块 Deck 效率台 | [davidzhanghui/easybar](https://github.com/davidzhanghui/easybar) | [easybar](https://easybar.zkf15138.workers.dev/) |
 | **轻雀** | EasyLark | macOS 12+ · Rust + GPUI | 纯本地块级文档编辑器，集成画板、草图、电子表格与多维表 | [davidzhanghui/easylark](https://github.com/davidzhanghui/easylark) | [easylark](https://easylark.zkf15138.workers.dev/) |

@@ -1,6 +1,6 @@
 # 🎮 EasyGame · 轻游 · クラシックミニゲーム集
 
-30 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
+24 種類のクラシックミニゲームをピュア HTML + CSS + JS で再実装——ゼロ依存、開いてすぐ遊べます。
 
 [English](README.md) | [简体中文](README_ZH.md) | [한국어](README.ko.md) | [ホームページ & オンラインゲーム](https://easygame.zkf15138.workers.dev/)
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000
 
 ホームページで `/` キーを押すとゲームを検索できます。
 
-## ゲーム一覧（30本）
+## ゲーム一覧（24本）
 
 | ゲーム | フォルダ | 特徴 |
 |---|---|---|
@@ -39,17 +39,11 @@ python3 -m http.server 8000
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3Dカートレース · Three.js 3D、ドリフトブースト、5種のアイテム、1人 / 2人画面分割 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | ちびキャラアクションRPG · 3職業、10マップ、装備強化、ペット、オート戦闘（ゲーム内テキストは現在中国語のみ） |
 | 🐍 Snake | `games/snake/` | 3D浮島 · ジャンプ、最大5倍の連続ボーナス |
-| 🃏 Memory Match | `games/memory/` | ペア探し · 記憶、2人、親子 |
 | 🐱 Talking Cat | `games/talking-cat/` | 3Dペット育成、声まね、20秒のリフティング |
-| 🌻 Plants vs. Zombies | `games/pvz/` | タワーディフェンス · タワーディフェンス、デッキ、エンドレス |
-| 🍬 Moe Garden | `games/pvz-moe/` | もえタワーディフェンス · タワーディフェンス、もえ、演出 |
 | 🧽 スポンジ・ボブ vs ゾンビ | `games/spongebob-vs-zombies/` | 海底タワーディフェンス · 12人の仲間、9種の海底ゾンビ、全12ステージ＋エンドレス |
-| 💎 Crystal Guardians | `games/tower-defense/` | 戦略タワーディフェンス · TD、強化、ボス |
 | 🟡 Pac-Man | `games/pacman/` | クラシックと星の環で別々の記録に挑戦。パワー残り時間を確認し、最後の10粒は光を目印に集めよう。 |
 | 🍉 Watermelon Merge | `games/suika/` | 物理合体 · 合体、物理、癒し |
-| 🀄 Idiom Wordle | `games/idiom-guess/` | ことばパズル · 成語、デイリー、ピンイン |
 | 🥷 Fruit Ninja | `games/fruit-ninja/` | スワイプ斬り · 斬る、コンボ、爽快 |
-| 📦 Sokoban | `games/sokoban/` | 頭脳パズル · 倉庫番、ステージ、アンドゥ |
 
 ## 技術的特徴
 

@@ -64,12 +64,12 @@ header { position:sticky; top:0; z-index:50; background:var(--surface); border-b
 #filters .pill:hover { color:var(--strong)!important; border-color:var(--action)!important }
 #filters [aria-pressed=true].pill { background:var(--ink)!important; color:var(--page)!important; border-color:var(--ink)!important }
 .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px 20px }
-.tile { background:var(--surface); border-radius:16px; box-shadow:0 2px 6px #24233f08,0 0 0 1px var(--line); position:relative; transition:box-shadow .18s,transform .18s }
-.launch { display:block; height:100%; border-radius:inherit; padding-bottom:15px }
-.cover { position:relative; aspect-ratio:1.94; border-radius:16px 16px 0 0; overflow:hidden }
-.art { position:absolute; inset:0; display:grid; place-items:center; transition:transform .25s }
-.art span { font-size:60px; filter:drop-shadow(0 6px 6px #17152440) }
-.art:has(span)::before { content:""; position:absolute; inset:0; background:radial-gradient(#ffffff44 1px,transparent 1.5px) 0 0 / 12px 12px; mask-image:linear-gradient(120deg,black,transparent,black) }
+.tile { --ratio:1.94; --tap:38px; background:var(--surface); border-radius:16px; box-shadow:0 2px 6px #24233f08,0 0 0 1px var(--line); position:relative; transition:box-shadow .18s,transform .18s }
+.launch { display:block; height:100%; border-radius:inherit; padding-bottom:17px }
+.cover { position:relative; aspect-ratio:var(--ratio); border-radius:16px 16px 0 0; overflow:hidden }
+.art { display:block; width:100%; height:100%; object-fit:cover; transition:transform .25s }
+[data-id="sky-talon"] .art { object-position:center 52% }
+[data-id="tank-battle"] .art { object-position:center 59% }
 .go { position:absolute; inset:0; display:grid; place-items:center; opacity:0; background:#1e1c3440; transition:opacity .16s }
 .go svg { background:#fff; color:#211e34; border-radius:50%; width:48px; height:48px; padding:13px }
 @media(hover:hover) {
@@ -77,20 +77,23 @@ header { position:sticky; top:0; z-index:50; background:var(--surface); border-b
   .launch:hover .art { transform:scale(1.045) }
   .launch:hover .go { opacity:1 }
 }
-.tile h3,.tile p { margin:12px 54px 0 16px; overflow-wrap:anywhere }
+.tile h3,.tile p { margin:12px 46px 0 15px; overflow-wrap:anywhere }
 .tile h3 { line-height:1.4; font-size:17px; font-weight:700 }
 .tile p { font-size:13px; color:var(--soft); margin-top:4px }
-.tile button,#closeInfo { width:40px; height:40px; border-radius:50%; position:absolute; right:7px; font-size:17px }
-.save { bottom:20px; color:var(--soft) }
-.save:hover,.save[aria-pressed=true] { background:var(--tint); color:var(--strong) }
+/* Align actions below the image even when a translated game name wraps. */
+.tile-actions { position:absolute; inset:0 0 auto; padding-top:calc(100% / var(--ratio)); pointer-events:none }
+.tile-actions button { width:var(--tap); height:var(--tap); margin:0 3px 0 auto; pointer-events:auto; color:var(--soft); font-size:16px }
+.tile-actions .save { padding-top:6px }
+.tile-actions .infoBtn { padding-bottom:6px; font-size:14px }
+.tile-actions button:hover,.save[aria-pressed=true] { color:var(--strong) }
 .save[aria-pressed=true] svg { fill:var(--action); stroke:var(--action) }
-.infoBtn,#closeInfo { top:5px; color:white; background:radial-gradient(#101023a8 54%,transparent 56%) }
-.infoBtn:hover,#closeInfo:hover { background:#17172a }
+#closeInfo { width:40px; height:40px; border-radius:50%; position:absolute; right:7px; top:5px; font-size:17px; color:white; background:radial-gradient(#101023a8 54%,transparent 56%) }
+#closeInfo:hover { background:#17172a }
 dialog { margin:auto; width:min(420px,92vw); border:none; background:var(--surface); color:var(--ink); border-radius:18px }
 dialog::backdrop { background:#121228a8 }
 body:has(dialog[open]) { overflow:hidden }
 #closeInfo { z-index:1 }
-#info .art { position:relative; aspect-ratio:1.94 }
+#info .art { height:auto; aspect-ratio:1.94 }
 #info section { padding:22px }
 #info p, #info small { display:block; margin:10px 0; color:var(--soft) }
 #info a { margin-top:12px; width:100% }
@@ -197,16 +200,13 @@ footer a { color:var(--strong) }
   .toolbar { flex-wrap:wrap; gap:9px }
   .search { width:100% }
   .tile,.cover,.launch { border-radius:12px }
-  .cover { aspect-ratio:1.5; border-radius:12px 12px 0 0 }
-  .tile h3,.tile p { margin:8px 33px 0 10px; font-size:14px }
-  .tile p { font-size:12px; margin:3px 9px 0 10px }
-  .launch { padding-bottom:11px }
-  .tile button { right:0; font-size:15px }
-  .infoBtn { top:0 }
-  .save { bottom:auto; top:0; left:0; background:radial-gradient(#101023a8 54%,transparent 56%); color:white }
-  .save[aria-pressed=true],.save:hover { background:radial-gradient(white 54%,transparent 56%) }
-  .tile h3 { margin-right:8px }
-  .art span { font-size:43px }
+  .cover { border-radius:12px 12px 0 0 }
+  .tile { --tap:34px }
+  .tile h3,.tile p { margin:10px 36px 0 10px; font-size:14px }
+  .tile p { font-size:12px; margin-top:3px }
+  .launch { padding-bottom:17px }
+  .tile-actions button { margin-right:0 }
+  .tile p .category { display:none }
 }
 @media(max-width:385px) {
   #shelves i { display:none }
@@ -222,3 +222,5 @@ footer a { color:var(--strong) }
   html:lang(ja) .hero h1,html:lang(ko) .hero h1 { font-size:6.3vw }
   .lives { margin-bottom:1px }
 }
+
+@media(max-width:1350px) { .to-top { bottom:10px; right:10px; width:38px; height:38px } }

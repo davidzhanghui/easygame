@@ -1,6 +1,6 @@
 # 🎮 EasyGame · 轻游 · 클래식 미니게임 모음
 
-순수 HTML + CSS + JS로 재구현한 클래식 미니게임 30종 — 의존성 제로, 열자마자 바로 플레이.
+순수 HTML + CSS + JS로 재구현한 클래식 미니게임 24종 — 의존성 제로, 열자마자 바로 플레이.
 
 [English](README.md) | [简体中文](README_ZH.md) | [日本語](README.ja.md) | [홈페이지 & 온라인 아케이드](https://easygame.zkf15138.workers.dev/)
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000
 
 홈페이지에서 `/` 키를 누르면 게임을 검색할 수 있습니다.
 
-## 게임 목록 (30종)
+## 게임 목록 (24종)
 
 | 게임 | 폴더 | 특징 |
 |---|---|---|
@@ -39,17 +39,11 @@ python3 -m http.server 8000
 | 🏎️ Turbo Drift Kart | `games/kart-racer/` | 3D 카트 레이싱 · Three.js 3D, 드리프트 부스트, 아이템 5종, 싱글 / 2인 화면 분할 |
 | 🍄 Mengmeng Adventure | `games/mengmeng-rpg/` | SD 액션 RPG · 3직업, 맵 10개, 장비 강화, 펫, 자동 전투 (게임 내 텍스트는 현재 중국어만 지원) |
 | 🐍 Snake | `games/snake/` | 3D 섬 · 점프, 최대 5배 연속 보너스 |
-| 🃏 Memory Match | `games/memory/` | 짝 맞추기 · 기억력, 2인, 가족 |
 | 🐱 Talking Cat | `games/talking-cat/` | 3D 펫 키우기, 목소리 따라하기, 20초 공놀이 |
-| 🌻 Plants vs. Zombies | `games/pvz/` | 타워 디펜스 · 디펜스, 덱, 무한 |
-| 🍬 Moe Garden | `games/pvz-moe/` | 모에 타워 디펜스 · 디펜스, 모에, 이펙트 |
 | 🧽 스폰지밥 vs 좀비 | `games/spongebob-vs-zombies/` | 해저 타워 디펜스 · 12명 친구들, 9종 해저 좀비, 12스테이지 + 무한 조류 |
-| 💎 Crystal Guardians | `games/tower-defense/` | 전략 타워 디펜스 · TD, 강화, 보스 |
 | 🟡 Pac-Man | `games/pacman/` | 클래식과 별의 고리에서 각자 최고 기록에 도전하세요. 파워 남은 시간과 마지막 10개 점이 표시됩니다. |
 | 🍉 Watermelon Merge | `games/suika/` | 물리 합성 · 합성, 물리, 힐링 |
-| 🀄 Idiom Wordle | `games/idiom-guess/` | 단어 퍼즐 · 성어, 데일리, 병음 |
 | 🥷 Fruit Ninja | `games/fruit-ninja/` | 스와이프 베기 · 베기, 콤보, 시원함 |
-| 📦 Sokoban | `games/sokoban/` | 두뇌 퍼즐 · 밀기, 스테이지, 되돌리기 |
 
 ## 기술 특징
 

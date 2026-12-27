@@ -101,32 +101,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://easygame.zkf15138.workers.dev/games/idiom-guess/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/idiom-guess/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/idiom-guess/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/idiom-guess/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/idiom-guess/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/idiom-guess/"/>
-    <lastmod>2026-10-23</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://easygame.zkf15138.workers.dev/games/match3/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/match3/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/match3/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/match3/?lang=ja"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/match3/?lang=ko"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/match3/"/>
-    <lastmod>2026-10-23</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://easygame.zkf15138.workers.dev/games/memory/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/memory/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/memory/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/memory/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/memory/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/memory/"/>
     <lastmod>2026-10-23</lastmod>
     <priority>0.8</priority>
   </url>
@@ -151,26 +131,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://easygame.zkf15138.workers.dev/games/pvz/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/pvz/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/pvz/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/pvz/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/pvz/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/pvz/"/>
-    <lastmod>2026-10-23</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://easygame.zkf15138.workers.dev/games/pvz-moe/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/pvz-moe/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/pvz-moe/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/pvz-moe/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/pvz-moe/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/pvz-moe/"/>
-    <lastmod>2026-10-23</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://easygame.zkf15138.workers.dev/games/raiden/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/raiden/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/raiden/?lang=en"/>
@@ -187,16 +147,6 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/snake/?lang=ja"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/snake/?lang=ko"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/snake/"/>
-    <lastmod>2026-10-23</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://easygame.zkf15138.workers.dev/games/sokoban/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/sokoban/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/sokoban/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/sokoban/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/sokoban/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/sokoban/"/>
     <lastmod>2026-10-23</lastmod>
     <priority>0.8</priority>
   </url>
@@ -247,16 +197,6 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/tetris/?lang=ja"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/tetris/?lang=ko"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/tetris/"/>
-    <lastmod>2026-10-23</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://easygame.zkf15138.workers.dev/games/tower-defense/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://easygame.zkf15138.workers.dev/games/tower-defense/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://easygame.zkf15138.workers.dev/games/tower-defense/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://easygame.zkf15138.workers.dev/games/tower-defense/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://easygame.zkf15138.workers.dev/games/tower-defense/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://easygame.zkf15138.workers.dev/games/tower-defense/"/>
     <lastmod>2026-10-23</lastmod>
     <priority>0.8</priority>
   </url>

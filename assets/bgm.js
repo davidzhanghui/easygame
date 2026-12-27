@@ -4,7 +4,7 @@
  *   AMG_AUDIO.vol / .muted          persisted in localStorage "amg-audio"
  *   AMG_AUDIO.save()                write prefs
  *   AMG_BGM.init(ctx, destNode)     call once the AudioContext exists
- *   AMG_BGM.play('pvz-calm'|...)    crossfade to a track (same name = no-op)
+ *   AMG_BGM.play('puzzle-calm'|...)    crossfade to a track (same name = no-op)
  *   AMG_BGM.stop()                  fade out
  * Tracks: one loop = 4 bars x 8 eighth-notes (32 steps).
  */
@@ -24,52 +24,7 @@
   function rep(a, n) { var r = []; for (var i = 0; i < n; i++) r = r.concat(a); return r; }
   var _ = null;
   var TRACKS = {
-    // 植物大战僵尸：轻快草坪（C 大调 I–vi–IV–V）
-    'pvz-calm': {
-      bpm: 104, lead: 'triangle', leadVol: 0.13, leadLen: 0.85,
-      melody: [76, 79, 76, 72, 74, 76, 79, _,  69, 72, 76, 72, 69, 72, 71, _,
-               77, 81, 77, 72, 74, 77, 81, _,  79, 83, 86, 83, 79, 83, 74, _],
-      bass: [36, 33, 41, 43], bassPat: [1, 0, 1, 0, 1, 0, 1, 0], bassWave: 'triangle', bassVol: 0.22,
-      chords: [[60, 64, 67], [57, 60, 64], [57, 60, 65], [59, 62, 67]], padVol: 0.05,
-      kick: [1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 0, 0, 0, 0, 0, 0], hat: [0, 1, 0, 1, 0, 1, 0, 1], drumVol: 0.5
-    },
-    // 僵尸压境：A 小调紧张 8 分音符
-    'pvz-tense': {
-      bpm: 150, lead: 'square', leadVol: 0.07, leadLen: 0.7, lp: 2400,
-      melody: [69, 72, 76, 81, 76, 72, 69, 72,  65, 69, 72, 77, 72, 69, 65, 69,
-               67, 71, 74, 79, 74, 71, 67, 71,  64, 68, 71, 76, 71, 68, 64, 68],
-      bass: [33, 29, 31, 28], bassPat: [1, 1, 1, 1, 1, 1, 1, 1], bassWave: 'sawtooth', bassVol: 0.11, bassLp: 500,
-      chords: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]], padVol: 0.05,
-      kick: [1, 0, 1, 0, 1, 0, 1, 0], snare: [0, 0, 1, 0, 0, 0, 1, 0], hat: [1, 1, 1, 1, 1, 1, 1, 1], drumVol: 0.7
-    },
-    // 夜晚草坪：A 小调慢板，稀疏钟琴与低音铺底
-    'pvz-night': {
-      bpm: 82, lead: 'triangle', leadVol: 0.12, leadLen: 1.4,
-      melody: [69, _, 72, _, 76, _, 74, _,  72, _, 69, _, 65, _, 64, _,
-               65, _, 69, _, 72, _, 71, _,  64, _, 67, _, 71, _, 72, _],
-      bass: [33, 29, 31, 28], bassPat: [1, 0, 0, 0, 0, 0, 1, 0], bassWave: 'sine', bassVol: 0.26, bassLp: 420,
-      chords: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]], padVol: 0.07,
-      kick: [1, 0, 0, 0, 0, 0, 0, 0], snare: [0, 0, 0, 0, 0, 0, 0, 0], hat: [0, 0, 1, 0, 0, 0, 1, 0], drumVol: 0.32
-    },
-    // 水晶守卫：史诗行军（D 小调 i–VI–III–VII）
-    'td-calm': {
-      bpm: 92, lead: 'triangle', leadVol: 0.14, leadLen: 0.95,
-      melody: [74, _, 77, 81, _, 79, 77, _,  70, _, 74, 77, _, 76, 74, _,
-               72, _, 77, 81, _, 79, 77, _,  76, _, 79, 84, _, 83, 79, _],
-      bass: [38, 34, 41, 36], bassPat: [1, 0, 0, 1, 0, 1, 0, 0], bassWave: 'sine', bassVol: 0.3,
-      chords: [[62, 65, 69], [58, 62, 65], [60, 65, 69], [60, 64, 67]], padVol: 0.06,
-      kick: [1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 0, 0, 0, 0, 0, 0], hat: [0, 0, 1, 0, 0, 0, 1, 0], drumVol: 0.55
-    },
-    // Boss / 大军：高速琶音
-    'td-tense': {
-      bpm: 132, lead: 'square', leadVol: 0.065, leadLen: 0.7, lp: 2600,
-      melody: [74, 77, 81, 77, 74, 77, 81, 86,  70, 74, 77, 74, 70, 74, 77, 82,
-               72, 77, 81, 77, 72, 77, 81, 84,  72, 76, 79, 76, 72, 76, 79, 84],
-      bass: [38, 34, 41, 36], bassPat: [1, 1, 1, 1, 1, 1, 1, 1], bassWave: 'sawtooth', bassVol: 0.11, bassLp: 520,
-      chords: [[62, 65, 69], [58, 62, 65], [60, 65, 69], [60, 64, 67]], padVol: 0.05,
-      kick: [1, 0, 1, 0, 1, 0, 1, 1], snare: [0, 0, 1, 0, 0, 0, 1, 0], hat: [1, 1, 1, 1, 1, 1, 1, 1], drumVol: 0.75
-    },
-    // 益智静心（2048 / 扫雷 / 记忆翻牌）：F 大调 I–vi–ii–V
+    // 益智静心（2048 / 扫雷）：F 大调 I–vi–ii–V
     'puzzle-calm': {
       bpm: 92, lead: 'sine', leadVol: 0.12, leadLen: 0.9,
       melody: [72, _, 69, 72, 77, _, 76, 72,  74, _, 69, 74, 77, _, 74, 69,
@@ -185,34 +140,6 @@
       bass: [43, 40, 36, 38], bassPat: [1, 0, 1, 0, 1, 0, 1, 0], bassWave: 'triangle', bassVol: 0.22,
       chords: [[67, 71, 74], [64, 67, 71], [60, 64, 67], [62, 66, 69]], padVol: 0.04,
       kick: [1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 1, 0, 0, 0, 1, 1], hat: [1, 0, 1, 0, 1, 0, 1, 0], drumVol: 0.5
-    },
-    // ===== 萌可花园（萌可版植物大战僵尸）=====
-    // 奶油花园：C 大调尤克里里式弹跳，八音盒主旋律
-    'moe-garden': {
-      bpm: 118, lead: 'triangle', leadVol: 0.115, leadLen: 0.72,
-      melody: [72, 76, 79, 76, 81, 79, 76, 74,  74, 77, 81, 77, 79, 76, 74, _,
-               76, 79, 84, 79, 83, 81, 79, 76,  79, 81, 83, 84, 83, 79, 76, _],
-      bass: [36, 41, 38, 43], bassPat: [1, 0, 1, 1, 0, 1, 0, 0], bassWave: 'triangle', bassVol: 0.22,
-      chords: [[60, 64, 67], [65, 69, 72], [62, 65, 69], [67, 71, 74]], padVol: 0.05,
-      kick: [1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 0, 0, 0, 0, 1, 0], hat: [0, 1, 0, 1, 0, 1, 0, 1], drumVol: 0.45
-    },
-    // 糖果军团：F 大调欢快跳音，高音铃铛
-    'moe-candy': {
-      bpm: 136, lead: 'square', leadVol: 0.055, leadLen: 0.6, lp: 3000,
-      melody: [77, 81, 84, 81, 79, 81, 84, _,  76, 79, 84, 79, 77, 79, 84, _,
-               79, 84, 88, 84, 81, 84, 88, _,  77, 81, 84, 86, 84, 81, 79, _],
-      bass: [41, 45, 43, 46], bassPat: [1, 1, 0, 1, 1, 0, 1, 0], bassWave: 'triangle', bassVol: 0.2,
-      chords: [[65, 69, 72], [69, 72, 76], [67, 71, 74], [70, 74, 77]], padVol: 0.045,
-      kick: [1, 0, 1, 0, 1, 0, 1, 0], snare: [0, 0, 1, 0, 0, 0, 1, 0], hat: [1, 1, 1, 1, 1, 1, 1, 1], drumVol: 0.55
-    },
-    // 月光花园：F 大调慢板八音盒
-    'moe-night': {
-      bpm: 86, lead: 'sine', leadVol: 0.13, leadLen: 1.5,
-      melody: [77, _, 81, _, 84, _, 81, _,  79, _, 76, _, 72, _, _, _,
-               74, _, 77, _, 81, _, 79, _,  76, _, 74, _, 72, _, _, _],
-      bass: [41, 38, 43, 36], bassPat: [1, 0, 0, 0, 0, 0, 1, 0], bassWave: 'sine', bassVol: 0.26, bassLp: 420,
-      chords: [[65, 69, 72], [62, 65, 69], [67, 71, 74], [60, 64, 67]], padVol: 0.06,
-      kick: [1, 0, 0, 0, 0, 0, 0, 0], snare: [0, 0, 0, 0, 0, 0, 0, 0], hat: [0, 0, 1, 0, 0, 0, 1, 0], drumVol: 0.3
     },
     // 俄罗斯方块：A 小调律动
     'block-rush': {

@@ -13,7 +13,28 @@ async function test() {
     p.setDefaultTimeout(15000);
     await p.goto(base + '/?lang=zh');
     const tiles = p.locator('#grid article');
-    assert.equal(await tiles.count(), 30);
+    assert.equal(await tiles.count(), 24);
+    const catalog = await p.evaluate(async () => {
+      const covers = [...document.querySelectorAll('#grid .art')];
+      await Promise.all(covers.map(img => img.decode()));
+      return covers.map(img => ({
+        id: img.closest('article').dataset.id,
+        path: img.getAttribute('src'),
+        width: img.naturalWidth
+      }));
+    });
+    assert.equal(new Set(catalog.map(game => game.id)).size, 24);
+    for (const game of catalog) {
+      assert(game.path.startsWith('games/' + game.id + '/') && game.path.endsWith('.webp'));
+      assert(game.width > 256, game.id);
+    }
+    await p.evaluate(() => {
+      for (const list of ['favorites','recent']) {
+        localStorage.setItem('easygame.lobby.' + list, JSON.stringify(['retired-game']));
+      }
+    });
+    await p.reload();
+    assert.equal(await p.getAttribute('#hotLink','data-launch'), 'raiden');
     assert.equal(await p.locator('video').count(), 1);
     for (const lang of ['en','ko','ja','zh']) {
       await p.selectOption('#langBtn',lang);
@@ -52,7 +73,7 @@ async function test() {
     assert.equal(await tiles.count(), 1);
     await p.fill('#q','__unmatched__');
     await p.click('#reset');
-    assert.equal(await tiles.count(),30);
+    assert.equal(await tiles.count(), 24);
     await p.setViewportSize({width:375,height:800});
     await p.tap('[data-shelf=favorites]');
     assert.equal(await tiles.count(),1);
@@ -79,7 +100,7 @@ async function test() {
     await p.addInitScript(() => { window.__TAURI_INTERNALS__ = {}; });
     await p.goto(base + '/?lang=en');
     assert.equal(await p.locator('.web-only:visible,video').count(),0);
-    assert.equal(await tiles.count(),30);
+    assert.equal(await tiles.count(), 24);
     assert.deepEqual(errors,[]);
     console.log('Lobby OK: 48 layouts, themes, filters, history, save/remove, dialog, keyboard, touch and desktop visibility');
   } finally { await browser.close(); }

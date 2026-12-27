@@ -30,7 +30,11 @@ const storageKey = key => 'easygame.lobby.' + key;
 function readList(key) {
   try {
     const ids = JSON.parse(localStorage.getItem(storageKey(key)));
-    if (Array.isArray(ids)) return [...new Set(ids.filter(id => games.has(id)))];
+    if (Array.isArray(ids)) {
+      const available = [...new Set(ids.filter(id => games.has(id)))];
+      if (available.length !== ids.length) saveList(key, available);
+      return available;
+    }
   } catch (_) {}
   return [];
 }
@@ -51,7 +55,7 @@ function local(g, field) {
 }
 const nameOf = g => lang === 'zh' ? g.name : g.enName;
 const link = dir => 'games/' + dir + '/index.html?lang=' + lang;
-const gameText = new Map(GAMES.map(g => [g.dir, Object.keys(g).filter(key => key !== 'bg').flatMap(key => g[key]).join(' ').toLowerCase()]));
+const gameText = new Map(GAMES.map(g => [g.dir, Object.keys(g).filter(key => key !== 'cover').flatMap(key => g[key]).join(' ').toLowerCase()]));
 function updateHotLink() {
   const hot = byId('hotLink'), dir = recent[0] || 'raiden';
   hot.href = link(dir);
@@ -66,8 +70,8 @@ function localizeLobby() {
   updateHotLink();
 }
 function cover(g) {
-  return '<div class="art" aria-hidden="true" style="background:' + g.bg + '">' +
-    (g.icon ? '<span>' + g.icon + '</span>' : '') + '</div>';
+  const file = g.cover || 'cover.webp';
+  return '<img class="art" src="games/' + g.dir + '/' + file + '" alt="" decoding="async">';
 }
 function card(g) {
   const title = nameOf(g), fav = favorites.includes(g.dir);
@@ -75,9 +79,9 @@ function card(g) {
   return '<article class="tile" data-id="' + g.dir + '">' +
     '<a class="launch" href="' + link(g.dir) + '" data-launch="' + g.dir + '">' +
       '<div class="cover">' + cover(g) + '<span class="go">' + icon('play') + '</span></div>' +
-      '<h3>' + title + '</h3><p>' + CATS[g.cat][lang] + ' · ' + label + '</p></a>' +
-    '<button class="save" aria-pressed="' + fav + '" aria-label="' + t(fav ? 'unfavorite' : 'favorite') + ' ' + title + '">' + icon('heart') + '</button>' +
-    '<button class="infoBtn" aria-label="' + t('details') + ' · ' + title + '">' + icon('info') + '</button></article>';
+      '<h3>' + title + '</h3><p><span class="category">' + CATS[g.cat][lang] + ' · </span>' + label + '</p></a>' +
+    '<div class="tile-actions"><button class="save" aria-pressed="' + fav + '" aria-label="' + t(fav ? 'unfavorite' : 'favorite') + ' ' + title + '">' + icon('heart') + '</button>' +
+    '<button class="infoBtn" aria-label="' + t('details') + ' · ' + title + '">' + icon('info') + '</button></div></article>';
 }
 function render() {
   const kw = q.value.toLowerCase().trim();

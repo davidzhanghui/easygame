@@ -18,7 +18,7 @@ async function run() {
     const key = (k) => page.keyboard.press(k);
     await page.goto(base + '/?lang=zh');
     const count = await page.locator('#grid article').count();
-    assert.equal(count, Number(await page.textContent('#stat-games')));
+    assert.equal(count, parseInt(await page.textContent('#countLine'), 10));
     assert.equal(
       count,
       await page.evaluate(
