@@ -380,5 +380,5 @@ window.__game = G;
 window.__gameApi = { startGame, drop, physics, addBody, FRUITS, DANGER };
 window.__gameErrors = [];
 window.addEventListener('error', e => window.__gameErrors.push(String(e.message)));
-})();
 document.addEventListener('visibilitychange', () => { if (document.hidden && (G.state === 'play')) togglePause(); });
+})();
