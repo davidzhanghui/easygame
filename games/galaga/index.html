@@ -99,7 +99,7 @@
     <aside class="side">
       <div class="card"><h4 data-i18n="opTitle">🎮 操作</h4><ul>
         <li data-i18n="op1">← → 或 A D 左右移动</li>
-        <li data-i18n="op2">空格 / J 开火，按住可连射（屏幕上最多 2 发子弹）</li>
+        <li data-i18n="op2">空格 / J 开火，按住可连射</li>
         <li data-i18n="op3">👆 触屏：按住画面左右拖动战机，按住即自动开火</li>
         <li><kbd>P</kbd> <span data-i18n="pauseKw">暂停</span> · <kbd>M</kbd> <span data-i18n="muteKw">静音</span> · <span data-i18n="op4">🎮 支持手柄</span></li>
       </ul></div>
@@ -114,6 +114,7 @@
         </div>
       </div>
       <div class="card diff"><h4 data-i18n="tipTitle">🧠 王牌秘诀</h4>
+        <p data-i18n="comboTip">2 秒内接连击落 5 架敌机，触发 4 秒高速连射。</p>
         <p data-i18n="tipBody">故意让 Boss 抓走一架战机，再趁它俯冲时把它打下来——双机火力能让后面的关卡轻松很多（但目标也变大了）。别打押送中的红色战机，打中就救不回来了。剩下最后几只敌机时它们会疯狂俯冲，贴边移动更安全。</p></div>
     </aside>
   </section>
@@ -126,11 +127,12 @@
 <script>
 window.GAME_STR = {
   zh: {
+    combo: '最高连击', comboTip: '每次击落后 2 秒内继续击落，达到 5 连击可触发 4 秒高速连射。',
     title: '小蜜蜂 Galaga · 星际蜂群', name: '小蜜蜂', subtitle: '星际蜂群', intro: '击退蜂群编队！小心 Boss 的牵引光束——把被俘的战机救回来，就能双机合体火力翻倍。',
     sBee: '🐝 蜜蜂', sBfly: '🦋 蝴蝶', sBoss: '👾 Boss', sCap: '🚀 救回战机', pickDiff: '难度', dEasy: '🌱 简单', dNormal: '⚔️ 普通', dHard: '🔥 困难',
     start: '🚀 开始游戏', hintMove: '移动', hintFire: '开火', pauseKw: '暂停', muteKw: '静音',
     paused: '⏸ 暂停中', resume: '▶ 继续', menu: '菜单', newRecord: '新纪录！', retry: '🔄 再来一局',
-    opTitle: '🎮 操作', op1: '← → 或 A D 左右移动', op2: '空格 / J 开火，按住可连射（屏幕上最多 2 发子弹）', op3: '👆 触屏：按住画面左右拖动战机，按住即自动开火', op4: '🎮 支持手柄',
+    opTitle: '🎮 操作', op1: '← → 或 A D 左右移动', op2: '空格 / J 开火，按住可连射', op3: '👆 触屏：按住画面左右拖动战机，按住即自动开火', op4: '🎮 支持手柄',
     dexTitle: '👾 敌机图鉴', i1: '蜜蜂：数量最多，俯冲时会扫射；第 4 关起可能分裂成 3 只变形机', i2: '蝴蝶：飞行轨迹左右摇摆，常给 Boss 当护卫', i3: 'Boss：要打两下，第一下会变蓝；带着护卫俯冲时击落最高 1600 分',
     i4: '牵引光束：被吸走会损失一架战机，它会挂在 Boss 头顶', i5: '救援：在 Boss 俯冲时击落它，被俘战机会飞回来和你合体成双机', i6: '挑战关：每 4 关一次，敌机不开火，全部击落奖励 10000 分',
     tipTitle: '🧠 王牌秘诀', tipBody: '故意让 Boss 抓走一架战机，再趁它俯冲时把它打下来——双机火力能让后面的关卡轻松很多（但目标也变大了）。别打押送中的红色战机，打中就救不回来了。剩下最后几只敌机时它们会疯狂俯冲，贴边移动更安全。',
@@ -141,11 +143,12 @@ window.GAME_STR = {
     stScore: '得分', stStage: '到达关卡', stShots: '发射子弹', stHits: '命中次数', stRatio: '命中率', stBest: '最高分', bestLbl: v => '🏆 最高分 ' + v
   },
   en: {
+    combo: 'Best combo', comboTip: 'Keep kills under 2 seconds apart. A 5-hit chain grants 4 seconds of rapid fire.',
     title: 'Galaga · Star Swarm', name: 'GALAGA', subtitle: 'Star Swarm', intro: 'Repel the alien swarm! Beware the boss tractor beam — rescue a captured fighter to form a dual ship with double firepower.',
     sBee: '🐝 Bee', sBfly: '🦋 Butterfly', sBoss: '👾 Boss', sCap: '🚀 Rescued fighter', pickDiff: 'DIFFICULTY', dEasy: '🌱 Easy', dNormal: '⚔️ Normal', dHard: '🔥 Hard',
     start: '🚀 Start', hintMove: 'move', hintFire: 'fire', pauseKw: 'pause', muteKw: 'mute',
     paused: '⏸ Paused', resume: '▶ Resume', menu: 'Menu', newRecord: 'NEW RECORD!', retry: '🔄 Play Again',
-    opTitle: '🎮 Controls', op1: '← → or A D to move', op2: 'Space / J to fire, hold for auto-fire (max 2 shots on screen)', op3: '👆 Touch: hold and drag to move — firing is automatic while held', op4: '🎮 Gamepad supported',
+    opTitle: '🎮 Controls', op1: '← → or A D to move', op2: 'Space / J to fire, hold for auto-fire', op3: '👆 Touch: hold and drag to move — firing is automatic while held', op4: '🎮 Gamepad supported',
     dexTitle: '👾 Enemy Guide', i1: 'Bee: the most numerous; fires while diving. From stage 4 it may split into 3 morphs', i2: 'Butterfly: weaves side to side, often escorts the boss', i3: 'Boss: takes two hits, turns blue after the first. Up to 1600 pts when shot diving with escorts',
     i4: 'Tractor beam: get caught and you lose a fighter — it hangs above the boss', i5: 'Rescue: shoot the boss while it dives and your captured fighter docks with you as a dual ship', i6: 'Challenging stage: every 4th stage, enemies don\'t shoot. Hit all 40 for 10000 pts',
     tipTitle: '🧠 Ace Tips', tipBody: 'Let a boss capture a fighter on purpose, then shoot it down while it dives — the dual ship makes later stages much easier (though you\'re a bigger target). Never shoot the red captured fighter or it\'s gone for good. The last few enemies dive like crazy — hug the edges.',
@@ -156,11 +159,12 @@ window.GAME_STR = {
     stScore: 'Score', stStage: 'Stage reached', stShots: 'Shots fired', stHits: 'Number of hits', stRatio: 'Hit-miss ratio', stBest: 'Best', bestLbl: v => '🏆 Best ' + v
   },
   ja: {
+    combo: '最大コンボ', comboTip: '2秒以内に次の敵を倒そう。5コンボで4秒間の高速連射。',
     title: 'ギャラガ · スタースウォーム', name: 'ギャラガ', subtitle: 'スタースウォーム', intro: 'エイリアンの編隊を撃退せよ！ボスのトラクタービームに注意——捕まった戦闘機を救出すればデュアルファイターに。',
     sBee: '🐝 ザコ', sBfly: '🦋 ゴエイ', sBoss: '👾 ボス', sCap: '🚀 救出', pickDiff: '難易度', dEasy: '🌱 やさしい', dNormal: '⚔️ ふつう', dHard: '🔥 むずかしい',
     start: '🚀 スタート', hintMove: '移動', hintFire: '発射', pauseKw: '一時停止', muteKw: 'ミュート',
     paused: '⏸ 一時停止中', resume: '▶ 再開', menu: 'メニュー', newRecord: '新記録！', retry: '🔄 もう一度',
-    opTitle: '🎮 操作', op1: '← → または A D で左右移動', op2: 'Space / J で発射、長押しで連射（画面上の弾は最大2発）', op3: '👆 タッチ：押したまま左右にドラッグで移動、押している間は自動発射', op4: '🎮 ゲームパッド対応',
+    opTitle: '🎮 操作', op1: '← → または A D で左右移動', op2: 'Space / J で発射、長押しで連射', op3: '👆 タッチ：押したまま左右にドラッグで移動、押している間は自動発射', op4: '🎮 ゲームパッド対応',
     dexTitle: '👾 敵キャラ図鑑', i1: 'ザコ：数が最も多く、急降下中に撃ってくる。4面以降は3機に分裂することも', i2: 'ゴエイ：左右に揺れながら飛ぶ。ボスの護衛役', i3: 'ボス：2発必要で1発目で青くなる。護衛付きの急降下中に倒すと最高1600点',
     i4: 'トラクタービーム：捕まると戦闘機を1機失い、ボスの上に吊るされる', i5: '救出：急降下中のボスを倒すと、捕まった戦闘機が戻ってきて合体', i6: 'チャレンジングステージ：4面ごと。敵は撃ってこない。40機全滅で10000点',
     tipTitle: '🧠 エースの心得', tipBody: 'わざとボスに1機捕まえさせて、急降下中に撃ち落とそう——デュアルファイターなら後半がぐっと楽になる（ただし当たり判定も大きくなる）。赤い捕獲機は撃たないこと、二度と戻らない。残り数機になると猛烈に急降下してくるので、端に寄ると安全。',
@@ -171,11 +175,12 @@ window.GAME_STR = {
     stScore: 'スコア', stStage: '到達ステージ', stShots: '発射数', stHits: '命中数', stRatio: '命中率', stBest: 'ベスト', bestLbl: v => '🏆 ベスト ' + v
   },
   ko: {
+    combo: '최대 콤보', comboTip: '2초 안에 다음 적을 격추하세요. 5콤보를 달성하면 4초 동안 고속 연사합니다.',
     title: '갤러그 · 스타 스웜', name: '갤러그', subtitle: '스타 스웜', intro: '외계 편대를 물리쳐라! 보스의 견인 광선을 조심——붙잡힌 전투기를 구하면 듀얼 파이터로 화력 두 배.',
     sBee: '🐝 벌', sBfly: '🦋 나비', sBoss: '👾 보스', sCap: '🚀 전투기 구출', pickDiff: '난이도', dEasy: '🌱 쉬움', dNormal: '⚔️ 보통', dHard: '🔥 어려움',
     start: '🚀 게임 시작', hintMove: '이동', hintFire: '발사', pauseKw: '일시정지', muteKw: '음소거',
     paused: '⏸ 일시정지', resume: '▶ 계속', menu: '메뉴', newRecord: '신기록!', retry: '🔄 다시 하기',
-    opTitle: '🎮 조작', op1: '← → 또는 A D로 좌우 이동', op2: 'Space / J 발사, 누르고 있으면 연사 (화면에 최대 2발)', op3: '👆 터치: 누른 채 좌우로 드래그해 이동, 누르는 동안 자동 발사', op4: '🎮 게임패드 지원',
+    opTitle: '🎮 조작', op1: '← → 또는 A D로 좌우 이동', op2: 'Space / J 발사, 누르고 있으면 연사', op3: '👆 터치: 누른 채 좌우로 드래그해 이동, 누르는 동안 자동 발사', op4: '🎮 게임패드 지원',
     dexTitle: '👾 적 도감', i1: '벌: 수가 가장 많고 급강하하며 사격. 4스테이지부터 3마리로 분열하기도', i2: '나비: 좌우로 흔들리며 날고, 보스의 호위를 맡는다', i3: '보스: 두 번 맞혀야 하고 첫 방에 파랗게 변한다. 호위와 급강하 중 격추 시 최대 1600점',
     i4: '견인 광선: 붙잡히면 전투기 한 대를 잃고, 보스 머리 위에 매달린다', i5: '구출: 급강하 중인 보스를 격추하면 붙잡힌 전투기가 돌아와 합체', i6: '챌린지 스테이지: 4스테이지마다. 적이 쏘지 않으며 40기 전멸 시 10000점',
     tipTitle: '🧠 에이스의 비결', tipBody: '일부러 보스에게 한 대를 붙잡히게 한 뒤 급강하할 때 격추하세요——듀얼 파이터면 후반이 훨씬 쉬워집니다(대신 피격 범위도 커져요). 빨간 포로 전투기는 절대 쏘지 마세요, 다시는 돌아오지 않습니다. 마지막 몇 기는 미친 듯이 급강하하니 가장자리로 피하세요.',
@@ -189,6 +194,6 @@ window.GAME_STR = {
 </script>
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
-<script src="game.js?v=66a691ec"></script>
+<script src="game.js?v=b31fbb73"></script>
 </body>
 </html>

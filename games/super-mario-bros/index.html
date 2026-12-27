@@ -38,7 +38,7 @@
 <title>超级马里奥 · 像素大冒险</title>
 <link rel="preload" href="../../assets/fonts/zcool-qkhy-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/game-page.css?v=bb426f56" />
-<link rel="stylesheet" href="styles.css?v=d19d7120" />
+<link rel="stylesheet" href="styles.css?v=e6a68b9f" />
 <link rel="stylesheet" href="../../assets/ui.css?v=af398126" />
 <script src="../../assets/theme.js?v=d0556948"></script>
 </head>
@@ -107,10 +107,10 @@
 
     <aside class="side">
       <div class="card"><h4 data-i18n="opTitle">🎮 操作</h4><ul>
-        <li><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> <span data-i18n="op1">左右移动</span></li>
-        <li><kbd>Space</kbd> / <kbd>Z</kbd> / <kbd>↑</kbd> <span data-i18n="op2">跳跃（按得越久跳得越高）</span></li>
-        <li><kbd>Shift</kbd> / <kbd>X</kbd> <span data-i18n="op3">按住冲刺，火焰状态下发射火球</span></li>
-        <li><kbd>↓</kbd> <span data-i18n="op4">蹲下 / 钻进水管</span> · <kbd>P</kbd> <span data-i18n="pauseKw">暂停</span></li>
+        <li><span class="key-list"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></span> <span data-i18n="op1">左右移动</span></li>
+        <li><span class="key-list"><kbd>Space</kbd> / <kbd>Z</kbd> / <kbd>↑</kbd></span> <span data-i18n="op2">跳跃（按得越久跳得越高）</span></li>
+        <li><span class="key-list"><kbd>Shift</kbd> / <kbd>X</kbd></span> <span data-i18n="op3">按住冲刺，火焰状态下发射火球</span></li>
+        <li><span class="key-list"><kbd>↓</kbd></span> <span data-i18n="op4">蹲下 / 钻进水管</span> · <kbd>P</kbd> <span data-i18n="pauseKw">暂停</span></li>
         <li data-i18n="op5">👆 触屏用下方手柄，🎮 也支持实体手柄</li>
       </ul></div>
       <div class="card"><h4 data-i18n="dexTitle">📖 冒险图鉴</h4>
@@ -124,6 +124,7 @@
         </div>
       </div>
       <div class="card diff"><h4 data-i18n="tipTitle">🧠 冒险秘诀</h4>
+        <p data-i18n="gemTip">每关有 3 枚蓝晶石，集齐可加一条命。跳跃或冲刺键可跳过开场。</p>
         <p data-i18n="tipBody">按住冲刺再起跳能跳得更远更高。连续踩敌人不落地，分数会一路翻倍直到 1UP！有些水管按 ↓ 能钻进藏满金币的秘密房间；看似普通的地方也许藏着隐形砖块。跳上旗杆越高，奖励越多。</p></div>
     </aside>
   </section>
@@ -136,6 +137,7 @@
 <script>
 window.GAME_STR = {
   zh: {
+    saved: '中途点', gemTip: '每关有 3 枚蓝晶石，集齐可加一条命。跳跃或冲刺键可跳过开场。',
     title: '超级马里奥 · 像素大冒险', name: '超级马里奥', subtitle: '像素大冒险', intro: '跑、跳、踩、顶！8 个关卡，从青青草原一路冲进魔王城。',
     pickWorld: '选择关卡', start: '▶ 开始冒险', hMove: '移动', hJump: '跳', hRun: '冲刺 / 火球', hPipe: '钻水管', pauseKw: '暂停',
     paused: '⏸ 暂停中', resume: '▶ 继续', menu: '菜单', retry: '🔄 从本关再来', winTitle: '冒险完成！', winSub: '魔王城已攻陷，蘑菇王国重归和平！', again: '🔄 再玩一遍',
@@ -151,6 +153,7 @@ window.GAME_STR = {
     fromMid: '从中途点继续', stScore: '得分', stWorld: '关卡', stBest: '最高分', stCoins: '金币', stLives: '剩余生命', bestLbl: v => '🏆 最高分 ' + v
   },
   en: {
+    saved: 'Checkpoint', gemTip: 'Find all 3 crystals in a level for an extra life. Jump or dash to skip the intro.',
     title: 'Super Mario · Pixel Adventure', name: 'Super Mario', subtitle: 'Pixel Adventure', intro: 'Run, jump, stomp and bonk! Eight levels from green meadows to the demon castle.',
     pickWorld: 'CHOOSE A LEVEL', start: '▶ Start Adventure', hMove: 'move', hJump: 'jump', hRun: 'dash / fireball', hPipe: 'enter pipe', pauseKw: 'pause',
     paused: '⏸ Paused', resume: '▶ Resume', menu: 'Menu', retry: '🔄 Retry Level', winTitle: 'ADVENTURE COMPLETE!', winSub: 'The demon castle has fallen — peace returns to the Mushroom Kingdom!', again: '🔄 Play Again',
@@ -166,6 +169,7 @@ window.GAME_STR = {
     fromMid: 'Resuming from checkpoint', stScore: 'Score', stWorld: 'Level', stBest: 'Best', stCoins: 'Coins', stLives: 'Lives left', bestLbl: v => '🏆 Best ' + v
   },
   ja: {
+    saved: '中間地点', gemTip: '各ステージの青いクリスタルを3個集めると1UP。ジャンプかダッシュで開始演出をスキップ。',
     title: 'スーパーマリオ · ピクセルアドベンチャー', name: 'スーパーマリオ', subtitle: 'ピクセルアドベンチャー', intro: '走って跳んで踏んで叩け！草原から魔王城まで8つのステージ。',
     pickWorld: 'ステージ選択', start: '▶ 冒険スタート', hMove: '移動', hJump: 'ジャンプ', hRun: 'ダッシュ / ファイア', hPipe: '土管に入る', pauseKw: '一時停止',
     paused: '⏸ 一時停止中', resume: '▶ 再開', menu: 'メニュー', retry: '🔄 このステージから', winTitle: '冒険クリア！', winSub: '魔王城は陥落、キノコ王国に平和が戻った！', again: '🔄 もう一度',
@@ -181,6 +185,7 @@ window.GAME_STR = {
     fromMid: '中間地点から再開', stScore: 'スコア', stWorld: 'ステージ', stBest: 'ベスト', stCoins: 'コイン', stLives: '残り人数', bestLbl: v => '🏆 ベスト ' + v
   },
   ko: {
+    saved: '체크포인트', gemTip: '한 스테이지에서 파란 보석 3개를 모으면 목숨이 하나 늘어요. 점프나 대시로 시작 연출을 건너뛰세요.',
     title: '슈퍼 마리오 · 픽셀 어드벤처', name: '슈퍼 마리오', subtitle: '픽셀 어드벤처', intro: '달리고 뛰고 밟고 박치기! 초원에서 마왕성까지 8개 스테이지.',
     pickWorld: '스테이지 선택', start: '▶ 모험 시작', hMove: '이동', hJump: '점프', hRun: '대시 / 파이어볼', hPipe: '파이프 진입', pauseKw: '일시정지',
     paused: '⏸ 일시정지', resume: '▶ 계속', menu: '메뉴', retry: '🔄 이 스테이지부터', winTitle: '모험 완료!', winSub: '마왕성이 함락되고 버섯 왕국에 평화가 찾아왔다!', again: '🔄 다시 하기',
@@ -199,6 +204,6 @@ window.GAME_STR = {
 </script>
 <script src="../../assets/bgm.js?v=6a32e0b2"></script>
 <script src="../../assets/kit.js?v=d7677fd9"></script>
-<script src="game.js?v=947dcc73"></script>
+<script src="game.js?v=50dcb0f5"></script>
 </body>
 </html>

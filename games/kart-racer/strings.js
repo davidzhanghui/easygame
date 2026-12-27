@@ -3,6 +3,7 @@
  */
 window.GAME_STR = {
   zh: {
+    trial: '单圈计时', best: '最佳', trialTip: '计时赛单独跑一圈，再次挑战时可追赶自己的最佳影车。',
     title: '疾风卡丁车 · Turbo Drift Kart',
     name: '疾风卡丁车', subtitle: 'Turbo Drift',
     intro: '3D 卡丁车竞速：6 名车手同场 3 圈，漂移集气、冲跳台、抢道具。可单人对战电脑，也可双人同屏分屏。',
@@ -43,6 +44,7 @@ window.GAME_STR = {
     footer: '🕹️ 打开即玩 · 完全免费 · 键盘 / 触屏 · 四语言'
   },
   en: {
+    trial: 'Time trial', best: 'Best', trialTip: 'Race one lap solo. Chase your personal best ghost on your next run.',
     title: 'Turbo Drift Kart · 3D Kart Racing',
     name: 'Turbo Drift Kart', subtitle: '3D Racing',
     intro: '3D kart racing: six racers, three laps. Drift to charge boosts, hit the ramps and grab items. Race the CPU solo or go two-player split-screen.',
@@ -83,6 +85,7 @@ window.GAME_STR = {
     footer: '🕹️ Play instantly · Free · Keyboard / touch · 4 languages'
   },
   ja: {
+    trial: 'タイムアタック', best: 'ベスト', trialTip: '単独で1周走り、次の挑戦で自己ベストのゴーストと競おう。',
     title: '疾風カート · Turbo Drift Kart',
     name: '疾風カート', subtitle: 'Turbo Drift',
     intro: '3Dカートレース。6人のレーサーが3周で勝負。ドリフトでチャージし、ジャンプ台を飛び、アイテムを奪い合おう。1人でCPU戦、または2人で画面分割対戦。',
@@ -123,6 +126,7 @@ window.GAME_STR = {
     footer: '🕹️ すぐ遊べる · 完全無料 · キーボード / タッチ · 4言語'
   },
   ko: {
+    trial: '타임 트라이얼', best: '최고', trialTip: '혼자 한 바퀴를 돌고 다음 레이스에서 자신의 최고 기록 고스트와 겨뤄 보세요.',
     title: '질풍 카트 · Turbo Drift Kart',
     name: '질풍 카트', subtitle: 'Turbo Drift',
     intro: '3D 카트 레이싱. 레이서 6명이 3바퀴를 겨룹니다. 드리프트로 부스트를 모으고, 점프대를 타고, 아이템을 노리세요. 혼자서 CPU와, 또는 둘이서 화면 분할로 즐길 수 있습니다.',
